@@ -105,7 +105,7 @@ const sample=()=>({
 });
 const sec0=(h='',body='- ')=>({h,body,color:'',imgs:[],links:[]}),clone=o=>JSON.parse(JSON.stringify(o));
 const normSec=x=>({...sec0(),...x,color:x.color||(x.accent?'#c0397a':''),imgs:x.imgs||[],links:x.links||[]});
-const norm=d=>{const b=sample();d=d||b;d.site={...b.site,...(d.site||{})};d.tags=d.tags||[];d.templates=d.templates||[];d.items=(d.items||[]).map(i=>({sub:'',tags:[],intro:'',time:'',price:'',cover:'',color:'',...i,sections:(i.sections||[]).map(normSec)}));return d};
+const norm=d=>{const b=sample();d=d||b;d.site={...b.site,...(d.site||{})};d.tags=d.tags||[];d.templates=d.templates||[];d.customFonts=d.customFonts||[];d.items=(d.items||[]).map(i=>({sub:'',tags:[],intro:'',time:'',price:'',cover:'',color:'',...i,sections:(i.sections||[]).map(normSec)}));return d};
 
 /* ---------- 儲存 / GitHub ---------- */
 const b64=s=>{const by=new TextEncoder().encode(s);let o='';for(let i=0;i<by.length;i+=0x8000)o+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(o)};
@@ -132,7 +132,11 @@ const inp=(n,v,ph='')=>`<input name="${n}" value="${esc(v)}" placeholder="${esc(
 
 /* ---------- 畫面 ---------- */
 const route=()=>{const m=/^#\/s\/([\w-]+)/.exec(location.hash);return m?m[1]:null};
-function R(){const id=route(),it=id&&itemOf(id);document.title=(it?it.title+' － ':'')+S.site.title;$('#app').innerHTML=(it?detail(it):home())+`<div class="dock" hidden></div>`;dock()}
+const PRESET=['Noto Sans TC','Noto Serif TC','LXGW WenKai TC','Huninn','Iansui','Chocolate Classical Sans','Cactus Classical Serif','Chiron GoRound TC','Chiron Hei HK','Zen Maru Gothic'];
+function applyFonts(b=S.site.fontBody,h=S.site.fontHead){const need=[...new Set([b,h].filter(f=>f&&f!=='Noto Sans TC'))];let l=$('#fl2');if(!l){l=document.createElement('link');l.id='fl2';l.rel='stylesheet';document.head.appendChild(l)}
+ const href=need.length?'https://fonts.googleapis.com/css2?'+need.map(f=>'family='+f.replace(/ /g,'+')).join('&')+'&display=swap':'';if((l.getAttribute('href')||'')!==href)href?l.setAttribute('href',href):l.removeAttribute('href');
+ const st=document.documentElement.style;st.setProperty('--sans',(b?`"${b}",`:'')+'"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif');st.setProperty('--serif',(h?`"${h}",`:'')+'"Noto Serif TC","Songti TC",serif')}
+function R(){applyFonts();const id=route(),it=id&&itemOf(id);document.title=(it?it.title+' － ':'')+S.site.title;$('#app').innerHTML=(it?detail(it):home())+`<div class="dock" hidden></div>`;dock()}
 function banner(){const s=S.site;return `<div class="banner ${s.banner?'img':''}" style="${s.banner?`background-image:url('${esc(s.banner)}')`:''}">${s.banner?'':`<div><b>${esc(s.brand)}</b><small>${esc(s.brandSub)}</small></div>`}</div>`}
 function card(i){const c=i.color||tagOf(i.tags[0])?.color||'#2b3a35';
  return `<article class="card"><a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>
@@ -220,10 +224,20 @@ function siteDlg(){const s=S.site,L=[0,1,2].map(k=>s.links[k]||{label:'',text:''
  const d=modal('網站設定',`${fl('網站標題',inp('title',s.title))}${fl('標題下方說明',inp('lead',s.lead))}${fl('入口布告欄內容（每行「- 」開頭為項目符號，留空則不顯示）',`<textarea name="notice" rows="4">${esc(s.notice)}</textarea>`)}
  <div class="row">${fl('工作室名稱',inp('brand',s.brand))}${fl('英文副標',inp('brandSub',s.brandSub))}</div>
  <div class="fl">頂端橫幅圖片（有圖片時會取代文字橫幅）<div class="row"><button type="button" class="btn sm" id="bp">上傳圖片</button><button type="button" class="btn sm" id="br">移除</button></div></div>
+ <div class="fl">字體<div class="row"><label class="fl" style="flex:1;margin:0">標題字體<select name="fh"></select></label><label class="fl" style="flex:1;margin:0">內文字體<select name="fb"></select></label></div><div class="row"><input id="nf" placeholder="新增字體：輸入 Google Fonts 上的名稱" style="flex:1"><button type="button" class="btn sm" id="af">加入</button></div><div id="cf" class="row"></div></div>
  <div class="fl">備份與還原（備份檔包含所有服務、標籤、範本與圖片）<div class="row"><button type="button" class="btn sm" id="bk">下載備份檔</button><button type="button" class="btn sm" id="rs">從備份檔還原</button></div></div>
  <p class="hint">聯絡資訊方塊（文字留空則不顯示）</p>${L.map((l,k)=>`<div class="row" style="margin-bottom:8px"><input name="ll${k}" value="${esc(l.label)}" placeholder="標籤" style="width:30%"><input name="lt${k}" value="${esc(l.text)}" placeholder="顯示文字" style="flex:1"><input name="lh${k}" value="${esc(l.href)}" placeholder="連結（https:// 或 mailto:）" style="flex:1"></div>`).join('')}`,'儲存',d=>{
-  const v=n=>$(`[name=${n}]`,d).value.trim();Object.assign(s,{title:v('title'),lead:v('lead'),notice:$('[name=notice]',d).value,brand:v('brand'),brandSub:v('brandSub'),links:[0,1,2].map(k=>({label:v('ll'+k),text:v('lt'+k),href:v('lh'+k)})).filter(l=>l.text)});touch();R()});
- d.addEventListener('click',e=>{if(e.target.id==='bp')pick(1800,u=>{s.banner=u;touch();toast('橫幅已更新');R()});if(e.target.id==='br'){s.banner='';touch();R()}
+  const v=n=>$(`[name=${n}]`,d).value.trim();Object.assign(s,{fontHead:$('[name=fh]',d).value,fontBody:$('[name=fb]',d).value,title:v('title'),lead:v('lead'),notice:$('[name=notice]',d).value,brand:v('brand'),brandSub:v('brandSub'),links:[0,1,2].map(k=>({label:v('ll'+k),text:v('lt'+k),href:v('lh'+k)})).filter(l=>l.text)});touch();R()});
+ const fillSel=()=>{const all=[...PRESET,...S.customFonts],cur={fh:$('[name=fh]',d).value||s.fontHead||'',fb:$('[name=fb]',d).value||s.fontBody||''};
+  ['fh','fb'].forEach(n=>{$(`[name=${n}]`,d).innerHTML='<option value="">預設</option>'+all.map(f=>`<option ${f===cur[n]?'selected':''}>${esc(f)}</option>`).join('')});
+  $('#cf',d).innerHTML=S.customFonts.map(f=>`<button type="button" class="btn sm" data-rf="${esc(f)}" title="移除這個字體">${esc(f)} ×</button>`).join('')};
+ $('[name=fh]',d).innerHTML=$('[name=fb]',d).innerHTML='';s.fontHead=s.fontHead||'';s.fontBody=s.fontBody||'';fillSel();
+ d.addEventListener('change',e=>{if(e.target.name==='fh'||e.target.name==='fb')applyFonts($('[name=fb]',d).value,$('[name=fh]',d).value)});
+ d.addEventListener('close',()=>applyFonts());
+ d.addEventListener('click',e=>{const rf=e.target.closest('[data-rf]');if(rf){S.customFonts=S.customFonts.filter(f=>f!==rf.dataset.rf);if(s.fontHead===rf.dataset.rf)s.fontHead='';if(s.fontBody===rf.dataset.rf)s.fontBody='';['fh','fb'].forEach(n=>{if($(`[name=${n}]`,d).value===rf.dataset.rf)$(`[name=${n}]`,d).value=''});touch();fillSel();applyFonts($('[name=fb]',d).value,$('[name=fh]',d).value)}
+  if(e.target.id==='af'){const n=$('#nf',d).value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9 \-]*$/.test(n)){toast('請輸入 Google Fonts 上的英文名稱，例如 Zen Antique');return}if([...PRESET,...S.customFonts].includes(n)){toast('這個字體已經在清單裡');return}
+   const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+'&display=swap';l.onerror=()=>{l.remove();toast('找不到這個字體，請確認名稱與 Google Fonts 上一致')};l.onload=()=>{S.customFonts.push(n);touch();$('#nf',d).value='';fillSel();toast('已加入「'+n+'」，可在上方選單選用')};document.head.appendChild(l)}
+  if(e.target.id==='bp')pick(1800,u=>{s.banner=u;touch();toast('橫幅已更新');R()});if(e.target.id==='br'){s.banner='';touch();R()}
   if(e.target.id==='bk'){const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download=`服務網站備份-${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已下載備份檔')}
   if(e.target.id==='rs'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(!j||!Array.isArray(j.items))throw 0;if(!confirm('還原會取代目前所有內容（共 '+j.items.length+' 個服務）。確定？'))return;S=norm(j);touch();d.close();R();toast('已還原，記得按「上傳到 GitHub」')}catch(x){toast('這不是有效的備份檔')}};f.click()}})}
 function tplDlg(){const row=t=>`<div class="trow" data-id="${t.id}" style="grid-template-columns:auto 1fr auto"><input type="radio" name="def" value="${t.id}" ${S.defTpl===t.id?'checked':''} title="新服務預設使用">${inp('n',t.name)}<button type="button" class="btn sm dg" data-rm>刪除</button></div>`;
