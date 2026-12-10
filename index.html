@@ -59,10 +59,10 @@ td a{font-weight:500}
 .props>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:5px 0}.props dt,.props>div>span:first-child{color:var(--mut);font-size:14px}
 .boxes{border:1px solid var(--line);border-radius:8px;padding:6px 26px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .sec{padding:16px 0;border-bottom:1px solid var(--line)}.sec:last-child{border:0}
-.sec h3{margin:0 0 8px;font-size:16px}.sec.ac h3{color:var(--ac2)}.sec.ac li::marker{color:var(--ac2)}
+.sec h3{margin:0 0 8px;font-size:16px}.sec.c{color:var(--sc)}.sec.c li::marker{color:var(--sc)}.sec.c a{color:inherit}.simg{display:grid;gap:10px;margin:10px 0}.simg img{max-width:100%;border-radius:8px}.slk{margin:8px 0 0;padding:0;list-style:none}.slk li{margin:2px 0}.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs span{position:relative}.thumbs img{height:64px;border-radius:6px;display:block}.thumbs button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#c4332b;color:#fff;cursor:pointer;line-height:1}
 .sec ul{margin:0;padding-left:22px}.sec p{margin:0 0 6px}
 .fl{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mut)}
-input,textarea{width:100%;font:15px/1.6 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+input,textarea,select{width:100%;font:15px/1.6 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
 input:focus,textarea:focus{outline:none;border-color:var(--ac)}
 input[type=color]{width:44px;height:34px;padding:2px}input[type=checkbox]{width:auto}
 .eds{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--soft)}
@@ -103,7 +103,9 @@ const sample=()=>({
   {id:'i4',title:'我還缺一個玩家！',sub:'遊戲體驗與BUG測試',tags:['t3'],intro:'完全以遊戲體驗、回饋感與Bug測試為目的，可針對指定範圍集中測試，提出詳細圖文報告。',time:'$800/時、$5000/日',price:'',cover:'',color:'#2b3a35',sections:[]},
   {id:'i5',title:'超有梗魔法！',sub:'社群宣傳文',tags:['t4'],intro:'替您寫一篇幽默風格的有梗宣傳threads文',time:'1-2 週',price:'$5000/篇',cover:'',color:'#2b3a35',sections:[]}]
 });
-const norm=d=>{const b=sample();d=d||b;d.site={...b.site,...(d.site||{})};d.tags=d.tags||[];d.items=(d.items||[]).map(i=>({sub:'',tags:[],intro:'',time:'',price:'',cover:'',color:'',sections:[],...i}));return d};
+const sec0=(h='',body='- ')=>({h,body,color:'',imgs:[],links:[]}),clone=o=>JSON.parse(JSON.stringify(o));
+const normSec=x=>({...sec0(),...x,color:x.color||(x.accent?'#c0397a':''),imgs:x.imgs||[],links:x.links||[]});
+const norm=d=>{const b=sample();d=d||b;d.site={...b.site,...(d.site||{})};d.tags=d.tags||[];d.templates=d.templates||[];d.items=(d.items||[]).map(i=>({sub:'',tags:[],intro:'',time:'',price:'',cover:'',color:'',...i,sections:(i.sections||[]).map(normSec)}));return d};
 
 /* ---------- 儲存 / GitHub ---------- */
 const b64=s=>{const by=new TextEncoder().encode(s);let o='';for(let i=0;i<by.length;i+=0x8000)o+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(o)};
@@ -119,6 +121,7 @@ async function push(){const br=encodeURIComponent(GHc.branch);let sha;try{sha=(a
 
 /* ---------- 小工具 ---------- */
 const tagOf=id=>S.tags.find(t=>t.id===id),itemOf=id=>S.items.find(i=>i.id===id);
+const url=u=>/^(https?:|mailto:)/i.test(u)?u:'https://'+u;
 const tagHTML=ids=>(ids||[]).map(tagOf).filter(Boolean).map(t=>`<span class="tag" style="--c:${esc(t.color)}">${esc(t.name)}</span>`).join('');
 function rich(t){let h='',ul=0;for(const l of String(t||'').split('\n')){const m=/^\s*[-•]\s+(.*)/.exec(l);if(m){if(!ul){h+='<ul>';ul=1}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+='</ul>';ul=0}if(l.trim())h+=`<p>${esc(l)}</p>`}}return h+(ul?'</ul>':'')}
 function readImg(file,max){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let u=cv.toDataURL('image/webp',.82);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',.85);res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -149,11 +152,11 @@ function home(){const s=S.site,list=S.items.filter(i=>!flt||i.tags.includes(flt)
  ${body}
  <div class="foot">${GHc?'':'<button data-act="login">管理此網站</button>'}</div></div>`}
 function detail(i){
- if(!EDIT){const secs=i.sections.filter(x=>x.h||x.body);
+ if(!EDIT){const secs=i.sections.filter(x=>x.h||x.body.replace(/[-\s]/g,'')||x.imgs.length||x.links.length);
   return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${esc(i.title)}</h1>
   <div class="props">${i.tags.length?`<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>`:''}${i.sub?`<div><span>服務類型</span><span>${esc(i.sub)}</span></div>`:''}${i.intro?`<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>`:''}${i.time?`<div><span>預計工時</span><span>${esc(i.time)}</span></div>`:''}${i.price?`<div><span>價格範圍</span><span>${esc(i.price)}</span></div>`:''}</div>
   ${i.cover?`<img src="${esc(i.cover)}" alt="" style="width:100%;border-radius:8px;margin-bottom:20px">`:''}
-  ${secs.length?`<div class="boxes">${secs.map(x=>`<section class="sec ${x.accent?'ac':''}"><h3>${esc(x.h)}</h3>${rich(x.body)}</section>`).join('')}</div>`:''}</div>`}
+  ${secs.length?`<div class="boxes">${secs.map(x=>`<section class="sec ${x.color?'c':''}" style="${x.color?'--sc:'+esc(x.color):''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${x.imgs.length?`<div class="simg">${x.imgs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`:''}${x.links.some(l=>l.u)?`<ul class="slk">${x.links.filter(l=>l.u).map(l=>`<li>🔗 <a href="${esc(url(l.u))}" target="_blank" rel="noopener">${esc(l.t||l.u)}</a></li>`).join('')}</ul>`:''}</section>`).join('')}</div>`:''}</div>`}
  return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a>
  ${fl('服務名稱',`<input data-f="title" value="${esc(i.title)}">`)}
  ${fl('服務類型（卡片上的小字，例如「語音諮詢」）',`<input data-f="sub" value="${esc(i.sub)}">`)}
@@ -161,9 +164,13 @@ function detail(i){
  ${fl('方案介紹',`<textarea data-f="intro" rows="4">${esc(i.intro)}</textarea>`)}
  <div class="row"><div style="flex:1;min-width:140px">${fl('預計工時',`<input data-f="time" value="${esc(i.time)}">`)}</div><div style="flex:1;min-width:140px">${fl('價格範圍',`<input data-f="price" value="${esc(i.price)}">`)}</div></div>
  <div class="fl">封面圖片（不上傳則顯示色塊與標題）<div class="row"><button class="btn sm" data-act="cover">上傳圖片</button>${i.cover?`<button class="btn sm" data-act="nocover">移除圖片</button>`:''}<span>色塊顏色</span><input type="color" data-f="color" value="${esc(i.color||tagOf(i.tags[0])?.color||'#2b3a35')}"></div></div>
- <h3 style="margin:22px 0 4px">內容區塊</h3><p class="hint">每行以「- 」開頭會變成項目符號。勾選「強調」會變成粉紅色標題（例如特殊獎勵）。</p>
+ <h3 style="margin:22px 0 4px">內容區塊</h3><p class="hint">每行以「- 」開頭會變成項目符號。設定文字顏色後，標題、內文與項目符號會一起變色。</p>
+ <div class="row" style="margin-bottom:12px"><select id="tplsel" style="flex:1;min-width:140px"><option value="">選擇範本…</option>${S.templates.map(t=>`<option value="${t.id}">${esc(t.name)}${S.defTpl===t.id?'（新服務預設）':''}</option>`).join('')}</select><button class="btn sm" data-act="tplapply">套用範本</button><button class="btn sm" data-act="tplsave">存成範本</button><button class="btn sm" data-act="tplmgr">管理範本</button></div>
  ${i.sections.map((x,k)=>`<div class="eds"><div class="row"><input data-s="${k}" data-k="h" value="${esc(x.h)}" placeholder="區塊標題" style="flex:1"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div>
- <textarea data-s="${k}" data-k="body" rows="4" style="margin-top:8px">${esc(x.body)}</textarea><label class="row" style="margin-top:6px;font-size:13px"><input type="checkbox" data-s="${k}" data-k="accent" ${x.accent?'checked':''}> 強調這個區塊</label></div>`).join('')}
+ <textarea data-s="${k}" data-k="body" rows="4" style="margin-top:8px">${esc(x.body)}</textarea>
+ ${x.imgs.length?`<div class="thumbs">${x.imgs.map((u,m)=>`<span><img src="${esc(u)}" alt=""><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>`:''}
+ ${x.links.map((l,m)=>`<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color||'#2b2b29')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button></div></div>`).join('')}
  <button class="btn" data-act="sadd">＋ 新增內容區塊</button>
  <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`}
 function dock(){const d=$('.dock');if(!d)return;if(!GHc){d.hidden=true;return}
@@ -173,14 +180,22 @@ function dock(){const d=$('.dock');if(!d)return;if(!GHc){d.hidden=true;return}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=itemOf(route()),mvList=(arr,k,d)=>{const n=k+d;if(n<0||n>=arr.length)return false;[arr[k],arr[n]]=[arr[n],arr[k]];return true};
  if(a==='view'){view=b.dataset.v;R()}
  else if(a==='flt'){flt=b.dataset.id;R()}
- else if(a==='new'){const n={id:uid(),title:'新的服務',sub:'',tags:flt?[flt]:[],intro:'',time:'',price:'',cover:'',color:'',sections:[{h:'適合對象',body:'- ',accent:false},{h:'詳細內容',body:'- ',accent:false}]};S.items.push(n);touch();location.hash='#/s/'+n.id}
+ else if(a==='new'){const dt=S.templates.find(t=>t.id===S.defTpl),n={id:uid(),title:'新的服務',sub:'',tags:flt?[flt]:[],intro:'',time:'',price:'',cover:'',color:'',sections:dt?clone(dt.sections):[sec0('適合對象'),sec0('詳細內容')]};S.items.push(n);touch();location.hash='#/s/'+n.id}
  else if(a==='mv'){const k=S.items.findIndex(x=>x.id===b.dataset.id);if(mvList(S.items,k,+b.dataset.d)){touch();R()}}
  else if(a==='del'&&i){if(confirm('確定刪除「'+i.title+'」？')){S.items=S.items.filter(x=>x!==i);touch();location.hash='#/'}}
- else if(a==='sadd'&&i){i.sections.push({h:'',body:'- ',accent:false});touch();R()}
+ else if(a==='sadd'&&i){i.sections.push(sec0());touch();R()}
  else if(a==='sdel'&&i){i.sections.splice(+b.dataset.k,1);touch();R()}
  else if(a==='smv'&&i){if(mvList(i.sections,+b.dataset.k,+b.dataset.d)){touch();R()}}
  else if(a==='cover'&&i)pick(900,u=>{i.cover=u;touch();R()});
  else if(a==='nocover'&&i){i.cover='';touch();R()}
+ else if(a==='imgadd'&&i)pick(900,u=>{i.sections[+b.dataset.k].imgs.push(u);touch();R()});
+ else if(a==='imgdel'&&i){i.sections[+b.dataset.k].imgs.splice(+b.dataset.m,1);touch();R()}
+ else if(a==='ladd'&&i){i.sections[+b.dataset.k].links.push({t:'',u:''});touch();R()}
+ else if(a==='ldel'&&i){i.sections[+b.dataset.k].links.splice(+b.dataset.m,1);touch();R()}
+ else if(a==='cclr'&&i){i.sections[+b.dataset.k].color='';touch();R()}
+ else if(a==='tplapply'&&i){const t=S.templates.find(x=>x.id===$('#tplsel').value);if(!t){toast('請先選擇一個範本');return}if(i.sections.length&&!confirm('套用範本會取代這個服務目前的內容區塊，確定？'))return;i.sections=clone(t.sections).map(normSec);touch();R()}
+ else if(a==='tplsave'&&i){const cur=S.templates.find(x=>x.id===$('#tplsel').value),name=(prompt('範本名稱',cur?cur.name:'')||'').trim();if(!name)return;const ex=S.templates.find(t=>t.name===name);if(ex&&!confirm('已有同名範本，要覆蓋嗎？'))return;if(ex)ex.sections=clone(i.sections);else S.templates.push({id:uid(),name,sections:clone(i.sections)});touch();R();toast('已儲存範本「'+name+'」')}
+ else if(a==='tplmgr')tplDlg();
  else if(a==='tags')tagsDlg();
  else if(a==='site')siteDlg();
  else if(a==='login')loginDlg();
@@ -189,6 +204,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='push'){b.disabled=true;b.textContent='上傳中…';try{await push();toast('已上傳，約一分鐘後網站會更新')}catch(x){toast(x.message)}dock()}});
 document.addEventListener('input',e=>{const t=e.target,i=itemOf(route());if(!i||!EDIT)return;
  if(t.dataset.f){i[t.dataset.f]=t.value;touch()}
+ else if(t.dataset.l!==undefined){i.sections[+t.dataset.s].links[+t.dataset.l][t.dataset.lk]=t.value;touch()}
  else if(t.dataset.s!==undefined){i.sections[+t.dataset.s][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;touch()}
  else if(t.dataset.tag){i.tags=t.checked?[...i.tags,t.dataset.tag]:i.tags.filter(x=>x!==t.dataset.tag);touch()}});
 addEventListener('hashchange',()=>{R();scrollTo(0,0)});
@@ -204,9 +220,15 @@ function siteDlg(){const s=S.site,L=[0,1,2].map(k=>s.links[k]||{label:'',text:''
  const d=modal('網站設定',`${fl('網站標題',inp('title',s.title))}${fl('標題下方說明',inp('lead',s.lead))}${fl('入口布告欄內容（每行「- 」開頭為項目符號，留空則不顯示）',`<textarea name="notice" rows="4">${esc(s.notice)}</textarea>`)}
  <div class="row">${fl('工作室名稱',inp('brand',s.brand))}${fl('英文副標',inp('brandSub',s.brandSub))}</div>
  <div class="fl">頂端橫幅圖片（有圖片時會取代文字橫幅）<div class="row"><button type="button" class="btn sm" id="bp">上傳圖片</button><button type="button" class="btn sm" id="br">移除</button></div></div>
+ <div class="fl">備份與還原（備份檔包含所有服務、標籤、範本與圖片）<div class="row"><button type="button" class="btn sm" id="bk">下載備份檔</button><button type="button" class="btn sm" id="rs">從備份檔還原</button></div></div>
  <p class="hint">聯絡資訊方塊（文字留空則不顯示）</p>${L.map((l,k)=>`<div class="row" style="margin-bottom:8px"><input name="ll${k}" value="${esc(l.label)}" placeholder="標籤" style="width:30%"><input name="lt${k}" value="${esc(l.text)}" placeholder="顯示文字" style="flex:1"><input name="lh${k}" value="${esc(l.href)}" placeholder="連結（https:// 或 mailto:）" style="flex:1"></div>`).join('')}`,'儲存',d=>{
   const v=n=>$(`[name=${n}]`,d).value.trim();Object.assign(s,{title:v('title'),lead:v('lead'),notice:$('[name=notice]',d).value,brand:v('brand'),brandSub:v('brandSub'),links:[0,1,2].map(k=>({label:v('ll'+k),text:v('lt'+k),href:v('lh'+k)})).filter(l=>l.text)});touch();R()});
- d.addEventListener('click',e=>{if(e.target.id==='bp')pick(1800,u=>{s.banner=u;touch();toast('橫幅已更新');R()});if(e.target.id==='br'){s.banner='';touch();R()}})}
+ d.addEventListener('click',e=>{if(e.target.id==='bp')pick(1800,u=>{s.banner=u;touch();toast('橫幅已更新');R()});if(e.target.id==='br'){s.banner='';touch();R()}
+  if(e.target.id==='bk'){const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download=`服務網站備份-${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('已下載備份檔')}
+  if(e.target.id==='rs'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(!j||!Array.isArray(j.items))throw 0;if(!confirm('還原會取代目前所有內容（共 '+j.items.length+' 個服務）。確定？'))return;S=norm(j);touch();d.close();R();toast('已還原，記得按「上傳到 GitHub」')}catch(x){toast('這不是有效的備份檔')}};f.click()}})}
+function tplDlg(){const row=t=>`<div class="trow" data-id="${t.id}" style="grid-template-columns:auto 1fr auto"><input type="radio" name="def" value="${t.id}" ${S.defTpl===t.id?'checked':''} title="新服務預設使用">${inp('n',t.name)}<button type="button" class="btn sm dg" data-rm>刪除</button></div>`;
+ const d=modal('管理範本',`<p class="hint">範本內容在服務編輯頁用「存成範本」更新（同名會覆蓋）。選取圓點的範本，會成為每個新服務的預設區塊。</p><div>${S.templates.map(row).join('')||'<p class="hint">還沒有範本。</p>'}</div><label class="row" style="font-size:13px"><input type="radio" name="def" value="" ${S.defTpl?'':'checked'}> 新服務使用內建的空白區塊</label>`,'儲存',d=>{const keep=[];$$('.trow',d).forEach(r=>{const t=S.templates.find(x=>x.id===r.dataset.id);t.name=$('[name=n]',r).value.trim()||t.name;keep.push(t)});S.templates=keep;const c=$('[name=def]:checked',d);S.defTpl=c&&keep.some(t=>t.id===c.value)?c.value:'';touch();R()});
+ d.addEventListener('click',e=>{if(e.target.closest('[data-rm]'))e.target.closest('.trow').remove()})}
 function loginDlg(){const g=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
  const d=modal('連線 GitHub',`<p class="hint">只有網站擁有者需要連線。權杖只會存在這台裝置的瀏覽器，不會被放進網站裡。權杖請在 GitHub › Settings › Developer settings › Fine-grained tokens 產生，只給這個專案 Contents：Read and write 權限。</p>${fl('GitHub 帳號',inp('owner',g,'例如：yourname'))}${fl('專案名稱',inp('repo',g?(location.pathname.split('/')[1]||g+'.github.io'):'','例如：yourname.github.io'))}${fl('分支',inp('branch','main'))}${fl('存取權杖',`<input name="token" type="password" autocomplete="off" placeholder="github_pat_…">`)}<p id="er" class="hint" style="color:#c4332b"></p>`,'連線',d=>{
   const v=n=>$(`[name=${n}]`,d).value.trim(),c={owner:v('owner'),repo:v('repo'),branch:v('branch')||'main',token:v('token')};if(!c.owner||!c.repo||!c.token){$('#er',d).textContent='請填寫帳號、專案名稱和權杖';return false}
