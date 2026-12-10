@@ -64,6 +64,10 @@ td a{font-weight:500}
 .ft .ls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fi{min-width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:inline-grid;place-items:center;font:20px var(--sans);text-decoration:none;background:none;color:inherit;cursor:pointer}
 .fi .ic{margin:0}.fi img.ic{height:24px}.fi.tx{border:0;padding:0 6px;font-size:15px;border-radius:8px}.fi:hover{border-color:var(--mut)}
 .ft hr{border:0;border-top:1px solid var(--line);margin:26px 0 18px}.ft .cp{color:var(--mut);font-size:14px}.ft .foot{padding:12px 0 0;text-align:left}
+.rvh{display:flex;align-items:center;gap:12px;margin:34px 0 22px;font:700 clamp(22px,3vw,30px)/1.3 var(--serif)}.rvh::after{content:"";flex:1;border-top:1px solid var(--line)}.rvh .ic{margin:0}
+.rvg{columns:3 270px;column-gap:18px;padding-bottom:30px}.rc{break-inside:avoid;margin:0 0 18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ac) 7%,var(--card));border-radius:6px;padding:14px 18px 14px;position:relative}
+.rc::before{content:"\201C";display:block;font:700 44px/1 var(--serif);color:color-mix(in srgb,var(--ac) 55%,transparent);height:26px}.rc .rt{white-space:pre-line;margin:6px 0 12px;min-height:1.7em}.rc .ra{font-style:italic;color:var(--ac)}.rc .ra a{color:inherit;text-decoration:none}.rc .ra a:hover{text-decoration:underline}
+.rc .rx{display:flex;gap:6px;margin-top:8px}
 .empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:8px;grid-column:1/-1}
 .detail{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 90px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mut);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
@@ -104,7 +108,7 @@ let S,GHc=null,EDIT=false,DIRTY=false,view='card',flt='';
 /* ---------- 範例資料（第一次開啟、GitHub 上還沒有 data.json 時使用）---------- */
 const sample=()=>({
  site:{title:'遊戲開發陪跑計畫1.0（施工中）',lead:'本專案尚未正式啟動，內容僅供參考，有任何問題可以E-Mail詢問',notice:'這裡可以放公告、接案時程、注意事項。\n- 每一項都可以在「網站設定」裡修改',banner:'',brand:'遊人工作室',brandSub:"Gamer's Lab",
-  zones:{page:'',top:'',list:'',foot:''},foot:{title:'遊人工作室',desc:"Gamer's Lab",copy:'© 2026 遊人工作室',logo:'',links:[{icon:'✉️',label:'E-mail',href:'mailto:claudinev@protonmail.com'}]},
+  zones:{page:'',top:'',list:'',rev:'',foot:''},reviewsTitle:'諮詢回饋',reviews:[],foot:{title:'遊人工作室',desc:"Gamer's Lab",copy:'© 2026 遊人工作室',logo:'',links:[{icon:'✉️',label:'E-mail',href:'mailto:claudinev@protonmail.com'}]},
   links:[{icon:'💡',label:'個人資訊：',text:'portaly.cc/Donn_tw',href:'https://portaly.cc/Donn_tw'},{icon:'✉️',label:'E-mail：',text:'claudinev@protonmail.com',href:'mailto:claudinev@protonmail.com'}]},
  tags:[{id:'t1',name:'專業諮詢',color:'#448361'},{id:'t2',name:'音樂製作',color:'#e255a1'},{id:'t3',name:'遊戲測試',color:'#2f7fd1'},{id:'t4',name:'行銷方案',color:'#cb912f'}],
  items:[
@@ -145,11 +149,14 @@ function boxDlg(o,done){const f=(n,l,v)=>`<label class="row" style="margin-botto
  modal('外框與底色',`<p class="hint">勾選才會套用；取消勾選就是不使用。</p>${f('bg','底色',o.bg)}${f('bd','框線顏色',o.bd)}`,'套用',d=>{o.bg=$('[name=bgon]',d).checked?$('[name=bg]',d).value:'';o.bd=$('[name=bdon]',d).checked?$('[name=bd]',d).value:'';touch();done()})}
 const nh=t=>t&&!/^(https?:|mailto:)/i.test(t)?(t.includes('@')&&!t.includes('/')?'mailto:'+t:'https://'+t):t;
 const zs=(c,d='')=>{if(!c)return d;const k=ink(c);return `background:${c};color:${k};--ink:${k};--mut:color-mix(in srgb,${k} 62%,transparent);--line:color-mix(in srgb,${k} 20%,transparent);--soft:color-mix(in srgb,${k} 10%,transparent);--card:${k==='#f4f4f2'?`color-mix(in srgb,#fff 9%,${c})`:'#fff'}`};
-function bgDlg(){const z=S.site.zones||(S.site.zones={}),Z=[['page','整個頁面背景'],['top','上方基本資訊區'],['list','報價區（服務項目）'],['foot','頁尾']];
+function bgDlg(){const z=S.site.zones||(S.site.zones={}),Z=[['page','整個頁面背景'],['top','上方基本資訊區'],['list','報價區（服務項目）'],['rev','回饋心得區'],['foot','頁尾']];
  modal('背景顏色',`<p class="hint">各區塊可以分別設定；取消勾選就是使用預設顏色。文字會自動配合底色變深或變淺。</p>${Z.map(([k,l])=>`<label class="row" style="margin-bottom:10px"><input type="checkbox" name="${k}on" ${z[k]?'checked':''}><span style="flex:1">${l}</span><input type="color" name="${k}" value="${esc(z[k]||'#f4f4f2')}"></label>`).join('')}`,'套用',d=>{Z.forEach(([k])=>z[k]=$(`[name=${k}on]`,d).checked?$(`[name=${k}]`,d).value:'');touch();R()})}
 function flDlg(k){const l=S.site.foot.links[k];let up=l.icon&&l.icon.startsWith('data:')?l.icon:'';
  const d=modal('頁尾連結',`${fl('圖示（貼上一個表情符號；留空則只顯示文字）',inp('icon',up?'':l.icon||'','例如 📷'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="ip">或上傳圖示圖片</button><button type="button" class="btn sm" id="ir">移除圖示</button>${up?'<span class="hint" style="margin:0">目前使用上傳的圖片</span>':''}</div>${fl('名稱（滑鼠移上去顯示；沒有圖示時就當作連結文字）',inp('label',l.label))}${fl('連結網址',inp('href',l.href,'https://… 或 信箱'))}<button type="button" class="btn sm dg" id="fd">刪除此連結</button>`,'儲存',d=>{const v=n=>$(`[name=${n}]`,d).value.trim();l.icon=v('icon')||up;l.label=v('label');l.href=nh(v('href'));touch();R()});
  d.addEventListener('click',e=>{const t=e.target;if(t.id==='ip')pick(96,u=>{up=u;$('[name=icon]',d).value='';toast('已選擇圖片，按儲存套用')});if(t.id==='ir'){up='';$('[name=icon]',d).value=''}if(t.id==='fd'){S.site.foot.links.splice(k,1);touch();d.close();R()}})}
+function reviews(){const s=S.site,rv=s.reviews||(s.reviews=[]);if(!EDIT&&!rv.some(r=>r.text.trim()))return'';
+ const cards=rv.map((r,k)=>({r,k})).filter(({r})=>EDIT||r.text.trim()).map(({r,k})=>`<article class="rc"><div class="rt" ${E('rt','輸入回饋內容')} data-k="${k}">${esc(r.text)}</div><div class="ra">— ${EDIT?`<span ${E('ra','署名')} data-k="${k}">${esc(r.author)}</span>`:r.href?`<a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.author)} ↗</a>`:esc(r.author)}</div>${EDIT?`<div class="rx"><button class="btn sm" data-act="rhref" data-k="${k}" title="設定署名連結">🔗</button><button class="btn sm dg" data-act="rdel" data-k="${k}">刪除</button></div>`:''}</article>`).join('');
+ return `<section class="zone" style="${zs((s.zones||{}).rev)}"><div class="wrap"><h2 class="rvh">${EDIT?`<button class="btn sm" data-act="icon" data-t="reviews" title="標題圖示">${s.reviewsIcon?ic(s.reviewsIcon):'☺'}</button>`:ic(s.reviewsIcon)}<span ${E('reviewsTitle','回饋心得標題')}>${esc(s.reviewsTitle||(EDIT?'':'回饋心得'))}</span></h2><div class="rvg">${cards}</div>${EDIT?'<button class="btn" data-act="radd">＋ 新增回饋</button>':''}</div></section>`}
 function footer(){const s=S.site,f=s.foot||(s.foot={title:'',desc:'',copy:'',logo:'',links:[]}),z=(s.zones||{}).foot,login=GHc?'':'<div class="foot"><button data-act="login">管理此網站</button></div>';
  if(!EDIT&&!(f.title||f.desc||f.copy||f.logo||f.links.length))return `<div class="wrap">${login}</div>`;
  const lk=f.links.map((l,k)=>{const lab=esc(l.label),cls='fi'+(l.icon?'':' tx'),inner=l.icon?ic(l.icon):(lab||'連結');return EDIT?`<button class="${cls}" data-act="fl" data-k="${k}" title="編輯連結">${inner}</button>`:`<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`}).join('');
@@ -190,7 +197,7 @@ function home(){const s=S.site,z=s.zones||{},nb=s.noticeBox||{},nbs=nb.bg||nb.bd
  ${EDIT?`<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm" data-act="site">網站設定</button>`:''}</div>
  ${S.tags.length?`<div class="fchips"><button data-act="flt" data-id="" class="${!flt?'on':''}">全部</button>${S.tags.map(t=>`<button data-act="flt" data-id="${t.id}" class="${flt===t.id?'on':''}">${esc(t.name)}</button>`).join('')}</div>`:''}
  ${body}
- </div></section>${footer()}`}
+ </div></section>${reviews()}${footer()}`}
 function detail(i){
  if(!EDIT){const secs=i.sections.filter(x=>x.h||x.body.replace(/[-\s]/g,'')||x.imgs.length||x.links.length);
   return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}${esc(i.title)}</h1>
@@ -242,7 +249,7 @@ document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]
  else if(a==='lhref'){const l=S.site.links[+b.dataset.k],v=prompt('連結網址（留空則不加連結）',l.href||'');if(v===null)return;const t=v.trim();l.href=t&&!/^(https?:|mailto:)/i.test(t)?(t.includes('@')&&!t.includes('/')?'mailto:'+t:'https://'+t):t;touch();toast(l.href?'已設定連結':'已移除連結')}
  else if(a==='ldel2'){S.site.links.splice(+b.dataset.k,1);touch();R()}
  else if(a==='ladd2'){S.site.links.push({label:'新標籤：',text:'',href:''});touch();R()}
- else if(a==='icon'){const t=b.dataset.t,k=+b.dataset.k,st=S.site,o=t==='link'?st.links[k]:t==='sec'?i&&i.sections[k]:t==='item'?i:st,key=t==='notice'?'noticeIcon':'icon';if(o)iconDlg(o[key]||'',v=>o[key]=v)}
+ else if(a==='icon'){const t=b.dataset.t,k=+b.dataset.k,st=S.site,o=t==='link'?st.links[k]:t==='sec'?i&&i.sections[k]:t==='item'?i:st,key=t==='notice'?'noticeIcon':t==='reviews'?'reviewsIcon':'icon';if(o)iconDlg(o[key]||'',v=>o[key]=v)}
  else if(a==='sbox'&&i)boxDlg(i.sections[+b.dataset.k],R);
  else if(a==='nbox')boxDlg(S.site.noticeBox||(S.site.noticeBox={bg:'',bd:''}),R);
  else if(a==='bg')bgDlg();
@@ -250,6 +257,9 @@ document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]
  else if(a==='fladd'){S.site.foot.links.push({icon:'🔗',label:'',href:''});touch();R();flDlg(S.site.foot.links.length-1)}
  else if(a==='flogo')pick(300,u=>{S.site.foot.logo=u;touch();R()});
  else if(a==='nologo'){S.site.foot.logo='';touch();R()}
+ else if(a==='radd'){S.site.reviews.push({text:'',author:'',href:''});touch();R()}
+ else if(a==='rdel'){if(confirm('確定刪除這則回饋？')){S.site.reviews.splice(+b.dataset.k,1);touch();R()}}
+ else if(a==='rhref'){const r=S.site.reviews[+b.dataset.k],v=prompt('署名的連結網址（留空則不加連結）',r.href||'');if(v===null)return;r.href=nh(v.trim());touch();toast(r.href?'已設定連結':'已移除連結')}
  else if(a==='tags')tagsDlg();
  else if(a==='site')siteDlg();
  else if(a==='login')loginDlg();
@@ -265,8 +275,8 @@ let tm;const tdeb=()=>{DIRTY=true;dock();clearTimeout(tm);tm=setTimeout(touch,50
 const edEl=e=>EDIT&&e.target.closest?e.target.closest('[data-ed]'):null;
 document.addEventListener('focusin',e=>{const el=edEl(e);if(el&&el.dataset.ed==='notice'&&!el.classList.contains('raw')){el.classList.add('raw');el.textContent=S.site.notice;const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}});
 document.addEventListener('focusout',e=>{const el=edEl(e);if(el&&el.dataset.ed==='notice'){el.classList.remove('raw');el.innerHTML=rich(S.site.notice)}});
-document.addEventListener('input',e=>{const el=edEl(e);if(!el)return;const k=el.dataset.ed,v=k==='notice'?el.innerText.replace(/\n+$/,''):el.textContent,st=S.site;if(k==='ll')st.links[+el.dataset.k].label=v;else if(k==='lt')st.links[+el.dataset.k].text=v;else if(k.startsWith('f_'))st.foot[k.slice(2)]=v;else st[k]=v;tdeb()});
-document.addEventListener('keydown',e=>{const el=edEl(e);if(el&&e.key==='Enter'&&el.dataset.ed!=='notice'){e.preventDefault();el.blur()}const go=e.target.closest?.('[data-go]');if(go&&e.key==='Enter')location.hash='#/s/'+go.dataset.go});
+document.addEventListener('input',e=>{const el=edEl(e);if(!el)return;const k=el.dataset.ed,v=(k==='notice'||k==='rt')?el.innerText.replace(/\n+$/,''):el.textContent,st=S.site;if(k==='ll')st.links[+el.dataset.k].label=v;else if(k==='lt')st.links[+el.dataset.k].text=v;else if(k==='rt')st.reviews[+el.dataset.k].text=v;else if(k==='ra')st.reviews[+el.dataset.k].author=v;else if(k.startsWith('f_'))st.foot[k.slice(2)]=v;else st[k]=v;tdeb()});
+document.addEventListener('keydown',e=>{const el=edEl(e);if(el&&e.key==='Enter'&&el.dataset.ed!=='notice'&&el.dataset.ed!=='rt'){e.preventDefault();el.blur()}const go=e.target.closest?.('[data-go]');if(go&&e.key==='Enter')location.hash='#/s/'+go.dataset.go});
 document.addEventListener('paste',e=>{const el=edEl(e);if(el){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))}});
 let dragId=null;const cardOf=e=>e.target.closest?e.target.closest('.card[data-id]'):null;
 document.addEventListener('dragstart',e=>{const c=cardOf(e);if(!c||!EDIT)return;dragId=c.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);c.classList.add('drag')});
