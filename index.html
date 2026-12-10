@@ -51,6 +51,10 @@ details.notice{margin:0 0 20px;font-size:14px}summary{cursor:pointer;color:var(-
 table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:50px}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:13px}
 td a{font-weight:500}
+.ed{border-radius:4px;cursor:text;outline:1px dashed transparent;outline-offset:2px}.ed:hover{outline-color:var(--mut)}.ed:focus{outline:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 8%,transparent)}.ed:empty::before{content:attr(data-ph);color:var(--mut);opacity:.7}
+.in.raw{white-space:pre-wrap}.in.ed{min-height:1.7em}.notice summary{user-select:none}
+.bn{position:absolute;right:12px;bottom:10px;z-index:2;display:flex;gap:6px}.banner .ed:focus{background:rgba(255,255,255,.14)}
+.card[draggable=true]{cursor:grab}.card.drag{opacity:.35}.card.over{outline:2px dashed var(--ac);outline-offset:3px}
 .empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:8px;grid-column:1/-1}
 .detail{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 90px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mut);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
@@ -121,6 +125,7 @@ async function push(){const br=encodeURIComponent(GHc.branch);let sha;try{sha=(a
 
 /* ---------- 小工具 ---------- */
 const tagOf=id=>S.tags.find(t=>t.id===id),itemOf=id=>S.items.find(i=>i.id===id);
+const E=(k,ph)=>EDIT?`contenteditable="true" spellcheck="false" class="ed" data-ed="${k}" data-ph="${ph}"`:'';
 const url=u=>/^(https?:|mailto:)/i.test(u)?u:'https://'+u;
 const tagHTML=ids=>(ids||[]).map(tagOf).filter(Boolean).map(t=>`<span class="tag" style="--c:${esc(t.color)}">${esc(t.name)}</span>`).join('');
 function rich(t){let h='',ul=0;for(const l of String(t||'').split('\n')){const m=/^\s*[-•]\s+(.*)/.exec(l);if(m){if(!ul){h+='<ul>';ul=1}h+=`<li>${esc(m[1])}</li>`}else{if(ul){h+='</ul>';ul=0}if(l.trim())h+=`<p>${esc(l)}</p>`}}return h+(ul?'</ul>':'')}
@@ -137,18 +142,19 @@ function applyFonts(b=S.site.fontBody,h=S.site.fontHead){const need=[...new Set(
  const href=need.length?'https://fonts.googleapis.com/css2?'+need.map(f=>'family='+f.replace(/ /g,'+')).join('&')+'&display=swap':'';if((l.getAttribute('href')||'')!==href)href?l.setAttribute('href',href):l.removeAttribute('href');
  const st=document.documentElement.style;st.setProperty('--sans',(b?`"${b}",`:'')+'"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif');st.setProperty('--serif',(h?`"${h}",`:'')+'"Noto Serif TC","Songti TC",serif')}
 function R(){applyFonts();const id=route(),it=id&&itemOf(id);document.title=(it?it.title+' － ':'')+S.site.title;$('#app').innerHTML=(it?detail(it):home())+`<div class="dock" hidden></div>`;dock()}
-function banner(){const s=S.site;return `<div class="banner ${s.banner?'img':''}" style="${s.banner?`background-image:url('${esc(s.banner)}')`:''}">${s.banner?'':`<div><b>${esc(s.brand)}</b><small>${esc(s.brandSub)}</small></div>`}</div>`}
+function banner(){const s=S.site;return `<div class="banner ${s.banner?'img':''}" style="${s.banner?`background-image:url('${esc(s.banner)}')`:''}">${s.banner?'':`<div><b ${E('brand','工作室名稱')}>${esc(s.brand)}</b><small ${E('brandSub','副標')}>${esc(s.brandSub)}</small></div>`}${EDIT?`<div class="bn"><button class="btn sm" data-act="banner">更換橫幅圖片</button>${s.banner?'<button class="btn sm" data-act="nobanner">移除圖片</button>':''}</div>`:''}</div>`}
 function card(i){const c=i.color||tagOf(i.tags[0])?.color||'#2b3a35';
- return `<article class="card"><a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>
+ return `<article class="card" data-id="${i.id}" ${EDIT?'draggable="true"':''}>${EDIT?`<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>`:`<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}
  <div class="cov" style="${i.cover?`background-image:url('${esc(i.cover)}')`:`background:${esc(c)}`}">${i.cover?'':esc(i.title)}</div>
  <div class="cb"><div class="sub">${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time?`<span>${esc(i.time)}</span>`:''}${i.price?`<span>${esc(i.price)}</span>`:''}</div></div>
  ${EDIT?`<div class="mv"><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>`:''}</article>`}
 function home(){const s=S.site,list=S.items.filter(i=>!flt||i.tags.includes(flt));
- const links=s.links.filter(l=>l.text).map(l=>`<div class="link"><span>${esc(l.label)}</span>${l.href?`<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)}</a>`:esc(l.text)}</div>`).join('');
+ const links=EDIT?s.links.map((l,k)=>`<div class="link row" style="flex-wrap:nowrap"><div style="flex:1"><span ${E('ll','標籤')} data-k="${k}">${esc(l.label)}</span><span ${E('lt','內容')} data-k="${k}" style="color:var(--ac)">${esc(l.text)}</span></div><button class="btn sm" data-act="lhref" data-k="${k}" title="設定連結網址">🔗</button><button class="btn sm dg" data-act="ldel2" data-k="${k}" title="刪除">✕</button></div>`).join('')+(s.links.length<4?`<button class="add" style="min-height:0;padding:12px" data-act="ladd2">＋ 新增資訊方塊</button>`:''):s.links.filter(l=>l.text).map(l=>`<div class="link"><span>${esc(l.label)}</span>${l.href?`<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.text)}</a>`:esc(l.text)}</div>`).join('');
  const body=view==='card'?`<div class="grid">${list.map(card).join('')}${EDIT?`<button class="add" data-act="new">＋ 新增服務</button>`:''}${!list.length&&!EDIT?'<div class="empty">目前沒有符合的服務項目</div>':''}</div>`
  :`<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map(i=>`<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`).join('')}</tbody></table>${EDIT?'<button class="btn" data-act="new">＋ 新增服務</button>':''}</div>`;
- return `${banner()}<div class="wrap"><h1>${esc(s.title)}</h1>${s.lead?`<p class="lead">${esc(s.lead)}</p>`:''}
- ${s.notice?`<details class="notice"><summary>入口布告欄（展開）</summary><div class="in">${rich(s.notice)}</div></details>`:''}
+ return `${banner()}<div class="wrap"><h1 ${E('title','網站標題')}>${esc(s.title)}</h1>${s.lead||EDIT?`<p class="lead" ${E('lead','點這裡新增說明文字')}>${esc(s.lead)}</p>`:''}
+ ${s.notice||EDIT?`<details class="notice" ${EDIT?'open':''}><summary>入口布告欄（展開）</summary><div class="in ${EDIT?'ed':''}" ${EDIT?'contenteditable="true" spellcheck="false" data-ed="notice" data-ph="點這裡輸入布告欄內容（「- 」開頭會變成項目符號）"':''}>${rich(s.notice)}</div></details>`:''}
+ ${EDIT?'<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。</p>':''}
  ${links?`<div class="links">${links}</div>`:''}
  <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view==='card'?'on':''}">服務項目</button><button data-act="view" data-v="table" class="${view==='table'?'on':''}">表格</button></div><span class="sp"></span>
  ${EDIT?`<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="site">網站設定</button>`:''}</div>
@@ -181,7 +187,7 @@ function dock(){const d=$('.dock');if(!d)return;if(!GHc){d.hidden=true;return}
  d.hidden=false;d.innerHTML=`<span>${DIRTY?'有尚未上傳的修改':'內容已是最新'}</span><button class="btn sm ${DIRTY?'pri':''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT?'預覽':'繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`}
 
 /* ---------- 互動 ---------- */
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=itemOf(route()),mvList=(arr,k,d)=>{const n=k+d;if(n<0||n>=arr.length)return false;[arr[k],arr[n]]=[arr[n],arr[k]];return true};
+document.addEventListener('click',async e=>{const go=e.target.closest('[data-go]');if(go){location.hash='#/s/'+go.dataset.go;return}const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=itemOf(route()),mvList=(arr,k,d)=>{const n=k+d;if(n<0||n>=arr.length)return false;[arr[k],arr[n]]=[arr[n],arr[k]];return true};
  if(a==='view'){view=b.dataset.v;R()}
  else if(a==='flt'){flt=b.dataset.id;R()}
  else if(a==='new'){const dt=S.templates.find(t=>t.id===S.defTpl),n={id:uid(),title:'新的服務',sub:'',tags:flt?[flt]:[],intro:'',time:'',price:'',cover:'',color:'',sections:dt?clone(dt.sections):[sec0('適合對象'),sec0('詳細內容')]};S.items.push(n);touch();location.hash='#/s/'+n.id}
@@ -200,6 +206,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='tplapply'&&i){const t=S.templates.find(x=>x.id===$('#tplsel').value);if(!t){toast('請先選擇一個範本');return}if(i.sections.length&&!confirm('套用範本會取代這個服務目前的內容區塊，確定？'))return;i.sections=clone(t.sections).map(normSec);touch();R()}
  else if(a==='tplsave'&&i){const cur=S.templates.find(x=>x.id===$('#tplsel').value),name=(prompt('範本名稱',cur?cur.name:'')||'').trim();if(!name)return;const ex=S.templates.find(t=>t.name===name);if(ex&&!confirm('已有同名範本，要覆蓋嗎？'))return;if(ex)ex.sections=clone(i.sections);else S.templates.push({id:uid(),name,sections:clone(i.sections)});touch();R();toast('已儲存範本「'+name+'」')}
  else if(a==='tplmgr')tplDlg();
+ else if(a==='banner')pick(1800,u=>{S.site.banner=u;touch();R()});
+ else if(a==='nobanner'){S.site.banner='';touch();R()}
+ else if(a==='lhref'){const l=S.site.links[+b.dataset.k],v=prompt('連結網址（留空則不加連結）',l.href||'');if(v===null)return;const t=v.trim();l.href=t&&!/^(https?:|mailto:)/i.test(t)?(t.includes('@')&&!t.includes('/')?'mailto:'+t:'https://'+t):t;touch();toast(l.href?'已設定連結':'已移除連結')}
+ else if(a==='ldel2'){S.site.links.splice(+b.dataset.k,1);touch();R()}
+ else if(a==='ladd2'){S.site.links.push({label:'新標籤：',text:'',href:''});touch();R()}
  else if(a==='tags')tagsDlg();
  else if(a==='site')siteDlg();
  else if(a==='login')loginDlg();
@@ -211,6 +222,18 @@ document.addEventListener('input',e=>{const t=e.target,i=itemOf(route());if(!i||
  else if(t.dataset.l!==undefined){i.sections[+t.dataset.s].links[+t.dataset.l][t.dataset.lk]=t.value;touch()}
  else if(t.dataset.s!==undefined){i.sections[+t.dataset.s][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;touch()}
  else if(t.dataset.tag){i.tags=t.checked?[...i.tags,t.dataset.tag]:i.tags.filter(x=>x!==t.dataset.tag);touch()}});
+let tm;const tdeb=()=>{DIRTY=true;dock();clearTimeout(tm);tm=setTimeout(touch,500)};
+const edEl=e=>EDIT&&e.target.closest?e.target.closest('[data-ed]'):null;
+document.addEventListener('focusin',e=>{const el=edEl(e);if(el&&el.dataset.ed==='notice'&&!el.classList.contains('raw')){el.classList.add('raw');el.textContent=S.site.notice;const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}});
+document.addEventListener('focusout',e=>{const el=edEl(e);if(el&&el.dataset.ed==='notice'){el.classList.remove('raw');el.innerHTML=rich(S.site.notice)}});
+document.addEventListener('input',e=>{const el=edEl(e);if(!el)return;const k=el.dataset.ed,v=k==='notice'?el.innerText.replace(/\n+$/,''):el.textContent,st=S.site;if(k==='ll')st.links[+el.dataset.k].label=v;else if(k==='lt')st.links[+el.dataset.k].text=v;else st[k]=v;tdeb()});
+document.addEventListener('keydown',e=>{const el=edEl(e);if(el&&e.key==='Enter'&&el.dataset.ed!=='notice'){e.preventDefault();el.blur()}const go=e.target.closest?.('[data-go]');if(go&&e.key==='Enter')location.hash='#/s/'+go.dataset.go});
+document.addEventListener('paste',e=>{const el=edEl(e);if(el){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))}});
+let dragId=null;const cardOf=e=>e.target.closest?e.target.closest('.card[data-id]'):null;
+document.addEventListener('dragstart',e=>{const c=cardOf(e);if(!c||!EDIT)return;dragId=c.dataset.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);c.classList.add('drag')});
+document.addEventListener('dragover',e=>{if(!dragId)return;const c=cardOf(e);if(!c)return;e.preventDefault();$$('.over').forEach(x=>x.classList.remove('over'));if(c.dataset.id!==dragId)c.classList.add('over')});
+document.addEventListener('drop',e=>{if(!dragId)return;const c=cardOf(e);if(!c)return;e.preventDefault();const f=S.items.findIndex(x=>x.id===dragId),t=S.items.findIndex(x=>x.id===c.dataset.id);dragId=null;if(f<0||t<0||f===t){R();return}const[m]=S.items.splice(f,1);S.items.splice(t,0,m);touch();R()});
+document.addEventListener('dragend',()=>{dragId=null;$$('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 addEventListener('hashchange',()=>{R();scrollTo(0,0)});
 
 /* ---------- 對話框 ---------- */
