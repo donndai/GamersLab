@@ -25,41 +25,46 @@
         --sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
         --serif: 'Noto Serif TC', 'Songti TC', serif;
         --cut: 8px;
-
-        /* 光暈核心基底色：配合主色調的低飽和柔和青藍光暈 */
-        --bg-glow: light-dark(#dbe8ee, #19313f);
+        /* 光暈濃度（淺色／深色模式各一組，數字越小越淡） */
+        --g1: 17%;
+        --g2: 11%;
+        --g3: 10%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --g1: 26%;
+          --g2: 14%;
+          --g3: 16%;
+        }
       }
       * {
         box-sizing: border-box;
         min-width: 0;
       }
+      /* 頁面背景：底色＋三團淡色光暈（顏色跟著主色，可在「背景顏色」調整） */
       body {
         margin: 0;
-        background-color: var(--bg);
-        /* 移除網格線，改為多層次低飽和柔和漸層與微光暈：
-           頂端偏左上柔和微光 -> 中上擴散柔和漸層 -> 底部平滑過渡 */
-        background-image:
-          radial-gradient(
-            circle at 50% -10%,
-            var(--bg-glow) 0%,
-            color-mix(in srgb, var(--bg-glow) 50%, transparent) 45%,
-            transparent 85%
-          ),
-          radial-gradient(
-            circle at 15% 10%,
-            color-mix(in srgb, var(--ac) 12%, transparent) 0%,
-            transparent 65%
-          ),
-          linear-gradient(
-            to bottom,
-            var(--bg) 0%,
-            color-mix(in srgb, var(--bg-glow) 15%, var(--bg)) 35%,
-            var(--bg) 100%
-          );
-        background-attachment: fixed; /* 讓光暈在滾動時維持頂部自然渲染 */
-        background-size: 100% 100%;
+        min-height: 100vh;
         color: var(--ink);
         font: 15px/1.7 var(--sans);
+        background-color: var(--pg, var(--bg));
+        background-repeat: no-repeat;
+        background-image:
+          radial-gradient(
+            ellipse 1000px 460px at 16% 0,
+            color-mix(in srgb, var(--glow, var(--ac)) var(--g1), transparent),
+            transparent 72%
+          ),
+          radial-gradient(
+            ellipse 760px 420px at 94% 4%,
+            color-mix(in srgb, var(--glow2, var(--cta)) var(--g2), transparent),
+            transparent 72%
+          ),
+          radial-gradient(
+            ellipse 1100px 420px at 50% 100%,
+            color-mix(in srgb, var(--glow, var(--ac)) var(--g3), transparent),
+            transparent 72%
+          );
       }
       a {
         color: inherit;
@@ -423,7 +428,6 @@
       .seg {
         display: inline-flex;
         background: var(--soft);
-        border: 1px solid var(--line);
         border-radius: 4px;
         padding: 3px;
       }
@@ -521,7 +525,6 @@
         position: relative;
         display: flex;
         flex-direction: column;
-        border: 1px solid var(--line);
         border-bottom: 3px solid color-mix(in srgb, var(--ac) 78%, var(--line));
         border-radius: 4px;
         overflow: hidden;
@@ -661,7 +664,7 @@
         font-size: 14px;
         margin-bottom: 50px;
         background: var(--card);
-        border: 1px solid var(--line);
+        box-shadow: 0 2px 8px rgba(35, 44, 51, 0.05);
       }
       th,
       td {
@@ -876,7 +879,6 @@
       .rc {
         break-inside: avoid;
         margin: 0 0 18px;
-        border: 1px solid var(--line);
         border-left: 3px solid var(--ac);
         background: var(--card);
         border-radius: 4px;
@@ -925,7 +927,6 @@
         gap: 2px;
         background: color-mix(in srgb, var(--card) 94%, transparent);
         backdrop-filter: blur(8px);
-        border: 1px solid var(--line);
         border-top: 3px solid var(--ac);
         border-radius: 4px;
         padding: 6px;
@@ -985,7 +986,6 @@
         padding-bottom: 30px;
       }
       .gc {
-        border: 1px solid var(--line);
         border-bottom: 3px solid var(--ac);
         border-radius: 4px;
         background: var(--card);
@@ -1103,7 +1103,6 @@
         max-height: 420px;
         display: flex;
         flex-direction: column;
-        border: 1px solid color-mix(in srgb, var(--ac) 38%, var(--line));
         border-top: 3px solid var(--ac);
         border-radius: 4px;
         overflow: hidden;
@@ -1149,10 +1148,6 @@
         overflow-x: hidden;
         overflow-y: auto;
         padding: 18px 22px;
-        background-image:
-          linear-gradient(to right, color-mix(in srgb, var(--ac) 5%, transparent) 1px, transparent 1px),
-          linear-gradient(to bottom, color-mix(in srgb, var(--ac) 5%, transparent) 1px, transparent 1px);
-        background-size: 24px 24px;
       }
       /* 移除原本深灰底色區域，保持按鈕原位且畫面俐落 */
       .board .bl {
@@ -1316,7 +1311,6 @@
         width: 300px;
         background: var(--card);
         color: var(--ink);
-        border: 1px solid var(--line);
         border-radius: 8px;
         padding: 12px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
@@ -1434,7 +1428,6 @@
         font-size: 14px;
       }
       .boxes {
-        border: 1px solid var(--line);
         border-top: 3px solid var(--ac);
         background: var(--card);
         border-radius: 4px;
@@ -1521,7 +1514,6 @@
         width: auto;
       }
       .eds {
-        border: 1px solid var(--line);
         border-radius: 4px;
         padding: 12px;
         margin-bottom: 12px;
@@ -1577,7 +1569,6 @@
         justify-content: center;
         background: #232c33;
         color: #f8f4eb;
-        border: 1px solid var(--cta);
         padding: 8px 12px 8px 16px;
         border-radius: 4px;
         font-size: 13px;
@@ -1597,12 +1588,12 @@
       dialog {
         width: min(520px, calc(100vw - 24px));
         max-height: 88vh;
-        border: 1px solid var(--line);
         border-top: 3px solid var(--ac);
         border-radius: 6px;
         background: var(--card);
         color: var(--ink);
         padding: 20px;
+        box-shadow: 0 18px 50px rgba(35, 44, 51, 0.28);
       }
       dialog::backdrop {
         background: rgba(35, 44, 51, 0.55);
@@ -1628,7 +1619,6 @@
         transform: translateX(-50%);
         background: #232c33;
         color: #f8f4eb;
-        border: 1px solid var(--cta);
         padding: 8px 18px;
         border-radius: 4px;
         font-size: 14px;
@@ -1690,7 +1680,7 @@
             banner: '',
             brand: '遊人工作室',
             brandSub: "Gamer's Lab",
-            zones: { page: '', top: '', list: '', rev: '', games: '', faq: '', msg: '', foot: '' },
+            zones: { page: '', glow: '', top: '', list: '', rev: '', games: '', faq: '', msg: '', foot: '' },
             faqTitle: '常見問題',
             faqLead: '',
             faq: [],
@@ -1995,6 +1985,16 @@
               ? 'mailto:' + t
               : 'https://' + t
             : t;
+        /* 整頁背景：自訂底色會同時帶出同色系光暈；也可單獨指定光暈顏色 */
+        const pageStyle = (z) => {
+          let st = z.page ? zs(z.page).replace(/^background:[^;]+;/, '--pg:' + z.page + ';') : '';
+          const g =
+            z.glow ||
+            (z.page
+              ? `color-mix(in srgb, ${z.page} 55%, ${ink(z.page) === '#F8F4EB' ? '#fff' : 'var(--ac)'})`
+              : '');
+          return st + (g ? (st ? ';' : '') + '--glow:' + g : '');
+        };
         const zs = (c, d = '') => {
           if (!c) return d;
           const k = ink(c);
@@ -2003,7 +2003,8 @@
         function bgDlg() {
           const z = S.site.zones || (S.site.zones = {}),
             Z = [
-              ['page', '整個頁面背景'],
+              ['page', '整個頁面背景（漸層底色）'],
+              ['glow', '頁面光暈顏色（淡色光暈）'],
               ['top', '上方基本資訊區'],
               ['list', '報價區（服務項目）'],
               ['games', '合作遊戲區'],
@@ -2245,12 +2246,13 @@
             }
             if (t.id === 'ps') {
               read();
-              const n = (prompt('範本名稱', cur ? cur.name : '') || '').trim();
+              const n = (prompt('範本名稱') || '').trim();
               if (!n) return;
               const ex = tp().find((x) => x.name === n);
-              if (ex && !confirm('已有同名範本，要覆蓋嗎？')) return;
-              if (ex) ex.colors = cur.map((x) => ({ ...x }));
-              else tp().push({ id: uid(), name: n, colors: cur.map((x) => ({ ...x })) });
+              if (ex) {
+                if (!confirm('已有同名範本，要覆蓋嗎？')) return;
+                ex.colors = cur.map((x) => ({ ...x }));
+              } else tp().push({ id: uid(), name: n, colors: cur.map((x) => ({ ...x })) });
               touch();
               $('#pt', d).innerHTML = opts();
               toast('已儲存範本「' + n + '」');
@@ -2302,7 +2304,7 @@
                 st =
                   (x.bg
                     ? `background:${esc(x.bg)};color:${k0};--ink:${k0};--gbg:${esc(x.bg)};--mut:color-mix(in srgb,${k0} 62%,transparent);--line:color-mix(in srgb,${k0} 22%,transparent);`
-                    : '') + (x.bd ? `border-color:${esc(x.bd)};` : '');
+                    : '') + (x.bd ? `border:1px solid ${esc(x.bd)};` : '');
               const ls = x.links
                 .map((l, k) => {
                   const inner = l.icon ? ic(l.icon) : esc(l.label || '連結');
@@ -2485,20 +2487,7 @@
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
           applyBtnFx();
-
-          // 動態調整背景：若未自訂則套用低飽和漸層光暈；若自訂則與自訂色平滑融合
-          const customPageBg = (S.site.zones || {}).page;
-          if (customPageBg) {
-            document.body.setAttribute('style', `
-              background-color: ${customPageBg};
-              background-image: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--ac) 15%, ${customPageBg}) 0%, color-mix(in srgb, var(--ac) 6%, ${customPageBg}) 45%, transparent 85%);
-              background-attachment: fixed;
-              background-size: 100% 100%;
-            `);
-          } else {
-            document.body.removeAttribute('style');
-          }
-
+          document.body.setAttribute('style', pageStyle(S.site.zones || {}));
           const id = route(),
             it = id && itemOf(id);
           document.title = (it ? it.title + ' － ' : '') + S.site.title;
@@ -2585,7 +2574,7 @@
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
               : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
- ${EDIT || ns.some((x) => x.tab || x.h || x.body || x.links.length) ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border-color:' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '☺'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往後移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${ns.some((x) => x.links.length) || EDIT ? `<div class="bl">${links ? `<div class="links ${EDIT ? 'ed' : ''}">${links}</div>` : ''}</div>` : ''}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
+ ${EDIT || ns.some((x) => x.tab || x.h || x.body || x.links.length) ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '☺'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${ns.some((x) => x.links.length) || EDIT ? `<div class="bl">${links ? `<div class="links ${EDIT ? 'ed' : ''}">${links}</div>` : ''}</div>` : ''}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
  ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。可在「網站與按鈕特效設定」調整按鈕特效。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">服務項目</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
@@ -2600,4 +2589,919 @@
               (x) => x.h || x.body.replace(/[-\s]/g, '') || x.imgs.length || x.links.length,
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}${esc(i.title)}</h1>
-  <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` :
+  <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${i.price ? `<div><span>價格範圍</span><span>${esc(i.price)}</span></div>` : ''}</div>
+  ${i.cover ? `<img src="${esc(i.cover)}" alt="" style="width:100%;border-radius:4px;margin-bottom:20px">` : ''}
+  ${
+    secs.length
+      ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
+          .map(
+            (x) =>
+              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${x.imgs.length ? `<div class="simg">${x.imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}${
+                x.links.some((l) => l.u)
+                  ? `<ul class="slk">${x.links
+                      .filter((l) => l.u)
+                      .map(
+                        (l) =>
+                          `<li><a href="${esc(url(l.u))}" target="_blank" rel="noopener">${esc(l.t || l.u)}</a></li>`,
+                      )
+                      .join('')}</ul>`
+                  : ''
+              }</section>`,
+          )
+          .join('')}</div>`
+      : ''
+  }${i.order ? `<a class="cta" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
+          }
+          const secEdit = (
+            x,
+            k,
+          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt=""><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
+  ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
+  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
+          return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
+ <details class="eds dset"><summary>服務設定：圖示、封面、委託按鈕、內文底色、區塊範本</summary><div style="margin-top:12px">
+ <div class="fl">圖示（顯示在標題與卡片服務類型的前面）<div class="row"><button class="btn sm" data-act="icon" data-t="item">${i.icon ? ic(i.icon) + ' 更換圖示' : '＋ 選擇圖示'}</button></div></div>
+ <div class="fl">封面圖片（不上傳則顯示色塊與標題）<div class="row"><button class="btn sm" data-act="cover">上傳圖片</button>${i.cover ? `<button class="btn sm" data-act="nocover">移除圖片</button>` : ''}<span>色塊顏色</span><input type="color" data-f="color" value="${esc(i.color || '#40739E')}"></div></div>
+ ${fl('委託表單網址（頁面最底部會出現醒目的夕陽金黃委託按鈕；留空則不顯示）', `<input data-f="order" value="${esc(i.order || '')}" placeholder="https://forms.gle/…">`)}${fl('委託按鈕文字', `<input data-f="orderText" value="${esc(i.orderText || '')}" placeholder="立即委託">`)}
+ <div class="fl">內文框底色（所有服務共用）<div class="row"><input type="color" data-sb="1" value="${esc(S.site.bodyBg || '#FFFFFF')}"><button class="btn sm" data-act="bbclr">恢復預設</button></div></div>
+ <div class="fl">區塊範本<div class="row"><select id="tplsel" style="flex:1;min-width:140px"><option value="">選擇範本…</option>${S.templates.map((t) => `<option value="${t.id}">${esc(t.name)}${S.defTpl === t.id ? '（新服務預設）' : ''}</option>`).join('')}</select><button class="btn sm" data-act="tplapply">套用範本</button><button class="btn sm" data-act="tplsave">存成範本</button><button class="btn sm" data-act="tplmgr">管理範本</button></div></div></div></details>
+ <p class="hint">直接點文字就能修改；點內文會顯示原始文字（「- 」開頭為項目符號），點到外面就會看到排版結果。</p>
+ <div class="props"><div><span>標籤</span><div>${S.tags.length ? `<div class="pick" style="margin-bottom:6px">${S.tags.map((t) => `<label><input type="checkbox" data-tag="${t.id}" ${i.tags.includes(t.id) ? 'checked' : ''}><span class="tag" style="margin:0">${esc(t.name)}</span></label>`).join('')}</div>` : ''}<button class="btn sm" data-act="tags">管理標籤</button></div></div>
+ <div><span>服務類型</span><span ${E('is', '例如：語音諮詢')}>${esc(i.sub)}</span></div>
+ <div><span>方案介紹</span><div ${E('ii', '點這裡輸入方案介紹')}>${rich(i.intro)}</div></div>
+ <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
+ <div><span>價格範圍</span><span ${E('ip', '例如：$1500/次')}>${esc(i.price)}</span></div></div>
+ ${i.cover ? `<img src="${esc(i.cover)}" alt="" style="width:100%;border-radius:4px;margin-bottom:20px">` : ''}
+ <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
+ ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
+ <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
+        }
+        function dock() {
+          const d = $('.dock');
+          if (!d) return;
+          if (!GHc) {
+            d.hidden = true;
+            return;
+          }
+          d.hidden = false;
+          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+        }
+
+        /* ---------- 互動 ---------- */
+        document.addEventListener('click', async (e) => {
+          const go = e.target.closest('[data-go]');
+          if (go) {
+            location.hash = '#/s/' + go.dataset.go;
+            return;
+          }
+          const b = e.target.closest('[data-act]');
+          if (!b) return;
+          const a = b.dataset.act,
+            i = itemOf(route()),
+            mvList = (arr, k, d) => {
+              const n = k + d;
+              if (n < 0 || n >= arr.length) return false;
+              [arr[k], arr[n]] = [arr[n], arr[k]];
+              return true;
+            };
+          if (a === 'view') {
+            view = b.dataset.v;
+            R();
+          } else if (a === 'flt') {
+            flt = b.dataset.id;
+            R();
+          } else if (a === 'copymail') {
+            const mail = b.dataset.mail || '';
+            try {
+              await navigator.clipboard.writeText(mail);
+              toast('已複製 E-mail：' + mail);
+            } catch (err) {
+              const ta = document.createElement('textarea');
+              ta.value = mail;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              toast('已複製 E-mail：' + mail);
+            }
+          } else if (a === 'new') {
+            const dt = S.templates.find((t) => t.id === S.defTpl),
+              n = {
+                id: uid(),
+                title: '新的服務',
+                sub: '',
+                tags: flt ? [flt] : [],
+                intro: '',
+                time: '',
+                price: '',
+                cover: '',
+                color: '',
+                sections: dt ? clone(dt.sections) : [sec0('適合對象'), sec0('詳細內容')],
+              };
+            S.items.push(n);
+            touch();
+            location.hash = '#/s/' + n.id;
+          } else if (a === 'mv') {
+            const k = S.items.findIndex((x) => x.id === b.dataset.id);
+            if (mvList(S.items, k, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'del' && i) {
+            if (confirm('確定刪除「' + i.title + '」？')) {
+              S.items = S.items.filter((x) => x !== i);
+              touch();
+              location.hash = '#/';
+            }
+          } else if (a === 'sadd' && i) {
+            i.sections.push(sec0());
+            touch();
+            R();
+          } else if (a === 'sdel' && i) {
+            i.sections.splice(+b.dataset.k, 1);
+            touch();
+            R();
+          } else if (a === 'smv' && i) {
+            if (mvList(i.sections, +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'cover' && i)
+            pick(900, (u) => {
+              i.cover = u;
+              touch();
+              R();
+            });
+          else if (a === 'nocover' && i) {
+            i.cover = '';
+            touch();
+            R();
+          } else if (a === 'imgadd' && i)
+            pick(900, (u) => {
+              i.sections[+b.dataset.k].imgs.push(u);
+              touch();
+              R();
+            });
+          else if (a === 'imgdel' && i) {
+            i.sections[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
+            touch();
+            R();
+          } else if (a === 'ladd' && i) {
+            i.sections[+b.dataset.k].links.push({ t: '', u: '' });
+            touch();
+            R();
+          } else if (a === 'ldel' && i) {
+            i.sections[+b.dataset.k].links.splice(+b.dataset.m, 1);
+            touch();
+            R();
+          } else if (a === 'cclr' && i) {
+            i.sections[+b.dataset.k].color = '';
+            touch();
+            R();
+          } else if (a === 'tplapply' && i) {
+            const t = S.templates.find((x) => x.id === $('#tplsel').value);
+            if (!t) {
+              toast('請先選擇一個範本');
+              return;
+            }
+            if (i.sections.length && !confirm('套用範本會取代這個服務目前的內容區塊，確定？')) return;
+            i.sections = clone(t.sections).map(normSec);
+            touch();
+            R();
+          } else if (a === 'tplsave' && i) {
+            const cur = S.templates.find((x) => x.id === $('#tplsel').value),
+              name = (prompt('範本名稱', cur ? cur.name : '') || '').trim();
+            if (!name) return;
+            const ex = S.templates.find((t) => t.name === name);
+            if (ex && !confirm('已有同名範本，要覆蓋嗎？')) return;
+            if (ex) ex.sections = clone(i.sections);
+            else S.templates.push({ id: uid(), name, sections: clone(i.sections) });
+            touch();
+            R();
+            toast('已儲存範本「' + name + '」');
+          } else if (a === 'tplmgr') tplDlg();
+          else if (a === 'banner')
+            pick(1800, (u) => {
+              S.site.banner = u;
+              touch();
+              R();
+            });
+          else if (a === 'nobanner') {
+            S.site.banner = '';
+            touch();
+            R();
+          } else if (a === 'lhref') {
+            const l = LK()[+b.dataset.k],
+              v = prompt('連結網址（留空則不加連結；設為網址會自動隱藏網址只顯示標題）', l.href || '');
+            if (v === null) return;
+            const t = v.trim();
+            l.href =
+              t && !/^(https?:|mailto:)/i.test(t)
+                ? t.includes('@') && !t.includes('/')
+                  ? 'mailto:' + t
+                  : 'https://' + t
+                : t;
+            touch();
+            R();
+            toast(l.href ? '已設定連結（前台將自動隱藏網址）' : '已移除連結');
+          } else if (a === 'lmv') {
+            if (mvList(LK(), +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'ldel2') {
+            LK().splice(+b.dataset.k, 1);
+            touch();
+            R();
+          } else if (a === 'ladd2') {
+            LK().push({ icon: '', label: '新標籤', text: '', href: '' });
+            touch();
+            R();
+          } else if (a === 'icon') {
+            const t = b.dataset.t,
+              k = +b.dataset.k,
+              st = S.site,
+              o = t === 'ntab' ? st.noticeSecs[k] : t === 'link' ? LK()[k] : t === 'item' ? i : null;
+            if (o) iconDlg(o.icon || '', (v) => (o.icon = v));
+          } else if (a === 'nbox') boxDlg(S.site.noticeBox || (S.site.noticeBox = { bg: '', bd: '' }), R);
+          else if (a === 'bg') bgDlg();
+          else if (a === 'fl') flDlg(S.site.foot.links, +b.dataset.k);
+          else if (a === 'fladd') {
+            S.site.foot.links.push({ icon: '', label: '', href: '' });
+            touch();
+            R();
+            flDlg(S.site.foot.links, S.site.foot.links.length - 1);
+          } else if (a === 'flogo')
+            pick(300, (u) => {
+              S.site.foot.logo = u;
+              touch();
+              R();
+            });
+          else if (a === 'nologo') {
+            S.site.foot.logo = '';
+            touch();
+            R();
+          } else if (a === 'radd') {
+            S.site.reviews.push({ text: '', author: '', href: '' });
+            touch();
+            R();
+          } else if (a === 'rdel') {
+            if (confirm('確定刪除這則回饋？')) {
+              S.site.reviews.splice(+b.dataset.k, 1);
+              touch();
+              R();
+            }
+          } else if (a === 'rhref') {
+            const r = S.site.reviews[+b.dataset.k],
+              v = prompt('署名的連結網址（留空則不加連結）', r.href || '');
+            if (v === null) return;
+            r.href = nh(v.trim());
+            touch();
+            toast(r.href ? '已設定連結' : '已移除連結');
+          } else if (a === 'go') {
+            const el = b.dataset.t && document.getElementById(b.dataset.t);
+            el
+              ? el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              : scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (a === 'lcolor') boxDlg(LK()[+b.dataset.k], R);
+          else if (a === 'nadd') {
+            S.site.noticeSecs.push({ tab: '新分頁', icon: '', h: '', body: '', links: [] });
+            ntab = S.site.noticeSecs.length - 1;
+            touch();
+            R();
+          } else if (a === 'ntab') {
+            ntab = +b.dataset.k;
+            R();
+          } else if (a === 'ndel') {
+            if (confirm('確定刪除這個分頁？')) {
+              S.site.noticeSecs.splice(+b.dataset.k, 1);
+              ntab = Math.max(0, Math.min(ntab, S.site.noticeSecs.length - 1));
+              touch();
+              R();
+            }
+          } else if (a === 'gadd') {
+            S.site.games.push({ title: '', text: '', cover: '', bg: '', bd: '', links: [] });
+            touch();
+            R();
+          } else if (a === 'gdel') {
+            if (confirm('確定刪除這張遊戲卡片？')) {
+              S.site.games.splice(+b.dataset.g, 1);
+              touch();
+              R();
+            }
+          } else if (a === 'gcover')
+            pick(900, (u) => {
+              S.site.games[+b.dataset.g].cover = u;
+              touch();
+              R();
+            });
+          else if (a === 'gnocover') {
+            S.site.games[+b.dataset.g].cover = '';
+            touch();
+            R();
+          } else if (a === 'gcolor') boxDlg(S.site.games[+b.dataset.g], R);
+          else if (a === 'gl') flDlg(S.site.games[+b.dataset.g].links, +b.dataset.k);
+          else if (a === 'gladd') {
+            const g = S.site.games[+b.dataset.g];
+            g.links.push({ icon: '', label: '', href: '' });
+            touch();
+            R();
+            flDlg(g.links, g.links.length - 1);
+          } else if (a === 'pal') palDlg();
+          else if (a === 'ntmv') {
+            const k = +b.dataset.k,
+              n = k + +b.dataset.d,
+              a2 = S.site.noticeSecs;
+            if (n >= 0 && n < a2.length) {
+              [a2[k], a2[n]] = [a2[n], a2[k]];
+              ntab = n;
+              touch();
+              R();
+            }
+          } else if (a === 'bbclr') {
+            S.site.bodyBg = '';
+            touch();
+            R();
+          } else if (a === 'qadd') {
+            S.site.faq.push({ q: '', a: '' });
+            touch();
+            R();
+          } else if (a === 'qdel') {
+            S.site.faq.splice(+b.dataset.k, 1);
+            touch();
+            R();
+          } else if (a === 'tags') tagsDlg();
+          else if (a === 'site') siteDlg();
+          else if (a === 'login') loginDlg();
+          else if (a === 'mode') {
+            EDIT = !EDIT;
+            R();
+          } else if (a === 'logout') {
+            if (!DIRTY || confirm('還有尚未上傳的修改，登出後這些修改會留在這台瀏覽器。確定登出？')) {
+              GHc = null;
+              EDIT = false;
+              try {
+                localStorage.removeItem('sv-gh');
+              } catch (x) {}
+              R();
+            }
+          } else if (a === 'push') {
+            b.disabled = true;
+            b.textContent = '上傳中…';
+            try {
+              await push();
+              toast('已上傳，約一分鐘後網站會更新');
+            } catch (x) {
+              toast(x.message);
+            }
+            dock();
+          }
+        });
+        document.addEventListener('input', (e) => {
+          const t = e.target,
+            i = itemOf(route());
+          if (!i || !EDIT) return;
+          if (t.dataset.sb) {
+            S.site.bodyBg = t.value;
+            touch();
+          } else if (t.dataset.f) {
+            i[t.dataset.f] = t.value;
+            touch();
+          } else if (t.dataset.l !== undefined) {
+            i.sections[+t.dataset.s].links[+t.dataset.l][t.dataset.lk] = t.value;
+            touch();
+          } else if (t.dataset.s !== undefined) {
+            i.sections[+t.dataset.s][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+            touch();
+          } else if (t.dataset.tag) {
+            i.tags = t.checked ? [...i.tags, t.dataset.tag] : i.tags.filter((x) => x !== t.dataset.tag);
+            touch();
+          }
+        });
+        let tm;
+        const tdeb = () => {
+          DIRTY = true;
+          dock();
+          clearTimeout(tm);
+          tm = setTimeout(touch, 500);
+        };
+        const edEl = (e) => (EDIT && e.target.closest ? e.target.closest('[data-ed]') : null);
+        const RAW = {
+          nb: (el) => S.site.noticeSecs[+el.dataset.k].body,
+          ii: () => I().intro,
+          sb: (el) => I().sections[+el.dataset.k].body,
+        };
+        document.addEventListener('focusin', (e) => {
+          const el = edEl(e),
+            g = el && RAW[el.dataset.ed];
+          if (g && !el.classList.contains('raw')) {
+            el.classList.add('raw');
+            el.textContent = g(el);
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            r.collapse(false);
+            const sel = getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+        });
+        document.addEventListener('focusout', (e) => {
+          const el = edEl(e),
+            g = el && RAW[el.dataset.ed];
+          if (g) {
+            el.classList.remove('raw');
+            el.innerHTML = rich(g(el));
+          }
+        });
+        document.addEventListener('input', (e) => {
+          const el = edEl(e);
+          if (!el) return;
+          const k = el.dataset.ed,
+            v = ['nb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'ii', 'sb'].includes(k)
+              ? el.innerText.replace(/\n+$/, '')
+              : el.textContent,
+            st = S.site;
+          if (k === 'll') LK()[+el.dataset.k].label = v;
+          else if (k === 'lt') LK()[+el.dataset.k].text = v;
+          else if (k === 'fq') st.faq[+el.dataset.k].q = v;
+          else if (k === 'fa') st.faq[+el.dataset.k].a = v;
+          else if (k === 'nt') st.noticeSecs[+el.dataset.k].tab = v;
+          else if (k === 'nh') st.noticeSecs[+el.dataset.k].h = v;
+          else if (k === 'nb') st.noticeSecs[+el.dataset.k].body = v;
+          else if (k === 'gt') st.games[+el.dataset.k].title = v;
+          else if (k === 'gd') st.games[+el.dataset.k].text = v;
+          else if (k === 'rt') st.reviews[+el.dataset.k].text = v;
+          else if (k === 'ra') st.reviews[+el.dataset.k].author = v;
+          else if (k === 'it') I().title = v;
+          else if (k === 'is') I().sub = v;
+          else if (k === 'ii') I().intro = v;
+          else if (k === 'ie') I().time = v;
+          else if (k === 'ip') I().price = v;
+          else if (k === 'sh') I().sections[+el.dataset.k].h = v;
+          else if (k === 'sb') I().sections[+el.dataset.k].body = v;
+          else if (k.startsWith('f_')) st.foot[k.slice(2)] = v;
+          else st[k] = v;
+          tdeb();
+        });
+        document.addEventListener('keydown', (e) => {
+          const el = edEl(e);
+          if (
+            el &&
+            e.key === 'Enter' &&
+            !['nb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'ii', 'sb'].includes(el.dataset.ed)
+          ) {
+            e.preventDefault();
+            el.blur();
+          }
+          const go = e.target.closest?.('[data-go]');
+          if (go && e.key === 'Enter') location.hash = '#/s/' + go.dataset.go;
+        });
+        document.addEventListener('paste', (e) => {
+          const el = edEl(e);
+          if (el) {
+            e.preventDefault();
+            document.execCommand(
+              'insertText',
+              false,
+              (e.clipboardData || window.clipboardData).getData('text/plain'),
+            );
+          }
+        });
+        let dragId = null;
+        const cardOf = (e) => (e.target.closest ? e.target.closest('.card[data-id]') : null);
+        document.addEventListener('dragstart', (e) => {
+          const c = cardOf(e);
+          if (!c || !EDIT) return;
+          dragId = c.dataset.id;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', dragId);
+          c.classList.add('drag');
+        });
+        document.addEventListener('dragover', (e) => {
+          if (!dragId) return;
+          const c = cardOf(e);
+          if (!c) return;
+          e.preventDefault();
+          $$('.over').forEach((x) => x.classList.remove('over'));
+          if (c.dataset.id !== dragId) c.classList.add('over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (!dragId) return;
+          const c = cardOf(e);
+          if (!c) return;
+          e.preventDefault();
+          const f = S.items.findIndex((x) => x.id === dragId),
+            t = S.items.findIndex((x) => x.id === c.dataset.id);
+          dragId = null;
+          if (f < 0 || t < 0 || f === t) {
+            R();
+            return;
+          }
+          const [m] = S.items.splice(f, 1);
+          S.items.splice(t, 0, m);
+          touch();
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          dragId = null;
+          $$('.drag,.over').forEach((x) => x.classList.remove('drag', 'over'));
+        });
+        document.addEventListener('submit', async (e) => {
+          const f = e.target;
+          if (f.id !== 'mf') return;
+          e.preventDefault();
+          const s = S.site,
+            b = $('button', f),
+            d = Object.fromEntries(new FormData(f));
+          if (d.botcheck) return;
+          b.disabled = true;
+          b.textContent = '送出中…';
+          try {
+            const r = await fetch(s.formUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                ...(s.formKey ? { access_key: s.formKey } : {}),
+                subject: '網站留言：' + d.name,
+                from_name: d.name,
+                name: d.name,
+                email: d.email,
+                message: d.message,
+              }),
+            });
+            if (!r.ok) throw 0;
+            f.reset();
+            toast('留言已送出，謝謝你！');
+          } catch (x) {
+            toast('送出失敗，請稍後再試，或直接寄信給我');
+          }
+          b.disabled = false;
+          b.textContent = '送出留言';
+        });
+        let dragT = null;
+        const tabOf = (e) => (e.target.closest ? e.target.closest('.ntabs [data-k]') : null);
+        document.addEventListener('dragstart', (e) => {
+          const b = tabOf(e);
+          if (!b || !EDIT) return;
+          dragT = +b.dataset.k;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'tab');
+          b.classList.add('drag');
+        });
+        document.addEventListener('dragover', (e) => {
+          if (dragT === null) return;
+          const b = tabOf(e);
+          if (!b) return;
+          e.preventDefault();
+          $$('.ntabs .over').forEach((x) => x.classList.remove('over'));
+          if (+b.dataset.k !== dragT) b.classList.add('over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (dragT === null) return;
+          const b = tabOf(e);
+          if (!b) return;
+          e.preventDefault();
+          const f = dragT,
+            t = +b.dataset.k;
+          dragT = null;
+          if (f !== t) {
+            const a2 = S.site.noticeSecs,
+              [m] = a2.splice(f, 1);
+            a2.splice(t, 0, m);
+            ntab = t;
+            touch();
+          }
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          dragT = null;
+          $$('.ntabs .drag,.ntabs .over').forEach((x) => x.classList.remove('drag', 'over'));
+        });
+        let dragL = null;
+        const lkOf = (e) => (e.target.closest ? e.target.closest('.bl .link[data-lk]') : null);
+        document.addEventListener('dragstart', (e) => {
+          const h = e.target.closest && e.target.closest('.gh');
+          if (!h || !EDIT) return;
+          const row = h.closest('.link');
+          dragL = +row.dataset.lk;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'link');
+          if (e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(row, 16, 16);
+          row.classList.add('drag');
+        });
+        document.addEventListener('dragover', (e) => {
+          if (dragL === null) return;
+          const r = lkOf(e);
+          if (!r) return;
+          e.preventDefault();
+          $$('.link.over').forEach((x) => x.classList.remove('over'));
+          if (+r.dataset.lk !== dragL) r.classList.add('over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (dragL === null) return;
+          const r = lkOf(e);
+          if (!r) return;
+          e.preventDefault();
+          const f = dragL,
+            t = +r.dataset.lk;
+          dragL = null;
+          if (f !== t) {
+            const a2 = LK(),
+              [m] = a2.splice(f, 1);
+            a2.splice(t, 0, m);
+            touch();
+          }
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          dragL = null;
+          $$('.link.drag,.link.over').forEach((x) => x.classList.remove('drag', 'over'));
+        });
+        document.addEventListener('change', (e) => {
+          if (e.target.dataset && e.target.dataset.kraft) {
+            S.site.kraft = e.target.checked;
+            touch();
+            R();
+          }
+        });
+        addEventListener('hashchange', () => {
+          R();
+          scrollTo(0, 0);
+        });
+
+        /* ---------- 對話框 ---------- */
+        function tagsDlg() {
+          const row = (t) =>
+            `<div class="trow" data-id="${t.id}"><input value="${esc(t.name)}" placeholder="標籤名稱"><button type="button" class="btn sm dg" data-rm>刪除</button></div>`;
+          const d = modal(
+            '管理標籤',
+            `<p class="hint">標籤已統一為主題深藍底色、白字，會顯示在每個服務上，也可以用來篩選。</p><div id="tl">${S.tags.map(row).join('')}</div><button type="button" class="btn sm" id="ta">＋ 新增標籤</button>`,
+            '儲存',
+            (d) => {
+              const rows = $$('.trow', d).filter((r) => $('input', r).value.trim()),
+                keep = new Set();
+              S.tags = rows.map((r) => {
+                const id = r.dataset.id;
+                keep.add(id);
+                return { id, name: $('input', r).value.trim(), color: '#2E4C66' };
+              });
+              S.items.forEach((i) => (i.tags = i.tags.filter((x) => keep.has(x))));
+              if (flt && !keep.has(flt)) flt = '';
+              touch();
+              R();
+            },
+          );
+          d.addEventListener('click', (e) => {
+            if (e.target.closest('[data-rm]')) e.target.closest('.trow').remove();
+            if (e.target.id === 'ta') {
+              $('#tl', d).insertAdjacentHTML('beforeend', row({ id: uid(), name: '' }));
+              $$('.trow input', d).pop().focus();
+            }
+          });
+        }
+        function siteDlg() {
+          const s = S.site,
+            curFx = s.btnFx || [];
+          const d = modal(
+            '網站與按鈕特效設定',
+            `${fl('網站標題', inp('title', s.title))}${fl('標題下方說明（可換行）', `<textarea name="lead" rows="2">${esc(s.lead)}</textarea>`)}
+ <div class="fl">遊戲 UI 按鈕特效設定（勾選即可即時預覽並套用到全站按鈕）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" name="fx" value="${k}" ${curFx.includes(k) ? 'checked' : ''}>${esc(l)}</label>`).join('')}</div></div>
+ ${fl('留言表單接收網址（Formspree 或 Web3Forms；留空則不顯示留言區）', inp('formUrl', s.formUrl || '', 'https://formspree.io/f/xxxx'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey || ''))}
+ <div class="row">${fl('工作室名稱', inp('brand', s.brand))}${fl('英文副標', inp('brandSub', s.brandSub))}</div>
+ <div class="fl">頂端橫幅圖片（有圖片時會取代文字橫幅）<div class="row"><button type="button" class="btn sm" id="bp">上傳圖片</button><button type="button" class="btn sm" id="br">移除</button></div></div>
+ <div class="fl">字體<div class="row"><label class="fl" style="flex:1;margin:0">標題字體<select name="fh"></select></label><label class="fl" style="flex:1;margin:0">內文字體<select name="fb"></select></label></div><div class="row"><input id="nf" placeholder="新增字體：輸入 Google Fonts 上的名稱" style="flex:1"><button type="button" class="btn sm" id="af">加入</button></div><div id="cf" class="row"></div></div>
+ <div class="fl">備份與還原（備份檔包含所有服務、標籤、範本與圖片）<div class="row"><button type="button" class="btn sm" id="bk">下載備份檔</button><button type="button" class="btn sm" id="rs">從備份檔還原</button></div></div>
+ `,
+            '儲存',
+            (d) => {
+              const v = (n) => $(`[name=${n}]`, d).value.trim();
+              const nextFx = $$('[name=fx]:checked', d).map((x) => x.value);
+              Object.assign(s, {
+                btnFx: nextFx,
+                fontHead: $('[name=fh]', d).value,
+                fontBody: $('[name=fb]', d).value,
+                title: v('title'),
+                lead: v('lead'),
+                brand: v('brand'),
+                brandSub: v('brandSub'),
+                formUrl: v('formUrl'),
+                formKey: v('formKey'),
+              });
+              touch();
+              R();
+            },
+          );
+          const fillSel = () => {
+            const all = [...PRESET, ...S.customFonts],
+              cur = {
+                fh: $('[name=fh]', d).value || s.fontHead || '',
+                fb: $('[name=fb]', d).value || s.fontBody || '',
+              };
+            ['fh', 'fb'].forEach((n) => {
+              $(`[name=${n}]`, d).innerHTML =
+                '<option value="">預設</option>' +
+                all.map((f) => `<option ${f === cur[n] ? 'selected' : ''}>${esc(f)}</option>`).join('');
+            });
+            $('#cf', d).innerHTML = S.customFonts
+              .map(
+                (f) =>
+                  `<button type="button" class="btn sm" data-rf="${esc(f)}" title="移除這個字體">${esc(f)} ×</button>`,
+              )
+              .join('');
+          };
+          $('[name=fh]', d).innerHTML = $('[name=fb]', d).innerHTML = '';
+          s.fontHead = s.fontHead || '';
+          s.fontBody = s.fontBody || '';
+          fillSel();
+          d.addEventListener('change', (e) => {
+            if (e.target.name === 'fh' || e.target.name === 'fb')
+              applyFonts($('[name=fb]', d).value, $('[name=fh]', d).value);
+            if (e.target.name === 'fx') applyBtnFx($$('[name=fx]:checked', d).map((x) => x.value));
+          });
+          d.addEventListener('close', () => {
+            applyFonts();
+            applyBtnFx();
+          });
+          d.addEventListener('click', (e) => {
+            const rf = e.target.closest('[data-rf]');
+            if (rf) {
+              S.customFonts = S.customFonts.filter((f) => f !== rf.dataset.rf);
+              if (s.fontHead === rf.dataset.rf) s.fontHead = '';
+              if (s.fontBody === rf.dataset.rf) s.fontBody = '';
+              ['fh', 'fb'].forEach((n) => {
+                if ($(`[name=${n}]`, d).value === rf.dataset.rf) $(`[name=${n}]`, d).value = '';
+              });
+              touch();
+              fillSel();
+              applyFonts($('[name=fb]', d).value, $('[name=fh]', d).value);
+            }
+            if (e.target.id === 'af') {
+              const n = $('#nf', d).value.trim();
+              if (!/^[A-Za-z0-9][A-Za-z0-9 \-]*$/.test(n)) {
+                toast('請輸入 Google Fonts 上的英文名稱，例如 Zen Antique');
+                return;
+              }
+              if ([...PRESET, ...S.customFonts].includes(n)) {
+                toast('這個字體已經在清單裡');
+                return;
+              }
+              const l = document.createElement('link');
+              l.rel = 'stylesheet';
+              l.href = 'https://fonts.googleapis.com/css2?family=' + n.replace(/ /g, '+') + '&display=swap';
+              l.onerror = () => {
+                l.remove();
+                toast('找不到這個字體，請確認名稱與 Google Fonts 上一致');
+              };
+              l.onload = () => {
+                S.customFonts.push(n);
+                touch();
+                $('#nf', d).value = '';
+                fillSel();
+                toast('已加入「' + n + '」，可在上方選單選用');
+              };
+              document.head.appendChild(l);
+            }
+            if (e.target.id === 'bp')
+              pick(1800, (u) => {
+                s.banner = u;
+                touch();
+                toast('橫幅已更新');
+                R();
+              });
+            if (e.target.id === 'br') {
+              s.banner = '';
+              touch();
+              R();
+            }
+            if (e.target.id === 'bk') {
+              const a = document.createElement('a'),
+                dt = new Date(),
+                p = (n) => String(n).padStart(2, '0');
+              a.href = URL.createObjectURL(
+                new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }),
+              );
+              a.download = `服務網站備份-${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}.json`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+              toast('已下載備份檔');
+            }
+            if (e.target.id === 'rs') {
+              const f = document.createElement('input');
+              f.type = 'file';
+              f.accept = '.json,application/json';
+              f.onchange = async () => {
+                try {
+                  const j = JSON.parse(await f.files[0].text());
+                  if (!j || !Array.isArray(j.items)) throw 0;
+                  if (!confirm('還原會取代目前所有內容（共 ' + j.items.length + ' 個服務）。確定？')) return;
+                  S = norm(j);
+                  touch();
+                  d.close();
+                  R();
+                  toast('已還原，記得按「上傳到 GitHub」');
+                } catch (x) {
+                  toast('這不是有效的備份檔');
+                }
+              };
+              f.click();
+            }
+          });
+        }
+        function tplDlg() {
+          const row = (t) =>
+            `<div class="trow" data-id="${t.id}" style="grid-template-columns:auto 1fr auto"><input type="radio" name="def" value="${t.id}" ${S.defTpl === t.id ? 'checked' : ''} title="新服務預設使用">${inp('n', t.name)}<button type="button" class="btn sm dg" data-rm>刪除</button></div>`;
+          const d = modal(
+            '管理範本',
+            `<p class="hint">範本內容在服務編輯頁用「存成範本」更新（同名會覆蓋）。選取圓點的範本，會成為每個新服務的預設區塊。</p><div>${S.templates.map(row).join('') || '<p class="hint">還沒有範本。</p>'}</div><label class="row" style="font-size:13px"><input type="radio" name="def" value="" ${S.defTpl ? '' : 'checked'}> 新服務使用內建的空白區塊</label>`,
+            '儲存',
+            (d) => {
+              const keep = [];
+              $$('.trow', d).forEach((r) => {
+                const t = S.templates.find((x) => x.id === r.dataset.id);
+                t.name = $('[name=n]', r).value.trim() || t.name;
+                keep.push(t);
+              });
+              S.templates = keep;
+              const c = $('[name=def]:checked', d);
+              S.defTpl = c && keep.some((t) => t.id === c.value) ? c.value : '';
+              touch();
+              R();
+            },
+          );
+          d.addEventListener('click', (e) => {
+            if (e.target.closest('[data-rm]')) e.target.closest('.trow').remove();
+          });
+        }
+        function loginDlg() {
+          const g = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
+          const d = modal(
+            '連線 GitHub',
+            `<p class="hint">只有網站擁有者需要連線。權杖只會存在這台裝置的瀏覽器，不會被放進網站裡。權杖請在 GitHub › Settings › Developer settings › Fine-grained tokens 產生，只給這個專案 Contents：Read and write 權限。</p>${fl('GitHub 帳號', inp('owner', g, '例如：yourname'))}${fl('專案名稱', inp('repo', g ? location.pathname.split('/')[1] || g + '.github.io' : '', '例如：yourname.github.io'))}${fl('分支', inp('branch', 'main'))}${fl('存取權杖', `<input name="token" type="password" autocomplete="off" placeholder="github_pat_…">`)}<p id="er" class="hint" style="color:#B35446"></p>`,
+            '連線',
+            (d) => {
+              const v = (n) => $(`[name=${n}]`, d).value.trim(),
+                c = { owner: v('owner'), repo: v('repo'), branch: v('branch') || 'main', token: v('token') };
+              if (!c.owner || !c.repo || !c.token) {
+                $('#er', d).textContent = '請填寫帳號、專案名稱和權杖';
+                return false;
+              }
+              $('#er', d).textContent = '連線中…';
+              GHc = c;
+              (async () => {
+                try {
+                  const r = await gh('');
+                  if (r.permissions && !r.permissions.push) throw new Error('這組權杖沒有寫入權限');
+                  const data = await ghGet();
+                  if (data) S = norm(data);
+                  DIRTY = !data;
+                  try {
+                    localStorage.setItem('sv-gh', JSON.stringify(c));
+                  } catch (x) {}
+                  EDIT = true;
+                  d.close();
+                  R();
+                  toast(data ? '已連線，可以開始編輯' : '已連線，第一次請按「上傳到 GitHub」');
+                } catch (x) {
+                  GHc = null;
+                  $('#er', d).textContent = x.message;
+                }
+              })();
+              return false;
+            },
+          );
+        }
+
+        /* ---------- 啟動 ---------- */
+        (async () => {
+          let d = null;
+          try {
+            GHc = JSON.parse(localStorage.getItem('sv-gh') || 'null');
+          } catch (e) {}
+          EDIT = !!GHc;
+          if (GHc && localStorage.getItem('sv-dirty')) {
+            try {
+              d = JSON.parse(localStorage.getItem('sv-state'));
+              DIRTY = true;
+            } catch (e) {}
+          }
+          if (!d && GHc) {
+            try {
+              d = await ghGet();
+            } catch (e) {
+              toast(e.message);
+            }
+          }
+          if (!d) {
+            try {
+              const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+              if (r.ok) d = await r.json();
+            } catch (e) {}
+          }
+          S = norm(d);
+          R();
+        })();
+      })();
+    </script>
+  </body>
+</html>
