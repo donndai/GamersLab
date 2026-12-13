@@ -13,7 +13,9 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="遊戲開發陪跑計畫｜遊人工作室" />
     <meta property="og:description" content="遊戲測試、歌曲演唱、社群宣傳等服務與報價。" />
-    <meta property="og:image" content="https://github.com/donndai/GamersLab/blob/main/og-image.jpg" />
+    <meta property="og:image" content="https://donndai.github.io/GamersLab/og-image.jpg" />
+    <meta property="og:image:alt" content="遊人工作室 Gamer's Lab" />
+    <meta name="twitter:image" content="https://donndai.github.io/GamersLab/og-image.jpg" />
     <meta property="og:url" content="https://donndai.github.io/GamersLab/" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>遊戲開發陪跑計畫</title>
@@ -40,6 +42,8 @@
         --navy: #232c33; /* 深墨藍（橫幅、浮動列） */
         --sand: #f8f4eb; /* 米白（深色底上的文字） */
         --danger: light-dark(#b35446, #e08a7c); /* 刪除／錯誤 */
+        --on-ac: light-dark(#ffffff, #141a1f); /* 主色按鈕上的文字 */
+        --deep: #3a5e7a; /* 深色區塊（封面、表頭、橫幅斜帶） */
         /* 圓角：控制項 4px、面板 6px */
         --r: 4px;
         --r-lg: 6px;
@@ -125,7 +129,7 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(115deg, var(--navy) 0 38%, #2e4c66 38.2% 66%, #40739e 66.2% 100%),
+          linear-gradient(115deg, var(--navy) 0 38%, var(--tag) 38.2% 66%, var(--ac) 66.2% 100%),
           repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 48px);
       }
       .banner:not(.img)::after {
@@ -226,7 +230,7 @@
       .btn.pri {
         background: var(--ac);
         border-color: var(--ac);
-        color: #ffffff;
+        color: var(--on-ac);
         font-weight: 700;
       }
       .btn.pri:hover {
@@ -297,7 +301,7 @@
         background: var(--ac);
         border-color: var(--ac);
         border-left-color: var(--cta);
-        color: #ffffff;
+        color: var(--on-ac);
         box-shadow: 0 6px 18px color-mix(in srgb, var(--ac) 32%, transparent);
       }
       a.link.lk:hover span,
@@ -334,11 +338,6 @@
         border-left: 1px solid var(--line);
         font-weight: 400;
       }
-
-      /* 特效 1：戰術切角幾何 (.fx-chamfer) */
-      body.fx-chamfer .btn,
-      body.fx-chamfer .cta,
-      body.fx-chamfer .link.lk,
 
       /* 特效 2：雷射掃光動畫 (.fx-shine) */
       body.fx-shine .btn::after,
@@ -466,7 +465,7 @@
       }
       .seg button.on {
         background: var(--ac);
-        color: #ffffff;
+        color: var(--on-ac);
         box-shadow: 0 1px 4px rgba(35, 44, 51, 0.16);
       }
 
@@ -593,7 +592,7 @@
       }
       .cov {
         aspect-ratio: 16/10;
-        background: #3a5e7a center/cover;
+        background: var(--deep) center/cover;
         display: grid;
         place-items: center;
         padding: 14px 12px;
@@ -697,7 +696,7 @@
       }
       th {
         color: var(--sand);
-        background: #3a5e7a;
+        background: var(--deep);
         font-weight: 500;
         font-size: var(--fs-sm);
         letter-spacing: 0.04em;
@@ -955,7 +954,7 @@
       }
       .fnav button:hover {
         background: var(--ac);
-        color: #ffffff;
+        color: var(--on-ac);
       }
 
       .ns {
@@ -1707,7 +1706,7 @@
       .hbtn > .ed {
         padding: 10px 18px;
         background: var(--ac);
-        color: #fff;
+        color: var(--on-ac);
         font-weight: 700;
         border-radius: var(--r);
         min-width: 4em;
@@ -1920,6 +1919,61 @@
           font-size: 10.5pt;
         }
       }
+
+      /* ---------- 主題配色視窗 ---------- */
+      .thg {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .thc {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        background: var(--card);
+        cursor: pointer;
+        color: var(--ink);
+        font: 500 var(--fs-sm) var(--sans);
+        text-align: left;
+      }
+      .thc.on {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac) 35%, transparent);
+      }
+      .thpv {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+      }
+      .thp {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px;
+        border-radius: var(--r);
+        font-size: var(--fs-sm);
+      }
+      .thp i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .threp {
+        font-size: var(--fs-xs);
+        color: var(--mut);
+        margin: 8px 0;
+        line-height: 1.8;
+      }
+      .fq.drag {
+        opacity: 0.4;
+      }
+      .fq.over {
+        box-shadow: inset 0 3px var(--cta);
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -2114,6 +2168,12 @@
           d.site.btnFx = (Array.isArray(d.site.btnFx) ? d.site.btnFx : ['shine', 'press']).filter(
             (k) => k !== 'chamfer',
           );
+          d.site.theme = {
+            id: 'coast',
+            mode: 'auto',
+            custom: { bg: '', ac: '', cta: '' },
+            ...(d.site.theme || {}),
+          };
           d.site.noticeSecs = (d.site.noticeSecs || []).map((x, i) => ({
             tab: x.h || '分頁' + (i + 1),
             h: '',
@@ -2696,8 +2756,225 @@
             q = s.faq || (s.faq = []);
           if (!EDIT && !q.some((x) => x.q.trim())) return '';
           return `<section class="zone" id="z-faq" style="${zs((s.zones || {}).faq)}"><div class="wrap"><div class="faqw"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
- ${q.map((x, k) => (EDIT ? `<div class="fq" style="padding:12px 0"><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
+ ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><button class="btn sm" data-act="qmv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="qmv" data-k="${k}" data-d="1">↓</button></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
  ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div></div></section>`;
+        }
+
+        /* ---------- 主題配色：用「底色／主色／強調色」自動算出整組顏色，並保證文字可讀 ---------- */
+        const hx2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+        const rgb2hx = (a) =>
+          '#' +
+          a
+            .map((v) =>
+              Math.max(0, Math.min(255, Math.round(v)))
+                .toString(16)
+                .padStart(2, '0'),
+            )
+            .join('');
+        const mixc = (a, b, t) => {
+          const x = hx2rgb(a),
+            y = hx2rgb(b);
+          return rgb2hx(x.map((v, i) => v + (y[i] - v) * t));
+        };
+        const lumc = (h) => {
+          const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4),
+            [r, g, b] = hx2rgb(h);
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const crat = (a, b) => {
+          const x = lumc(a),
+            y = lumc(b);
+          return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        };
+        /* 把顏色往黑（淺色底）或白（深色底）推，直到對比達標 */
+        const fitc = (c, bgs, min, dark) => {
+          let t = 0,
+            o = c;
+          while (!bgs.every((b) => crat(o, b) >= min) && t < 1) {
+            t += 0.03;
+            o = mixc(c, dark ? '#ffffff' : '#000000', t);
+          }
+          return o;
+        };
+        function derive(bg, ac, cta) {
+          const dark = lumc(bg) < 0.3,
+            card = dark ? mixc(bg, '#ffffff', 0.06) : mixc(bg, '#ffffff', 0.7),
+            ink = dark ? mixc(bg, '#ffffff', 0.93) : mixc(bg, '#000000', 0.86),
+            acc = fitc(ac, [bg, card], 4.6, dark);
+          let tag = mixc(acc, '#000000', 0.5),
+            deep = mixc(ac, '#000000', 0.38),
+            navy = mixc(ac, '#000000', 0.8);
+          while (crat('#ffffff', tag) < 7) tag = mixc(tag, '#000000', 0.1);
+          while (crat('#f8f4eb', deep) < 5) deep = mixc(deep, '#000000', 0.1);
+          while (lumc(navy) > 0.04) navy = mixc(navy, '#000000', 0.15);
+          return {
+            bg,
+            card,
+            ink,
+            acc,
+            tag,
+            deep,
+            navy,
+            mut: fitc(mixc(ink, bg, 0.4), [bg, card], 4.7, dark),
+            line: mixc(bg, ink, 0.17),
+            soft: mixc(bg, ink, 0.08),
+            cta: fitc(cta, [bg], 2.6, dark),
+            danger: fitc('#b35446', [bg, card], 4.5, dark),
+            onAc: ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
+          };
+        }
+        const THEMES = [
+          {
+            id: 'coast',
+            name: '海岸藍（預設）',
+            L: { bg: '#F8F4EB', ac: '#3A678E', cta: '#CFA04E' },
+            D: { bg: '#141A1F', ac: '#649ECC', cta: '#D9AC5B' },
+          },
+          {
+            id: 'calendar',
+            name: '共編曆暖橘',
+            L: { bg: '#FAF6EC', ac: '#D95D39', cta: '#D49B45' },
+            D: { bg: '#1E1B18', ac: '#E7764F', cta: '#D49B45' },
+          },
+          {
+            id: 'forest',
+            name: '森林青綠',
+            L: { bg: '#F3F6F1', ac: '#266B56', cta: '#C87A32' },
+            D: { bg: '#121A17', ac: '#4FA58B', cta: '#D49B45' },
+          },
+          {
+            id: 'indigo',
+            name: '靛藍夜曲',
+            L: { bg: '#F1F2F7', ac: '#3B4B70', cta: '#D49B45' },
+            D: { bg: '#12151F', ac: '#7F93C9', cta: '#F3C658' },
+          },
+          {
+            id: 'heritage',
+            name: '復古紅',
+            L: { bg: '#F9F3EE', ac: '#B23232', cta: '#C87A32' },
+            D: { bg: '#1C1517', ac: '#E0706A', cta: '#D49B45' },
+          },
+          {
+            id: 'kraft',
+            name: '茶棕紙感',
+            L: { bg: '#F6F0E6', ac: '#6B4E3D', cta: '#D49B45' },
+            D: { bg: '#1A1612', ac: '#C09A80', cta: '#F3C658' },
+          },
+          {
+            id: 'slate',
+            name: '石板灰',
+            L: { bg: '#F2F3F4', ac: '#323A42', cta: '#D49B45' },
+            D: { bg: '#15181B', ac: '#9FB0BE', cta: '#D9AC5B' },
+          },
+        ];
+        const THEME_VARS = {
+          bg: '--bg',
+          card: '--card',
+          ink: '--ink',
+          mut: '--mut',
+          line: '--line',
+          soft: '--soft',
+          acc: '--ac',
+          cta: '--cta',
+          tag: '--tag',
+          navy: '--navy',
+          deep: '--deep',
+          danger: '--danger',
+          onAc: '--on-ac',
+        };
+        /* 回傳 { 淺色版, 深色版 }；自訂配色會依底色亮暗自動產生另一種模式 */
+        function themePair(th) {
+          if (th.id === 'custom' && th.custom && th.custom.bg) {
+            const c = th.custom,
+              mine = derive(c.bg, c.ac, c.cta);
+            return lumc(c.bg) >= 0.3
+              ? { L: mine, D: derive(mixc(c.ac, '#000000', 0.86), c.ac, c.cta) }
+              : { L: derive(mixc(c.ac, '#ffffff', 0.92), c.ac, c.cta), D: mine };
+          }
+          const t = THEMES.find((x) => x.id === th.id);
+          return t && th.id !== 'coast'
+            ? { L: derive(t.L.bg, t.L.ac, t.L.cta), D: derive(t.D.bg, t.D.ac, t.D.cta) }
+            : null;
+        }
+        function applyTheme() {
+          const th = S.site.theme || {},
+            root = document.documentElement.style,
+            pair = themePair(th);
+          [...Object.values(THEME_VARS), '--g1', '--g2', '--g3'].forEach((k) => root.removeProperty(k));
+          if (pair)
+            Object.entries(THEME_VARS).forEach(([k, v]) =>
+              root.setProperty(v, `light-dark(${pair.L[k]}, ${pair.D[k]})`),
+            );
+          root.setProperty('color-scheme', { light: 'light', dark: 'dark' }[th.mode] || 'light dark');
+          if (th.mode === 'light' || th.mode === 'dark') {
+            const dk = th.mode === 'dark';
+            [
+              ['--g1', dk ? '26%' : '17%'],
+              ['--g2', dk ? '14%' : '11%'],
+              ['--g3', dk ? '16%' : '10%'],
+            ].forEach(([k, v]) => root.setProperty(k, v));
+          }
+        }
+        function themeDlg() {
+          const th = S.site.theme,
+            cu = {
+              bg: '#F8F4EB',
+              ac: '#3A678E',
+              cta: '#CFA04E',
+              ...(th.custom && th.custom.bg ? th.custom : {}),
+            },
+            pv = (x) =>
+              `<span class="thp" style="background:${x.bg};color:${x.ink}"><b style="color:${x.acc}">Aa</b><i style="background:${x.acc}"></i><i style="background:${x.cta}"></i></span>`,
+            cards = THEMES.map(
+              (t) =>
+                `<button type="button" class="thc ${th.id === t.id ? 'on' : ''}" data-th="${t.id}"><span class="thpv">${pv(derive(t.L.bg, t.L.ac, t.L.cta))}${pv(derive(t.D.bg, t.D.ac, t.D.cta))}</span><span>${esc(t.name)}</span></button>`,
+            ).join('');
+          const d = modal(
+            '主題配色',
+            `<p class="hint">一鍵套用整組配色：背景、文字、按鈕、標籤、橫幅會一起換。每組都同時有「淺色版」（左）和「深色版」（右），文字顏色由系統依底色自動計算，亮色底配深色字、深色底配淺色字，不會看不見。</p><div class="thg">${cards}</div>
+            <div class="fl" style="margin-top:14px">顯示模式<select data-thmode><option value="auto">跟隨裝置（自動）</option><option value="light">一律淺色</option><option value="dark">一律深色</option></select></div>
+            <div class="eds"><b>自訂配色（從色票挑 3 個顏色）</b><p class="hint">點色塊會開啟色票。系統會自動調整文字與按鈕顏色到可讀，並產生另一種模式的版本。</p>
+            <div class="row"><label class="fl" style="margin:0">底色<input type="color" data-cu="bg" value="${esc(cu.bg)}"></label><label class="fl" style="margin:0">主色<input type="color" data-cu="ac" value="${esc(cu.ac)}"></label><label class="fl" style="margin:0">強調色<input type="color" data-cu="cta" value="${esc(cu.cta)}"></label></div>
+            <div id="thprev" class="thpv" style="margin-top:10px"></div><div id="threp" class="threp"></div><button type="button" class="btn sm pri" data-thcustom>套用自訂配色</button></div>`,
+          );
+          $('[data-thmode]', d).value = th.mode || 'auto';
+          const cur = () => Object.fromEntries($$('[data-cu]', d).map((i) => [i.dataset.cu, i.value])),
+            pvw = () => {
+              const c = cur(),
+                r = derive(c.bg, c.ac, c.cta),
+                dk = lumc(c.bg) < 0.3,
+                alt = dk
+                  ? derive(mixc(c.ac, '#ffffff', 0.92), c.ac, c.cta)
+                  : derive(mixc(c.ac, '#000000', 0.86), c.ac, c.cta);
+              $('#thprev', d).innerHTML = pv(dk ? alt : r) + pv(dk ? r : alt);
+              $('#threp', d).innerHTML =
+                `文字對底色 ${crat(r.ink, r.bg).toFixed(1)}:1　次要文字 ${crat(r.mut, r.bg).toFixed(1)}:1<br>主色對底色 ${crat(r.acc, r.bg).toFixed(1)}:1　按鈕文字對主色 ${crat(r.onAc, r.acc).toFixed(1)}:1（一般文字建議 4.5 以上）`;
+            },
+            setTheme = (patch) => {
+              S.site.theme = { ...S.site.theme, ...patch };
+              touch();
+              R();
+              $$('.thc', d).forEach((x) => x.classList.toggle('on', x.dataset.th === S.site.theme.id));
+            };
+          pvw();
+          d.addEventListener('input', (e) => e.target.dataset.cu && pvw());
+          d.addEventListener('change', (e) => {
+            if (e.target.dataset.thmode !== undefined) setTheme({ mode: e.target.value });
+            else if (e.target.dataset.cu) pvw();
+          });
+          d.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-th],[data-thcustom]');
+            if (!b) return;
+            if (b.dataset.th) setTheme({ id: b.dataset.th });
+            else {
+              const c = cur();
+              setTheme({ id: 'custom', custom: c, mode: lumc(c.bg) >= 0.3 ? 'light' : 'dark' });
+              $('[data-thmode]', d).value = S.site.theme.mode;
+              toast(
+                lumc(c.bg) >= 0.3 ? '已套用（亮色底，已設為淺色模式）' : '已套用（深色底，已設為深色模式）',
+              );
+            }
+          });
         }
         function footer() {
           const s = S.site,
@@ -2853,6 +3130,7 @@
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
           applyBtnFx();
+          applyTheme();
           document.body.setAttribute('style', pageStyle(S.site.zones || {}));
           const id = route(),
             it = id && itemOf(id);
@@ -2965,7 +3243,7 @@
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
- ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
+ ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="theme">主題配色</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
  ${qbar}
@@ -3342,6 +3620,7 @@
               o = t === 'ntab' ? st.noticeSecs[k] : t === 'link' ? LK()[k] : t === 'item' ? i : null;
             if (o) iconDlg(o.icon || '', (v) => (o.icon = v));
           } else if (a === 'nbox') boxDlg(S.site.noticeBox || (S.site.noticeBox = { bg: '', bd: '' }), R);
+          else if (a === 'theme') themeDlg();
           else if (a === 'bg') bgDlg();
           else if (a === 'fl') flDlg(S.site.foot.links, +b.dataset.k);
           else if (a === 'fladd') {
@@ -3451,7 +3730,12 @@
           } else if (a === 'undo') hgo(-1);
           else if (a === 'redo') hgo(1);
           else if (a === 'hist') histDlg();
-          else if (a === 'quote') printQuote();
+          else if (a === 'qmv') {
+            if (mvList(S.site.faq, +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'quote') printQuote();
           else if (a === 'hadd') {
             S.site.heroBtns.push({ text: '新按鈕', href: '' });
             touch();
@@ -3719,12 +4003,53 @@
           dragT = null;
           $$('.ntabs .drag,.ntabs .over').forEach((x) => x.classList.remove('drag', 'over'));
         });
+        let dragQ = null;
+        const qOf = (e) => (e.target.closest ? e.target.closest('.fq[data-qk]') : null);
+        document.addEventListener('dragstart', (e) => {
+          const h = e.target.closest && e.target.closest('.gh'),
+            row = h && h.closest('.fq[data-qk]');
+          if (!row || !EDIT) return;
+          dragQ = +row.dataset.qk;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'faq');
+          if (e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(row, 16, 16);
+          row.classList.add('drag');
+        });
+        document.addEventListener('dragover', (e) => {
+          if (dragQ === null) return;
+          const r = qOf(e);
+          if (!r) return;
+          e.preventDefault();
+          $$('.fq.over').forEach((x) => x.classList.remove('over'));
+          if (+r.dataset.qk !== dragQ) r.classList.add('over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (dragQ === null) return;
+          const r = qOf(e);
+          if (!r) return;
+          e.preventDefault();
+          const f = dragQ,
+            t = +r.dataset.qk;
+          dragQ = null;
+          if (f !== t) {
+            const a2 = S.site.faq,
+              [m] = a2.splice(f, 1);
+            a2.splice(t, 0, m);
+            touch();
+          }
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          dragQ = null;
+          $$('.fq.drag,.fq.over').forEach((x) => x.classList.remove('drag', 'over'));
+        });
         let dragL = null;
         const lkOf = (e) => (e.target.closest ? e.target.closest('.bl .link[data-lk]') : null);
         document.addEventListener('dragstart', (e) => {
           const h = e.target.closest && e.target.closest('.gh');
           if (!h || !EDIT) return;
           const row = h.closest('.link');
+          if (!row) return;
           dragL = +row.dataset.lk;
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.setData('text/plain', 'link');
