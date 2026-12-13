@@ -3,6 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2E4C66" />
+    <meta
+      name="description"
+      content="遊人工作室（Gamer's Lab）的遊戲開發陪跑計畫：遊戲測試、歌曲演唱、社群宣傳等服務與報價。"
+    />
+    <link rel="icon" href="favicon.png" />
+    <!-- 分享預覽：og:image 與 og:url 必須是「完整網址」，請把下面的 YOUR-ACCOUNT / YOUR-REPO 換成你的 GitHub Pages 網址 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="遊戲開發陪跑計畫｜遊人工作室" />
+    <meta property="og:description" content="遊戲測試、歌曲演唱、社群宣傳等服務與報價。" />
+    <meta property="og:image" content="https://YOUR-ACCOUNT.github.io/YOUR-REPO/og-image.png" />
+    <meta property="og:url" content="https://YOUR-ACCOUNT.github.io/YOUR-REPO/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>遊戲開發陪跑計畫</title>
     <link
       rel="stylesheet"
@@ -18,13 +31,29 @@
         --mut: light-dark(#5c6a75, #95a3ae);
         --line: light-dark(#cbd6dc, #2e3b46);
         --soft: light-dark(#d8e2e6, #222c34);
-        --ac: light-dark(#40739e, #5a8eb8); /* 主色：清爽海洋藍 */
+        --ac: light-dark(#3a678e, #649ecc); /* 主色：清爽海洋藍 */
         --cta: light-dark(#cfa04e, #d9ac5b); /* 強調：低飽和夕陽金黃 */
         --tag: light-dark(#2e4c66, #34597a); /* 標籤：主題深藍 */
         --ac2: #4e7a68;
         --sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
         --serif: 'Noto Serif TC', 'Songti TC', serif;
-        --cut: 8px;
+        --navy: #232c33; /* 深墨藍（橫幅、浮動列） */
+        --sand: #f8f4eb; /* 米白（深色底上的文字） */
+        --danger: light-dark(#b35446, #e08a7c); /* 刪除／錯誤 */
+        /* 圓角：控制項 4px、面板 6px */
+        --r: 4px;
+        --r-lg: 6px;
+        /* 陰影：小（面板）／中（浮起）／大（對話框） */
+        --sh1: 0 1px 3px rgba(35, 44, 51, 0.1);
+        --sh2: 0 6px 20px rgba(35, 44, 51, 0.14);
+        --sh3: 0 18px 50px rgba(35, 44, 51, 0.28);
+        /* 字級階層 */
+        --fs-xs: 12.5px;
+        --fs-sm: 13.5px;
+        --fs-md: 14px;
+        --fs-base: 15px;
+        --fs-lg: 16px;
+        --fs-xl: 18px;
         /* 光暈濃度（淺色／深色模式各一組，數字越小越淡） */
         --g1: 17%;
         --g2: 11%;
@@ -46,7 +75,7 @@
         margin: 0;
         min-height: 100vh;
         color: var(--ink);
-        font: 15px/1.7 var(--sans);
+        font: var(--fs-base)/1.7 var(--sans);
         background-color: var(--pg, var(--bg));
         background-repeat: no-repeat;
         background-image:
@@ -82,11 +111,11 @@
       /* 遊戲 UI 頂部戰術橫幅 */
       .banner {
         height: clamp(140px, 21vw, 220px);
-        background: #232c33 center/cover;
+        background: var(--navy) center/cover;
         position: relative;
         display: grid;
         place-items: center;
-        color: #f8f4eb;
+        color: var(--sand);
         text-align: center;
         overflow: hidden;
         border-bottom: 2px solid var(--cta);
@@ -96,7 +125,7 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(115deg, #232c33 0 38%, #2e4c66 38.2% 66%, #40739e 66.2% 100%),
+          linear-gradient(115deg, var(--navy) 0 38%, #2e4c66 38.2% 66%, #40739e 66.2% 100%),
           repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 48px);
       }
       .banner:not(.img)::after {
@@ -112,7 +141,7 @@
         position: relative;
         z-index: 1;
         display: inline-block;
-        font-size: 11px;
+        font-size: var(--fs-xs);
         letter-spacing: 0.22em;
         text-transform: uppercase;
         color: var(--cta);
@@ -133,7 +162,7 @@
         position: relative;
         z-index: 1;
         display: block;
-        font-size: 13px;
+        font-size: var(--fs-sm);
         letter-spacing: 0.14em;
         opacity: 0.9;
         margin-top: 4px;
@@ -157,7 +186,7 @@
       .lead {
         margin: 0 0 18px;
         color: var(--mut);
-        font-size: 14px;
+        font-size: var(--fs-md);
         white-space: pre-line;
       }
 
@@ -175,10 +204,10 @@
         min-height: 38px;
         padding: 0 16px;
         border: 1px solid var(--line);
-        border-radius: 4px;
+        border-radius: var(--r);
         background: var(--card);
         color: var(--ink);
-        font: 500 14px var(--sans);
+        font: 500 var(--fs-md) var(--sans);
         letter-spacing: 0.03em;
         cursor: pointer;
         text-decoration: none;
@@ -205,17 +234,17 @@
         border-color: var(--cta);
       }
       .btn.dg {
-        color: #b35446;
-        border-color: color-mix(in srgb, #b35446 35%, var(--line));
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
       }
       .btn.dg:hover {
-        background: color-mix(in srgb, #b35446 10%, var(--card));
-        border-color: #b35446;
+        background: color-mix(in srgb, var(--danger) 10%, var(--card));
+        border-color: var(--danger);
       }
       .btn.sm {
         min-height: 30px;
         padding: 0 11px;
-        font-size: 13px;
+        font-size: var(--fs-sm);
       }
 
       /* 主要委託按鈕 CTA */
@@ -226,8 +255,8 @@
         padding: 16px 24px;
         background: var(--cta);
         border: 1px solid color-mix(in srgb, var(--cta) 70%, #fff);
-        color: #232c33;
-        font: 700 18px var(--sans);
+        color: var(--navy);
+        font: 700 var(--fs-xl) var(--sans);
         letter-spacing: 0.08em;
         box-shadow: 0 6px 20px color-mix(in srgb, var(--cta) 30%, transparent);
       }
@@ -310,13 +339,6 @@
       body.fx-chamfer .btn,
       body.fx-chamfer .cta,
       body.fx-chamfer .link.lk,
-      body.fx-chamfer .fchips button {
-        border-radius: 0;
-        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
-      }
-      body.fx-chamfer .btn.sm {
-        clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-      }
 
       /* 特效 2：雷射掃光動畫 (.fx-shine) */
       body.fx-shine .btn::after,
@@ -398,10 +420,10 @@
       }
       body.fx-corner .cta::before {
         background:
-          linear-gradient(to right, #232c33 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
-          linear-gradient(to bottom, #232c33 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
-          linear-gradient(to left, #232c33 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
-          linear-gradient(to top, #232c33 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
+          linear-gradient(to right, var(--navy) 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
+          linear-gradient(to bottom, var(--navy) 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
+          linear-gradient(to left, var(--navy) 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
+          linear-gradient(to top, var(--navy) 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -428,7 +450,7 @@
       .seg {
         display: inline-flex;
         background: var(--soft);
-        border-radius: 4px;
+        border-radius: var(--r);
         padding: 3px;
       }
       .seg button {
@@ -436,8 +458,8 @@
         background: none;
         color: var(--mut);
         padding: 5px 14px;
-        border-radius: 3px;
-        font: 500 13px var(--sans);
+        border-radius: var(--r);
+        font: 500 var(--fs-sm) var(--sans);
         cursor: pointer;
         letter-spacing: 0.03em;
         transition: all 0.15s;
@@ -461,9 +483,9 @@
         border: 1px solid var(--line);
         background: color-mix(in srgb, var(--soft) 65%, var(--card));
         color: var(--ink);
-        border-radius: 3px;
+        border-radius: var(--r);
         padding: 5px 14px;
-        font: 500 13px var(--sans);
+        font: 500 var(--fs-sm) var(--sans);
         letter-spacing: 0.02em;
         cursor: pointer;
         transition:
@@ -493,11 +515,11 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 11.5px;
+        font-size: var(--fs-xs);
         font-weight: 500;
         line-height: 1.45;
         padding: 2px 10px;
-        border-radius: 3px;
+        border-radius: var(--r);
         color: #ffffff;
         background: var(--tag);
         border: 1px solid color-mix(in srgb, var(--ac) 65%, var(--tag));
@@ -526,10 +548,10 @@
         display: flex;
         flex-direction: column;
         border-bottom: 3px solid color-mix(in srgb, var(--ac) 78%, var(--line));
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         overflow: hidden;
         background: var(--card);
-        box-shadow: 0 2px 8px rgba(35, 44, 51, 0.05);
+        box-shadow: var(--sh1);
         transition:
           transform 0.18s ease,
           box-shadow 0.2s ease,
@@ -562,7 +584,7 @@
         transform: translateY(-3px);
         border-color: color-mix(in srgb, var(--ac) 65%, var(--line));
         border-bottom-color: var(--cta);
-        box-shadow: 0 8px 20px rgba(35, 44, 51, 0.12);
+        box-shadow: var(--sh2);
       }
       .card .cl {
         position: absolute;
@@ -575,7 +597,7 @@
         display: grid;
         place-items: center;
         padding: 14px 12px;
-        color: #f8f4eb;
+        color: var(--sand);
         text-align: center;
         font: 700 clamp(18px, 2.2vw, 23px)/1.3 var(--serif);
         letter-spacing: 0.03em;
@@ -594,11 +616,11 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        font-size: 12.5px;
+        font-size: var(--fs-xs);
         flex: 1;
       }
       .cb .sub {
-        font-size: 12.5px;
+        font-size: var(--fs-xs);
         font-weight: 500;
         color: var(--ac);
       }
@@ -636,7 +658,7 @@
       .mv button {
         width: 26px;
         height: 26px;
-        border-radius: 3px;
+        border-radius: var(--r);
         border: 1px solid var(--line);
         background: var(--card);
         color: var(--ink);
@@ -647,10 +669,10 @@
         place-items: center;
         min-height: 200px;
         border: 1px dashed color-mix(in srgb, var(--ac) 55%, var(--line));
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         color: var(--ac);
         background: color-mix(in srgb, var(--soft) 45%, transparent);
-        font: 500 14px var(--sans);
+        font: 500 var(--fs-md) var(--sans);
         cursor: pointer;
       }
       .add:hover {
@@ -661,10 +683,10 @@
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 14px;
+        font-size: var(--fs-md);
         margin-bottom: 50px;
         background: var(--card);
-        box-shadow: 0 2px 8px rgba(35, 44, 51, 0.05);
+        box-shadow: var(--sh1);
       }
       th,
       td {
@@ -674,10 +696,10 @@
         vertical-align: top;
       }
       th {
-        color: #f8f4eb;
+        color: var(--sand);
         background: #3a5e7a;
         font-weight: 500;
-        font-size: 13px;
+        font-size: var(--fs-sm);
         letter-spacing: 0.04em;
       }
       td a {
@@ -690,7 +712,7 @@
       }
 
       .ed {
-        border-radius: 4px;
+        border-radius: var(--r);
         cursor: text;
         outline: 1px dashed transparent;
         outline-offset: 2px;
@@ -733,7 +755,6 @@
         margin-right: 6px;
         text-align: center;
         font-style: normal;
-        font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
         line-height: 1;
       }
       img.ic {
@@ -741,22 +762,6 @@
         width: auto;
         vertical-align: -0.2em;
         object-fit: contain;
-      }
-      .emo {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-        gap: 4px;
-      }
-      .emo button {
-        font-size: 22px;
-        border: 1px solid transparent;
-        background: none;
-        border-radius: 6px;
-        cursor: pointer;
-        height: 40px;
-      }
-      .emo button:hover {
-        background: var(--soft);
       }
       .zone {
         padding: 1px 0 10px;
@@ -805,11 +810,11 @@
       .fi {
         min-width: 44px;
         height: 44px;
-        border-radius: 4px;
+        border-radius: var(--r);
         border: 1px solid var(--line);
         display: inline-grid;
         place-items: center;
-        font: 19px var(--sans);
+        font: var(--fs-xl) var(--sans);
         text-decoration: none;
         background: var(--card);
         color: inherit;
@@ -825,7 +830,7 @@
       .fi.tx {
         border: 1px solid var(--line);
         padding: 0 12px;
-        font-size: 14px;
+        font-size: var(--fs-md);
       }
       .fi:hover {
         border-color: var(--ac);
@@ -838,7 +843,7 @@
       }
       .ft .cp {
         color: var(--mut);
-        font-size: 14px;
+        font-size: var(--fs-md);
       }
       .ft .foot {
         padding: 12px 0 0;
@@ -881,10 +886,10 @@
         margin: 0 0 18px;
         border-left: 3px solid var(--ac);
         background: var(--card);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         padding: 14px 18px;
         position: relative;
-        box-shadow: 0 2px 6px rgba(35, 44, 51, 0.04);
+        box-shadow: var(--sh1);
       }
       .rc::before {
         content: '\201C';
@@ -928,9 +933,9 @@
         background: color-mix(in srgb, var(--card) 94%, transparent);
         backdrop-filter: blur(8px);
         border-top: 3px solid var(--ac);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         padding: 6px;
-        box-shadow: 0 6px 20px rgba(35, 44, 51, 0.14);
+        box-shadow: var(--sh2);
       }
       @media (min-width: 1000px) {
         .fnav {
@@ -941,9 +946,9 @@
         border: 0;
         background: none;
         color: var(--ink);
-        font: 500 13px var(--sans);
+        font: 500 var(--fs-sm) var(--sans);
         padding: 6px 14px;
-        border-radius: 3px;
+        border-radius: var(--r);
         cursor: pointer;
         text-align: left;
         transition: all 0.15s;
@@ -962,7 +967,7 @@
       .ns h4,
       .ns .nh {
         margin: 0 0 6px;
-        font-size: 16px;
+        font-size: var(--fs-lg);
         font-weight: 700;
         color: var(--ac);
       }
@@ -987,19 +992,19 @@
       }
       .gc {
         border-bottom: 3px solid var(--ac);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         background: var(--card);
         padding: 16px;
         display: flex;
         flex-direction: column;
         gap: 12px;
-        box-shadow: 0 2px 8px rgba(35, 44, 51, 0.05);
+        box-shadow: var(--sh1);
       }
       .gimg {
         width: 100%;
         aspect-ratio: 16/9;
         object-fit: cover;
-        border-radius: 3px;
+        border-radius: var(--r);
       }
       /* 合作遊戲標題：與圖片同寬、文字置中 */
       .gt {
@@ -1007,14 +1012,14 @@
         width: 100%;
         background: var(--ac);
         color: var(--gbg, #ffffff);
-        border-radius: 3px;
+        border-radius: var(--r);
         padding: 5px 12px;
         font-weight: 700;
         text-align: center;
         border-bottom: 2px solid var(--cta);
       }
       .gd {
-        font-size: 13px;
+        font-size: var(--fs-sm);
         white-space: pre-line;
         flex: 1;
         min-height: 3em;
@@ -1027,7 +1032,7 @@
       .fi.gi {
         min-width: 38px;
         height: 38px;
-        font-size: 16px;
+        font-size: var(--fs-lg);
       }
       .gx {
         display: flex;
@@ -1069,7 +1074,7 @@
         border: 0;
         background: none;
         color: var(--mut);
-        font: 500 14px var(--sans);
+        font: 500 var(--fs-md) var(--sans);
         padding: 10px 18px;
         cursor: pointer;
         border-bottom: 2px solid transparent;
@@ -1104,7 +1109,7 @@
         display: flex;
         flex-direction: column;
         border-top: 3px solid var(--ac);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         overflow: hidden;
         background: linear-gradient(
           135deg,
@@ -1113,9 +1118,7 @@
           color-mix(in srgb, var(--soft) 65%, var(--card)) 100%
         );
         margin-bottom: 6px;
-        box-shadow:
-          0 6px 22px rgba(35, 44, 51, 0.08),
-          inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        box-shadow: var(--sh1);
       }
       .board::after {
         content: '';
@@ -1177,7 +1180,7 @@
         cursor: grab;
         color: var(--mut);
         padding: 0 6px;
-        font-size: 18px;
+        font-size: var(--fs-xl);
         line-height: 1;
         user-select: none;
       }
@@ -1195,18 +1198,10 @@
       .board.kraft {
         background: linear-gradient(
           135deg,
-          color-mix(in srgb, var(--ac) 11%, #f7f9fa) 0%,
-          #ffffff 52%,
-          color-mix(in srgb, var(--cta) 8%, #f2f6f8) 100%
+          color-mix(in srgb, var(--ac) 11%, var(--card)) 0%,
+          var(--card) 52%,
+          color-mix(in srgb, var(--cta) 8%, var(--card)) 100%
         );
-      }
-      .board.kd {
-        --ink: #232c33;
-        --mut: #5c6a75;
-        --line: #cbd6dc;
-        --soft: #d8e2e6;
-        --ac: #40739e;
-        color: var(--ink);
       }
 
       .faqw {
@@ -1255,15 +1250,15 @@
         }
         .cov {
           aspect-ratio: 4/3;
-          font-size: 17px;
+          font-size: var(--fs-xl);
           padding: 8px;
         }
         .cb {
           padding: 8px 10px 12px;
-          font-size: 12px;
+          font-size: var(--fs-xs);
         }
         .cb .sub {
-          font-size: 12px;
+          font-size: var(--fs-xs);
         }
         .cb .it {
           -webkit-line-clamp: 4;
@@ -1285,7 +1280,7 @@
           height: 42px;
         }
         .cta {
-          font-size: 16px;
+          font-size: var(--fs-lg);
         }
         .fchips {
           flex-wrap: nowrap;
@@ -1300,7 +1295,7 @@
         .fchips button {
           flex: none;
           white-space: nowrap;
-          font-size: 13px;
+          font-size: var(--fs-sm);
           padding: 3px 12px;
         }
       }
@@ -1311,9 +1306,9 @@
         width: 300px;
         background: var(--card);
         color: var(--ink);
-        border-radius: 8px;
+        border-radius: var(--r-lg);
         padding: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+        box-shadow: var(--sh3);
       }
       .swg {
         display: grid;
@@ -1322,9 +1317,9 @@
       }
       .sw2 {
         height: 38px;
-        border-radius: 4px;
+        border-radius: var(--r);
         border: 1px solid rgba(128, 128, 128, 0.35);
-        font: 11px var(--sans);
+        font: var(--fs-xs) var(--sans);
         cursor: pointer;
         padding: 0 4px;
         overflow: hidden;
@@ -1345,7 +1340,7 @@
         text-align: center;
         color: var(--mut);
         border: 1px dashed var(--line);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         grid-column: 1/-1;
       }
       .detail {
@@ -1359,7 +1354,7 @@
         color: var(--ac);
         font-weight: 500;
         text-decoration: none;
-        font-size: 14px;
+        font-size: var(--fs-md);
       }
       .back:hover {
         text-decoration: underline;
@@ -1403,7 +1398,7 @@
         height: 26px;
         border: 0;
         border-radius: 50%;
-        background: #b35446;
+        background: var(--danger);
         color: #fff;
         cursor: pointer;
         line-height: 1;
@@ -1425,14 +1420,14 @@
       .props dt,
       .props > div > span:first-child {
         color: var(--mut);
-        font-size: 14px;
+        font-size: var(--fs-md);
       }
       .boxes {
         border-top: 3px solid var(--ac);
         background: var(--card);
-        border-radius: 4px;
+        border-radius: var(--r-lg);
         padding: 6px 26px;
-        box-shadow: 0 2px 8px rgba(35, 44, 51, 0.05);
+        box-shadow: var(--sh1);
       }
       .sec {
         padding: 16px 0;
@@ -1443,7 +1438,7 @@
       }
       .sec h3 {
         margin: 0 0 8px;
-        font-size: 16px;
+        font-size: var(--fs-lg);
         color: var(--ac);
       }
       .sec.c {
@@ -1465,7 +1460,7 @@
       }
       .simg img {
         max-width: 100%;
-        border-radius: 4px;
+        border-radius: var(--r);
       }
       .slk {
         margin: 8px 0 0;
@@ -1486,18 +1481,18 @@
         display: grid;
         gap: 4px;
         margin-bottom: 12px;
-        font-size: 13px;
+        font-size: var(--fs-sm);
         color: var(--mut);
       }
       input,
       textarea,
       select {
         width: 100%;
-        font: 15px/1.6 var(--sans);
+        font: var(--fs-base)/1.6 var(--sans);
         color: var(--ink);
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 4px;
+        border-radius: var(--r);
         padding: 8px 11px;
       }
       input:focus,
@@ -1514,7 +1509,7 @@
         width: auto;
       }
       .eds {
-        border-radius: 4px;
+        border-radius: var(--r);
         padding: 12px;
         margin-bottom: 12px;
         background: var(--soft);
@@ -1536,16 +1531,16 @@
         align-items: center;
         cursor: pointer;
         border: 1px solid var(--line);
-        border-radius: 4px;
+        border-radius: var(--r);
         padding: 2px 11px 2px 8px;
         color: var(--ink);
-        font-size: 13px;
+        font-size: var(--fs-sm);
         background: var(--card);
       }
       .foot {
         padding: 30px 0 90px;
         text-align: center;
-        font-size: 13px;
+        font-size: var(--fs-sm);
         color: var(--mut);
       }
       .foot button {
@@ -1567,13 +1562,13 @@
         align-items: center;
         flex-wrap: wrap;
         justify-content: center;
-        background: #232c33;
-        color: #f8f4eb;
+        background: var(--navy);
+        color: var(--sand);
         padding: 8px 12px 8px 16px;
-        border-radius: 4px;
-        font-size: 13px;
+        border-radius: var(--r);
+        font-size: var(--fs-sm);
         max-width: calc(100vw - 24px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        box-shadow: var(--sh3);
       }
       .dock .btn {
         background: transparent;
@@ -1582,25 +1577,25 @@
       }
       .dock .btn.pri {
         background: var(--cta);
-        color: #232c33;
+        color: var(--navy);
         border-color: var(--cta);
       }
       dialog {
         width: min(520px, calc(100vw - 24px));
         max-height: 88vh;
         border-top: 3px solid var(--ac);
-        border-radius: 6px;
+        border-radius: var(--r-lg);
         background: var(--card);
         color: var(--ink);
         padding: 20px;
-        box-shadow: 0 18px 50px rgba(35, 44, 51, 0.28);
+        box-shadow: var(--sh3);
       }
       dialog::backdrop {
         background: rgba(35, 44, 51, 0.55);
       }
       dialog h3 {
         margin: 0 0 12px;
-        font: 700 19px var(--serif);
+        font: 700 var(--fs-xl) var(--serif);
       }
       dialog .row.end {
         justify-content: flex-end;
@@ -1617,23 +1612,336 @@
         left: 50%;
         top: 18px;
         transform: translateX(-50%);
-        background: #232c33;
-        color: #f8f4eb;
+        background: var(--navy);
+        color: var(--sand);
         padding: 8px 18px;
-        border-radius: 4px;
-        font-size: 14px;
+        border-radius: var(--r);
+        font-size: var(--fs-md);
         z-index: 99;
         max-width: 90vw;
       }
       .hint {
-        font-size: 13px;
+        font-size: var(--fs-sm);
         color: var(--mut);
         margin: 0 0 12px;
       }
+
+      /* ---------- 載入骨架（漸層流光） ---------- */
+      .sk-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 36px max(4vw, 16px);
+        display: grid;
+        gap: 16px;
+      }
+      .sk-banner {
+        height: clamp(130px, 20vw, 210px);
+      }
+      .sk-line {
+        height: 18px;
+      }
+      .sk-board {
+        height: 260px;
+      }
+      .sk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+        gap: 16px;
+      }
+      .sk-card {
+        height: 230px;
+      }
+      .sk-s {
+        border-radius: var(--r-lg);
+        background: linear-gradient(
+          100deg,
+          color-mix(in srgb, var(--ac) 7%, var(--soft)) 30%,
+          color-mix(in srgb, var(--ac) 16%, var(--card)) 50%,
+          color-mix(in srgb, var(--ac) 7%, var(--soft)) 70%
+        );
+        background-size: 300% 100%;
+        animation: sk 1.6s ease-in-out infinite;
+      }
+      @keyframes sk {
+        0% {
+          background-position: 100% 0;
+        }
+        100% {
+          background-position: 0 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sk-s {
+          animation: none;
+        }
+      }
+
+      /* ---------- 首頁行動按鈕 ---------- */
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0 0 22px;
+        align-items: center;
+      }
+      .hero-btn {
+        min-height: 46px;
+        padding: 0 22px;
+        font-size: var(--fs-lg);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .hero-btn .ar {
+        display: inline-block;
+        transition: transform 0.2s;
+      }
+      .hero-btn:hover .ar {
+        transform: translateX(5px);
+      }
+      .hbtn {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .hbtn > .ed {
+        padding: 10px 18px;
+        background: var(--ac);
+        color: #fff;
+        font-weight: 700;
+        border-radius: var(--r);
+        min-width: 4em;
+      }
+
+      /* ---------- 下載報價單 ---------- */
+      .qbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin: -14px 0 40px;
+      }
+      .qbar .qnote {
+        margin: 0;
+        flex: 1;
+        min-width: 200px;
+      }
+      #quote {
+        display: none;
+      }
+
+      /* ---------- 服務頁：頁首與上一個／下一個 ---------- */
+      .dhead {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--navy);
+        color: var(--sand);
+        border-bottom: 3px solid var(--cta);
+      }
+      .dh-in {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 12px max(4vw, 16px);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .dh-brand {
+        font: 700 var(--fs-xl) var(--serif);
+        color: var(--sand);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .dh-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: var(--fs-sm);
+        overflow: hidden;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--sand) 75%, transparent);
+      }
+      .dh-nav a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .dh-nav a:hover {
+        color: var(--cta);
+      }
+      .dh-nav b {
+        color: var(--sand);
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pn {
+        max-width: 760px;
+        margin: 0 auto 50px;
+        padding: 0 max(4vw, 16px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .pn a,
+      .pn .off {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        background: var(--card);
+        box-shadow: var(--sh1);
+        border-radius: var(--r-lg);
+        border-bottom: 3px solid var(--ac);
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .pn small {
+        color: var(--mut);
+        font-size: var(--fs-xs);
+      }
+      .pn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .pn .pn-n {
+        text-align: right;
+      }
+      .pn .off {
+        opacity: 0.45;
+        border-bottom-color: var(--line);
+      }
+      @media (max-width: 999px) {
+        .pn.fix {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          margin: 0;
+          max-width: none;
+          padding: 8px max(4vw, 12px);
+          z-index: 25;
+          background: color-mix(in srgb, var(--card) 94%, transparent);
+          backdrop-filter: blur(8px);
+          box-shadow: 0 -4px 16px rgba(35, 44, 51, 0.14);
+        }
+        .pn.fix a,
+        .pn.fix .off {
+          box-shadow: none;
+          background: var(--soft);
+        }
+        .detail {
+          padding-bottom: 110px;
+        }
+        .ft {
+          padding-bottom: 100px !important;
+        }
+        .dh-nav {
+          display: none;
+        }
+      }
+
+      /* ---------- 版本紀錄 / 資料大小 ---------- */
+      .hl {
+        max-height: 50vh;
+        overflow: auto;
+      }
+      .hrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .dsz {
+        font-size: var(--fs-xs);
+        opacity: 0.85;
+      }
+      .dsz.warn {
+        color: var(--cta);
+        font-weight: 700;
+      }
+      .dsz.bad {
+        color: var(--danger);
+        font-weight: 700;
+      }
+
+      /* ---------- 列印（報價單） ---------- */
+      @media print {
+        body.printing {
+          background: #fff !important;
+          color: #000 !important;
+        }
+        body.printing > *:not(#quote) {
+          display: none !important;
+        }
+        #quote {
+          display: block !important;
+          font: 12pt/1.6 var(--sans);
+          color: #000;
+          padding: 0;
+        }
+        #quote h1 {
+          font: 700 22pt var(--serif);
+          margin: 0 0 4pt;
+        }
+        #quote .qd {
+          color: #444;
+          margin: 0 0 14pt;
+        }
+        #quote table {
+          width: 100%;
+          border-collapse: collapse;
+          box-shadow: none;
+          font-size: 10.5pt;
+        }
+        #quote th,
+        #quote td {
+          border: 1px solid #999;
+          padding: 6pt 8pt;
+          text-align: left;
+          vertical-align: top;
+          background: none;
+          color: #000;
+        }
+        #quote th {
+          background: #e8edf1 !important;
+        }
+        #quote .qs {
+          color: #555;
+          font-size: 9.5pt;
+        }
+        #quote .qn,
+        #quote .qc {
+          margin: 12pt 0 0;
+          font-size: 10.5pt;
+        }
+      }
     </style>
   </head>
-  <body class="fx-chamfer fx-shine fx-press">
-    <div id="app"></div>
+  <body class="fx-shine fx-press">
+    <div id="app">
+      <div class="sk" aria-busy="true" aria-label="載入中">
+        <div class="sk-banner sk-s" style="border-radius: 0"></div>
+        <div class="sk-wrap">
+          <div class="sk-line sk-s" style="width: 46%; height: 30px"></div>
+          <div class="sk-line sk-s" style="width: 68%"></div>
+          <div class="sk-board sk-s"></div>
+          <div class="sk-grid">
+            <div class="sk-card sk-s"></div>
+            <div class="sk-card sk-s"></div>
+            <div class="sk-card sk-s"></div>
+            <div class="sk-card sk-s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">這個網站需要開啟 JavaScript 才能顯示內容。</p>
+    </noscript>
     <script>
       (() => {
         const $ = (s, e = document) => e.querySelector(s),
@@ -1663,7 +1971,12 @@
           site: {
             title: '遊戲開發陪跑計畫1.0（施工中）',
             lead: '本專案尚未正式啟動，內容僅供參考，有任何問題可以E-Mail詢問',
-            btnFx: ['chamfer', 'shine', 'press'],
+            btnFx: ['shine', 'press'],
+            listTitle: '服務項目',
+            boardTitle: '布告欄',
+            heroBtns: [{ text: '先免費聊聊', href: '' }],
+            quoteNote: '報價僅供參考，正式價格以雙方確認的委託內容為準。',
+            analytics: { type: '', id: '' },
             noticeSecs: [
               {
                 tab: '接案說明',
@@ -1798,7 +2111,9 @@
           const ds = d.site || {};
           if (!ds.noticeSecs && ds.notice) ds.noticeSecs = [{ h: '', body: ds.notice }];
           d.site = { ...b.site, ...ds };
-          d.site.btnFx = Array.isArray(d.site.btnFx) ? d.site.btnFx : ['chamfer', 'shine', 'press'];
+          d.site.btnFx = (Array.isArray(d.site.btnFx) ? d.site.btnFx : ['shine', 'press']).filter(
+            (k) => k !== 'chamfer',
+          );
           d.site.noticeSecs = (d.site.noticeSecs || []).map((x, i) => ({
             tab: x.h || '分頁' + (i + 1),
             h: '',
@@ -1843,13 +2158,44 @@
           document.body.appendChild(t);
           setTimeout(() => t.remove(), 3200);
         }
-        function touch() {
+        /* ---------- 復原／重做（記錄每次修改後的完整內容） ---------- */
+        const H = { a: [], p: -1, max: 25 };
+        let DSIZE = 0;
+        function hpush(j) {
+          if (H.a[H.p] === j) return;
+          H.a = H.a.slice(0, H.p + 1);
+          H.a.push(j);
+          while (H.a.length > H.max) H.a.shift();
+          H.p = H.a.length - 1;
+        }
+        function hgo(d) {
+          const n = H.p + d;
+          if (n < 0 || n >= H.a.length) return toast(d < 0 ? '沒有更早的步驟了' : '沒有可以重做的步驟');
+          H.p = n;
+          S = norm(JSON.parse(H.a[n]));
           DIRTY = true;
           try {
-            localStorage.setItem('sv-state', JSON.stringify(S));
+            localStorage.setItem('sv-state', H.a[n]);
+            localStorage.setItem('sv-dirty', '1');
+          } catch (e) {}
+          DSIZE = H.a[n].length;
+          R();
+          toast(d < 0 ? '已復原上一步' : '已重做');
+        }
+        function touch() {
+          DIRTY = true;
+          let j;
+          try {
+            j = JSON.stringify(S);
+            localStorage.setItem('sv-state', j);
             localStorage.setItem('sv-dirty', '1');
           } catch (e) {
             toast('瀏覽器暫存空間已滿，請先上傳變更，或換小一點的圖片');
+          }
+          if (j !== undefined) {
+            DSIZE = j.length;
+            if (j.length > 4e6) H.max = 8;
+            hpush(j);
           }
           dock();
         }
@@ -1932,7 +2278,7 @@
           v
             ? v.startsWith('data:')
               ? `<img class="ic" src="${esc(v)}" alt="">`
-              : `<span class="ic">${esc(v)}${/\uFE0F$/.test(v) || !/\p{Extended_Pictographic}/u.test(v) ? '' : '\uFE0F'}</span>`
+              : `<span class="ic">${esc(v)}</span>`
             : '';
         const ink = (c) => {
           const n = parseInt(c.slice(1), 16);
@@ -1940,14 +2286,36 @@
             ? '#232C33'
             : '#F8F4EB';
         };
-        const EMO =
-          '💡 ✉️ 🎮 🎵 🎤 🧪 🐞 📣 📝 🎨 🖼️ 🎬 ⭐ 🔥 ❤️ ✅ ⚠️ 📌 🎁 🧩 🛠️ 🕹️ 👾 📖 💬 🔗 💰 ⏱️ 🎯 🚀 🏆 🎧 ☕ 🌟 📷 📘 📺 🌐 📮 🧵 🎙️'.split(
-            ' ',
-          );
+        /* 圖示：只提供「上傳單色圖示」與「文字符號」，不再內建彩色表情符號 */
+        function pickIcon(cb) {
+          const i = document.createElement('input');
+          i.type = 'file';
+          i.accept = 'image/svg+xml,image/png,image/webp,image/jpeg';
+          i.onchange = async () => {
+            const f = i.files[0];
+            if (!f) return;
+            try {
+              if (f.type === 'image/svg+xml') {
+                if (f.size > 60000) return toast('SVG 太大（上限 60KB），請先簡化後再上傳');
+                cb(
+                  await new Promise((ok, no) => {
+                    const r = new FileReader();
+                    r.onload = () => ok(r.result);
+                    r.onerror = no;
+                    r.readAsDataURL(f);
+                  }),
+                );
+              } else cb(await readImg(f, 96));
+            } catch (e) {
+              toast('這張圖片無法讀取');
+            }
+          };
+          i.click();
+        }
         function iconDlg(cur, set) {
           const d = modal(
             '選擇圖示',
-            `<div class="emo">${EMO.map((e) => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div><div class="row" style="margin-top:12px"><input id="ci" placeholder="或自己輸入／貼上一個表情符號" style="flex:1"><button type="button" class="btn sm" id="cu">使用</button></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="up">上傳小圖片</button>${cur ? '<button type="button" class="btn sm dg" id="rm">移除圖示</button>' : ''}</div>`,
+            `<p class="hint">請上傳自己製作的單色圖示（建議 SVG 或透明背景 PNG），也可以輸入文字符號，例如 ◆ ★ ●。</p><div class="row"><input id="ci" placeholder="輸入文字符號（最多 4 個字）" style="flex:1"><button type="button" class="btn sm" id="cu">使用</button></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="up">上傳圖示圖片</button>${cur ? '<button type="button" class="btn sm dg" id="rm">移除圖示</button>' : ''}</div>`,
           );
           d.addEventListener('click', (e) => {
             const t = e.target,
@@ -1957,11 +2325,10 @@
                 d.close();
                 R();
               };
-            if (t.dataset.e) ch(t.dataset.e);
             if (t.id === 'cu' && $('#ci', d).value.trim())
               ch([...$('#ci', d).value.trim()].slice(0, 4).join(''));
             if (t.id === 'rm') ch('');
-            if (t.id === 'up') pick(96, (u) => ch(u));
+            if (t.id === 'up') pickIcon(ch);
           });
         }
         function boxDlg(o, done) {
@@ -2029,7 +2396,7 @@
           let up = l.icon && l.icon.startsWith('data:') ? l.icon : '';
           const d = modal(
             '頁尾連結',
-            `${fl('圖示（貼上一個表情符號；留空則只顯示文字）', inp('icon', up ? '' : l.icon || '', '例如 📷'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="ip">或上傳圖示圖片</button><button type="button" class="btn sm" id="ir">移除圖示</button>${up ? '<span class="hint" style="margin:0">目前使用上傳的圖片</span>' : ''}</div>${fl('名稱（滑鼠移上去顯示；沒有圖示時就當作連結文字）', inp('label', l.label))}${fl('連結網址', inp('href', l.href, 'https://… 或 信箱'))}<button type="button" class="btn sm dg" id="fd">刪除此連結</button>`,
+            `${fl('圖示（輸入文字符號或上傳圖片；留空則只顯示文字）', inp('icon', up ? '' : l.icon || '', '例如：◆'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="ip">或上傳圖示圖片</button><button type="button" class="btn sm" id="ir">移除圖示</button>${up ? '<span class="hint" style="margin:0">目前使用上傳的圖片</span>' : ''}</div>${fl('名稱（滑鼠移上去顯示；沒有圖示時就當作連結文字）', inp('label', l.label))}${fl('連結網址', inp('href', l.href, 'https://… 或 信箱'))}<button type="button" class="btn sm dg" id="fd">刪除此連結</button>`,
             '儲存',
             (d) => {
               const v = (n) => $(`[name=${n}]`, d).value.trim();
@@ -2043,7 +2410,7 @@
           d.addEventListener('click', (e) => {
             const t = e.target;
             if (t.id === 'ip')
-              pick(96, (u) => {
+              pickIcon((u) => {
                 up = u;
                 $('[name=icon]', d).value = '';
                 toast('已選擇圖片，按儲存套用');
@@ -2071,7 +2438,7 @@
             .filter(({ r }) => EDIT || r.text.trim())
             .map(
               ({ r, k }) =>
-                `<article class="rc"><div class="rt" ${E('rt', '輸入回饋內容')} data-k="${k}">${esc(r.text)}</div><div class="ra">— ${EDIT ? `<span ${E('ra', '署名')} data-k="${k}">${esc(r.author)}</span>` : r.href ? `<a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.author)} ↗</a>` : esc(r.author)}</div>${EDIT ? `<div class="rx"><button class="btn sm" data-act="rhref" data-k="${k}" title="設定署名連結">🔗</button><button class="btn sm dg" data-act="rdel" data-k="${k}">刪除</button></div>` : ''}</article>`,
+                `<article class="rc"><div class="rt" ${E('rt', '輸入回饋內容')} data-k="${k}">${esc(r.text)}</div><div class="ra">— ${EDIT ? `<span ${E('ra', '署名')} data-k="${k}">${esc(r.author)}</span>` : r.href ? `<a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.author)} ↗</a>` : esc(r.author)}</div>${EDIT ? `<div class="rx"><button class="btn sm" data-act="rhref" data-k="${k}" title="設定署名連結">連結</button><button class="btn sm dg" data-act="rdel" data-k="${k}">刪除</button></div>` : ''}</article>`,
             )
             .join('');
           return `<section class="zone" id="z-rev" style="${zs((s.zones || {}).rev)}"><div class="wrap"><h2 class="rvh"><span ${E('reviewsTitle', '回饋心得標題')}>${esc(s.reviewsTitle || (EDIT ? '' : '回饋心得'))}</span></h2><div class="rvg">${cards}</div>${EDIT ? '<button class="btn" data-act="radd">＋ 新增回饋</button>' : ''}</div></section>`;
@@ -2281,7 +2648,7 @@
           const s = S.site,
             it = [
               ['top', '基本資訊'],
-              ['list', '服務項目'],
+              ['list', s.listTitle || '服務項目'],
             ];
           if (EDIT || (s.games || []).some((x) => x.title.trim()))
             it.push(['games', s.gamesTitle || '合作遊戲']);
@@ -2313,7 +2680,7 @@
                     : `<a class="fi gi${l.icon ? '' : ' tx'}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${esc(l.label)}" aria-label="${esc(l.label)}">${inner}</a>`;
                 })
                 .join('');
-              return `<article class="gc" style="${st}">${x.cover ? `<img class="gimg" src="${esc(x.cover)}" alt="">` : ''}<div class="gt" ${E('gt', '遊戲名稱')} data-k="${gi}">${esc(x.title)}</div><div class="gd" ${E('gd', '遊戲簡介')} data-k="${gi}">${esc(x.text)}</div><div class="gl">${ls}${EDIT ? `<button class="fi gi" data-act="gladd" data-g="${gi}" title="新增連結">＋</button>` : ''}</div>
+              return `<article class="gc" style="${st}">${x.cover ? `<img class="gimg" src="${esc(x.cover)}" alt="" loading="lazy" decoding="async">` : ''}<div class="gt" ${E('gt', '遊戲名稱')} data-k="${gi}">${esc(x.title)}</div><div class="gd" ${E('gd', '遊戲簡介')} data-k="${gi}">${esc(x.text)}</div><div class="gl">${ls}${EDIT ? `<button class="fi gi" data-act="gladd" data-g="${gi}" title="新增連結">＋</button>` : ''}</div>
   ${EDIT ? `<div class="gx"><button class="btn sm" data-act="gcover" data-g="${gi}">封面圖片</button>${x.cover ? `<button class="btn sm" data-act="gnocover" data-g="${gi}">移除封面</button>` : ''}<button class="btn sm" data-act="gcolor" data-g="${gi}">底色</button><button class="btn sm dg" data-act="gdel" data-g="${gi}">刪除</button></div>` : ''}</article>`;
             })
             .join('');
@@ -2451,7 +2818,6 @@
           'Zen Maru Gothic',
         ];
         const FX_LIST = [
-          ['chamfer', '戰術切角幾何'],
           ['shine', '雷射掃光動畫'],
           ['glow', '邊框呼吸光暈'],
           ['press', '點擊回饋縮放'],
@@ -2492,7 +2858,8 @@
             it = id && itemOf(id);
           document.title = (it ? it.title + ' － ' : '') + S.site.title;
           $('#app').innerHTML =
-            (it ? detail(it) + footer() : home() + nav()) + `<div class="dock" hidden></div>`;
+            (it ? dhead(it) + detail(it) + pnav(it) + footer() : home() + nav()) +
+            `<div class="dock" hidden></div>`;
           dock();
         }
         function banner() {
@@ -2537,12 +2904,29 @@
             cur = ns[at],
             nb = s.noticeBox || {},
             list = S.items.filter((i) => !flt || i.tags.includes(flt));
-          const cl = (cur && cur.links) || [];
+          const cl = (cur && cur.links) || [],
+            hb = s.heroBtns || (s.heroBtns = []),
+            boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || x.links.length),
+            hero = EDIT
+              ? `<div class="hero">${hb.map((x, k) => `<span class="hbtn"><span ${E('ht', '按鈕文字')} data-k="${k}">${esc(x.text)}</span><button class="btn sm" data-act="hhref" data-k="${k}">連結</button><button class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></span>`).join('')}<button class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`
+              : hb.some((x) => x.text && x.href)
+                ? `<div class="hero">${hb
+                    .filter((x) => x.text && x.href)
+                    .map(
+                      (x, k) =>
+                        `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`,
+                    )
+                    .join('')}</div>`
+                : '',
+            qbar =
+              S.items.length || EDIT
+                ? `<div class="qbar"><button class="btn pri" data-act="quote" data-ev="quote-download">下載報價單（PDF）</button><p class="hint qnote" ${E('quoteNote', '報價備註（會印在報價單上，例如有效期限、未稅說明）')}>${esc(s.quoteNote)}</p></div>`
+                : '';
           const links = EDIT
             ? cl
                 .map(
                   (l, k) =>
-                    `<div class="link row${lcls(l)}" data-lk="${k}" style="flex-wrap:nowrap;${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><div style="flex:1"><button class="btn sm" data-act="icon" data-t="link" data-k="${k}" style="margin-right:6px;min-height:28px">${l.icon ? ic(l.icon) : '☺'}</button><span ${E('ll', '標題')} data-k="${k}">${esc(l.label)}</span><span ${E('lt', '內容／E-mail（設超連結則自動隱藏）')} data-k="${k}" style="color:var(--ac)">${esc(l.text)}</span></div><button class="btn sm" data-act="lmv" data-k="${k}" data-d="-1" title="往前移">◀</button><button class="btn sm" data-act="lmv" data-k="${k}" data-d="1" title="往後移">▶</button><button class="btn sm" data-act="lcolor" data-k="${k}" title="按鈕顏色">🎨</button><button class="btn sm" data-act="lhref" data-k="${k}" title="設定連結網址">🔗</button><button class="btn sm dg" data-act="ldel2" data-k="${k}" title="刪除">✕</button></div>`,
+                    `<div class="link row${lcls(l)}" data-lk="${k}" style="flex-wrap:nowrap;${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><div style="flex:1"><button class="btn sm" data-act="icon" data-t="link" data-k="${k}" style="margin-right:6px;min-height:28px">${l.icon ? ic(l.icon) : '圖示'}</button><span ${E('ll', '標題')} data-k="${k}">${esc(l.label)}</span><span ${E('lt', '內容／E-mail（設超連結則自動隱藏）')} data-k="${k}" style="color:var(--ac)">${esc(l.text)}</span></div><button class="btn sm" data-act="lmv" data-k="${k}" data-d="-1" title="往前移">◀</button><button class="btn sm" data-act="lmv" data-k="${k}" data-d="1" title="往後移">▶</button><button class="btn sm" data-act="lcolor" data-k="${k}" title="按鈕顏色">配色</button><button class="btn sm" data-act="lhref" data-k="${k}" title="設定連結網址">連結</button><button class="btn sm dg" data-act="ldel2" data-k="${k}" title="刪除">✕</button></div>`,
                 )
                 .join('') +
               (cur
@@ -2574,13 +2958,17 @@
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
               : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
- ${EDIT || ns.some((x) => x.tab || x.h || x.body || x.links.length) ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '☺'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${ns.some((x) => x.links.length) || EDIT ? `<div class="bl">${links ? `<div class="links ${EDIT ? 'ed' : ''}">${links}</div>` : ''}</div>` : ''}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
+ ${hero}
+ ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
+ ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${ns.some((x) => x.links.length) || EDIT ? `<div class="bl">${links ? `<div class="links ${EDIT ? 'ed' : ''}">${links}</div>` : ''}</div>` : ''}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
  ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。可在「網站與按鈕特效設定」調整按鈕特效。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
- <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">服務項目</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
+ <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
+<div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
  ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
+ ${qbar}
  </div></section>${games()}${reviews()}${faq()}${msgForm()}${footer()}`;
         }
         function detail(i) {
@@ -2590,7 +2978,7 @@
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}${esc(i.title)}</h1>
   <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${i.price ? `<div><span>價格範圍</span><span>${esc(i.price)}</span></div>` : ''}</div>
-  ${i.cover ? `<img src="${esc(i.cover)}" alt="" style="width:100%;border-radius:4px;margin-bottom:20px">` : ''}
+  ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
   ${
     secs.length
       ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
@@ -2610,7 +2998,7 @@
           )
           .join('')}</div>`
       : ''
-  }${i.order ? `<a class="cta" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
+  }${i.order ? `<a class="cta" data-ev="order-${i.id}" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
           }
           const secEdit = (
             x,
@@ -2632,11 +3020,138 @@
  <div><span>方案介紹</span><div ${E('ii', '點這裡輸入方案介紹')}>${rich(i.intro)}</div></div>
  <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
  <div><span>價格範圍</span><span ${E('ip', '例如：$1500/次')}>${esc(i.price)}</span></div></div>
- ${i.cover ? `<img src="${esc(i.cover)}" alt="" style="width:100%;border-radius:4px;margin-bottom:20px">` : ''}
+ ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
  ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
  <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
         }
+        /* ---------- 版本紀錄（data.json 的 GitHub 歷史） ---------- */
+        async function histDlg() {
+          const d = modal(
+            '版本紀錄',
+            '<p class="hint">列出網站內容（data.json）在 GitHub 上的歷史版本。按「載入」會把該版本放進編輯器，確認沒問題後再按「上傳到 GitHub」才會正式套用；現有版本仍保留在歷史中，隨時可以再回來。</p><div id="hl" class="hl">讀取中…</div>',
+          );
+          try {
+            const r = await gh(
+              '/commits?path=data.json&sha=' + encodeURIComponent(GHc.branch) + '&per_page=30',
+            );
+            $('#hl', d).innerHTML = r.length
+              ? r
+                  .map(
+                    (c) =>
+                      `<div class="hrow"><div><b>${esc(new Date(c.commit.author.date).toLocaleString('zh-TW'))}</b><div class="hint" style="margin:0">${esc((c.commit.message || '').split('\n')[0])}</div></div><button type="button" class="btn sm" data-sha="${c.sha}">載入</button></div>`,
+                  )
+                  .join('')
+              : '沒有找到歷史紀錄';
+          } catch (x) {
+            $('#hl', d).textContent = x.message;
+          }
+          d.addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-sha]');
+            if (!b) return;
+            b.disabled = true;
+            try {
+              const j = JSON.parse(await gh('/contents/data.json?ref=' + b.dataset.sha, {}, true));
+              if (!j || !Array.isArray(j.items)) throw new Error('檔案格式不正確');
+              if (
+                DIRTY &&
+                !confirm('目前有尚未上傳的修改，載入歷史版本會取代它們（可用 Ctrl+Z 復原）。確定？')
+              )
+                return;
+              S = norm(j);
+              touch();
+              d.close();
+              R();
+              toast('已載入該版本，確認後請按「上傳到 GitHub」');
+            } catch (x) {
+              toast(x.message);
+            } finally {
+              b.disabled = false;
+            }
+          });
+        }
+        /* ---------- 下載報價單（開啟列印視窗 → 存成 PDF） ---------- */
+        function printQuote() {
+          const s = S.site,
+            f = s.foot || {},
+            contacts = [...(f.links || []), ...(s.noticeSecs || []).flatMap((x) => x.links || [])]
+              .map(
+                (l) =>
+                  (l.label ? l.label.replace(/[：:]\s*$/, '：') : '') +
+                  (l.text || String(l.href || '').replace(/^mailto:/, '')),
+              )
+              .filter((t) => t.replace(/[：:]/g, '').trim()),
+            rows = S.items
+              .map(
+                (i) =>
+                  `<tr><td><b>${esc(i.title)}</b><div class="qs">${esc(i.sub)}</div></td><td>${esc(i.intro).replace(/\n/g, '<br>')}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`,
+              )
+              .join(''),
+            el = document.createElement('div'),
+            oldTitle = document.title;
+          el.id = 'quote';
+          el.innerHTML = `<h1>${esc(s.brand || s.title)} 服務報價單</h1><p class="qd">${esc(s.title)}　製表日期：${new Date().toLocaleDateString('zh-TW')}</p><table><thead><tr><th>服務項目</th><th>內容</th><th>預計工時</th><th>價格</th></tr></thead><tbody>${rows}</tbody></table>${s.quoteNote ? `<p class="qn">${esc(s.quoteNote)}</p>` : ''}${contacts.length ? `<p class="qc">聯絡方式：${contacts.map(esc).join('　／　')}</p>` : ''}`;
+          document.body.appendChild(el);
+          document.body.classList.add('printing');
+          document.title = (s.brand || s.title) + ' 報價單';
+          const done = () => {
+            el.remove();
+            document.body.classList.remove('printing');
+            document.title = oldTitle;
+            removeEventListener('afterprint', done);
+          };
+          addEventListener('afterprint', done);
+          setTimeout(() => print(), 60);
+        }
+        /* ---------- 瀏覽統計（只統計訪客，不統計管理者） ---------- */
+        let anLoaded = false;
+        function loadAnalytics() {
+          const a = S.site.analytics || {};
+          if (GHc || anLoaded || !a.type || !/^[A-Za-z0-9-]+$/.test(a.id || '')) return;
+          anLoaded = true;
+          const sc = document.createElement('script');
+          if (a.type === 'goatcounter') {
+            sc.async = true;
+            sc.src = 'https://gc.zgo.at/count.js';
+            sc.dataset.goatcounter = 'https://' + a.id + '.goatcounter.com/count';
+            sc.dataset.goatcounterSettings = '{"no_onload":true}';
+            sc.onload = () => track();
+          } else if (a.type === 'cloudflare') {
+            sc.defer = true;
+            sc.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+            sc.dataset.cfBeacon = JSON.stringify({ token: a.id });
+          }
+          document.head.appendChild(sc);
+        }
+        const gcOK = () =>
+          !GHc &&
+          (S.site.analytics || {}).type === 'goatcounter' &&
+          window.goatcounter &&
+          window.goatcounter.count;
+        function track() {
+          if (gcOK())
+            window.goatcounter.count({
+              path: '/' + location.hash.replace(/^#\/?/, ''),
+              title: document.title,
+            });
+        }
+        function ev(name) {
+          if (gcOK()) window.goatcounter.count({ path: 'event/' + name, title: name, event: true });
+        }
+        /* ---------- 服務頁：頁首與上一個／下一個 ---------- */
+        const dhead = (i) =>
+          `<header class="dhead"><div class="dh-in"><a class="dh-brand" href="#/">${esc(S.site.brand || S.site.title)}</a><nav class="dh-nav" aria-label="目前位置"><a href="#/">首頁</a><span>›</span><a href="#/">${esc(S.site.listTitle || '服務項目')}</a><span>›</span><b>${esc(i.title)}</b></nav></div></header>`;
+        const pnav = (i) => {
+          const a = S.items,
+            k = a.findIndex((x) => x.id === i.id),
+            mk = (x, dir) => {
+              const lb = dir === 'p' ? '← 上一個' : '下一個 →';
+              return x
+                ? `<a class="pn-${dir}" href="#/s/${x.id}"><small>${lb}</small><span>${esc(x.title)}</span></a>`
+                : `<div class="off pn-${dir}"><small>${lb}</small><span>沒有了</span></div>`;
+            };
+          return `<nav class="pn ${EDIT ? '' : 'fix'}" aria-label="上一個與下一個服務">${mk(a[k - 1], 'p')}${mk(a[k + 1], 'n')}</nav>`;
+        };
         function dock() {
           const d = $('.dock');
           if (!d) return;
@@ -2645,7 +3160,9 @@
             return;
           }
           d.hidden = false;
-          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          const mb = DSIZE / 1048576,
+            cls = mb > 3 ? 'bad' : mb > 1.5 ? 'warn' : '';
+          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
         }
 
         /* ---------- 互動 ---------- */
@@ -2931,6 +3448,29 @@
             S.site.faq.splice(+b.dataset.k, 1);
             touch();
             R();
+          } else if (a === 'undo') hgo(-1);
+          else if (a === 'redo') hgo(1);
+          else if (a === 'hist') histDlg();
+          else if (a === 'quote') printQuote();
+          else if (a === 'hadd') {
+            S.site.heroBtns.push({ text: '新按鈕', href: '' });
+            touch();
+            R();
+          } else if (a === 'hdel') {
+            S.site.heroBtns.splice(+b.dataset.k, 1);
+            touch();
+            R();
+          } else if (a === 'hhref') {
+            const h = S.site.heroBtns[+b.dataset.k],
+              v = prompt(
+                '按鈕連結網址（可填 https://… 或站內連結，例如 #/s/服務代碼；留空則不顯示按鈕）',
+                h.href || '',
+              );
+            if (v === null) return;
+            const t = v.trim();
+            h.href = t && !/^(https?:|mailto:|#|\/)/i.test(t) ? nh(t) : t;
+            touch();
+            toast(h.href ? '已設定連結' : '已清除連結，訪客不會看到這顆按鈕');
           } else if (a === 'tags') tagsDlg();
           else if (a === 'site') siteDlg();
           else if (a === 'login') loginDlg();
@@ -3033,6 +3573,7 @@
           else if (k === 'gd') st.games[+el.dataset.k].text = v;
           else if (k === 'rt') st.reviews[+el.dataset.k].text = v;
           else if (k === 'ra') st.reviews[+el.dataset.k].author = v;
+          else if (k === 'ht') st.heroBtns[+el.dataset.k].text = v;
           else if (k === 'it') I().title = v;
           else if (k === 'is') I().sub = v;
           else if (k === 'ii') I().intro = v;
@@ -3225,7 +3766,20 @@
             R();
           }
         });
+        document.addEventListener('keydown', (e) => {
+          if (!EDIT || !(e.ctrlKey || e.metaKey)) return;
+          const k = e.key.toLowerCase();
+          if (k !== 'z' && k !== 'y') return;
+          if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+          e.preventDefault();
+          hgo(k === 'y' || e.shiftKey ? 1 : -1);
+        });
+        document.addEventListener('click', (e) => {
+          const t = e.target.closest && e.target.closest('[data-ev]');
+          if (t) ev(t.dataset.ev);
+        });
         addEventListener('hashchange', () => {
+          track();
           R();
           scrollTo(0, 0);
         });
@@ -3270,7 +3824,8 @@
  ${fl('留言表單接收網址（Formspree 或 Web3Forms；留空則不顯示留言區）', inp('formUrl', s.formUrl || '', 'https://formspree.io/f/xxxx'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey || ''))}
  <div class="row">${fl('工作室名稱', inp('brand', s.brand))}${fl('英文副標', inp('brandSub', s.brandSub))}</div>
  <div class="fl">頂端橫幅圖片（有圖片時會取代文字橫幅）<div class="row"><button type="button" class="btn sm" id="bp">上傳圖片</button><button type="button" class="btn sm" id="br">移除</button></div></div>
- <div class="fl">字體<div class="row"><label class="fl" style="flex:1;margin:0">標題字體<select name="fh"></select></label><label class="fl" style="flex:1;margin:0">內文字體<select name="fb"></select></label></div><div class="row"><input id="nf" placeholder="新增字體：輸入 Google Fonts 上的名稱" style="flex:1"><button type="button" class="btn sm" id="af">加入</button></div><div id="cf" class="row"></div></div>
+ <div class="fl">瀏覽統計（只統計訪客，不含登入管理時的瀏覽）<div class="row"><select name="antype" style="flex:1"><option value="">不使用</option><option value="goatcounter" ${(s.analytics || {}).type === 'goatcounter' ? 'selected' : ''}>GoatCounter（不使用 cookie）</option><option value="cloudflare" ${(s.analytics || {}).type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select><input name="anid" value="${esc((s.analytics || {}).id || '')}" placeholder="GoatCounter 網站代碼 或 Cloudflare Token" style="flex:2"></div></div>
+              <div class="fl">字體<div class="row"><label class="fl" style="flex:1;margin:0">標題字體<select name="fh"></select></label><label class="fl" style="flex:1;margin:0">內文字體<select name="fb"></select></label></div><div class="row"><input id="nf" placeholder="新增字體：輸入 Google Fonts 上的名稱" style="flex:1"><button type="button" class="btn sm" id="af">加入</button></div><div id="cf" class="row"></div></div>
  <div class="fl">備份與還原（備份檔包含所有服務、標籤、範本與圖片）<div class="row"><button type="button" class="btn sm" id="bk">下載備份檔</button><button type="button" class="btn sm" id="rs">從備份檔還原</button></div></div>
  `,
             '儲存',
@@ -3287,6 +3842,7 @@
                 brandSub: v('brandSub'),
                 formUrl: v('formUrl'),
                 formKey: v('formKey'),
+                analytics: { type: v('antype'), id: v('anid').replace(/[^A-Za-z0-9-]/g, '') },
               });
               touch();
               R();
@@ -3499,7 +4055,12 @@
             } catch (e) {}
           }
           S = norm(d);
+          try {
+            DSIZE = JSON.stringify(S).length;
+            hpush(JSON.stringify(S));
+          } catch (e) {}
           R();
+          loadAnalytics();
         })();
       })();
     </script>
