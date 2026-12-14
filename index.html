@@ -1974,6 +1974,290 @@
       .fq.over {
         box-shadow: inset 0 3px var(--cta);
       }
+
+      /* ---------- 報價試算 ---------- */
+      .calc {
+        margin: 26px 0 0;
+        padding: 18px 20px;
+        background: var(--card);
+        box-shadow: var(--sh1);
+        border-radius: var(--r-lg);
+        border-top: 3px solid var(--cta);
+      }
+      .calc h3 {
+        margin: 0 0 12px;
+        font-size: var(--fs-lg);
+      }
+      .og {
+        margin-bottom: 14px;
+      }
+      .ol {
+        font-size: var(--fs-sm);
+        color: var(--mut);
+        margin-bottom: 6px;
+        font-weight: 700;
+      }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        padding: 11px 14px;
+        margin-bottom: 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .opt:hover {
+        border-color: var(--ac);
+      }
+      .opt.on {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 9%, var(--card));
+      }
+      .opt .ock {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+      .opt .ob {
+        color: var(--ac);
+        font-size: var(--fs-lg);
+        line-height: 1;
+        flex: none;
+      }
+      .opt .on2 {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .opt .on2 small {
+        color: var(--mut);
+        font-size: var(--fs-xs);
+      }
+      .op {
+        white-space: nowrap;
+        text-align: right;
+      }
+      .op s {
+        color: var(--mut);
+        font-size: var(--fs-xs);
+      }
+      .op small {
+        color: var(--mut);
+      }
+      .qty {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .qty button {
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .csub {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--line);
+        flex-wrap: wrap;
+      }
+      #cartfab {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: var(--r-lg);
+        background: var(--ac);
+        color: var(--on-ac);
+        font: 700 var(--fs-md) var(--sans);
+        box-shadow: var(--sh3);
+        cursor: pointer;
+      }
+      #cartfab .cf-n {
+        background: var(--cta);
+        color: var(--navy);
+        border-radius: var(--r);
+        padding: 0 7px;
+        font-size: var(--fs-xs);
+      }
+      body.has-pn #cartfab {
+        bottom: 84px;
+      }
+      body.is-edit #cartfab {
+        bottom: 78px;
+      }
+      @media (min-width: 1000px) {
+        body.has-pn:not(.is-edit) #cartfab {
+          bottom: 16px;
+        }
+      }
+      .sheet[hidden] {
+        display: none;
+      }
+      .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+      }
+      .sh-bg {
+        position: absolute;
+        inset: 0;
+        background: rgba(20, 26, 31, 0.45);
+      }
+      .sh-p {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(440px, 100vw);
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--sh3);
+        border-top: 3px solid var(--ac);
+      }
+      @media (max-width: 640px) {
+        .sh-p {
+          top: auto;
+          width: 100%;
+          max-height: 86vh;
+          border-radius: var(--r-lg) var(--r-lg) 0 0;
+        }
+      }
+      .sh-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .sh-h h3 {
+        margin: 0;
+      }
+      .sh-b {
+        flex: 1;
+        overflow: auto;
+        padding: 14px 18px;
+      }
+      .sh-f {
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: var(--card);
+      }
+      .sg {
+        margin-bottom: 16px;
+      }
+      .sg-t {
+        font-weight: 700;
+        display: block;
+        margin-bottom: 6px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .sl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+        padding: 5px 0;
+        font-size: var(--fs-md);
+      }
+      .sl > span:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+      .sl.tot {
+        font-size: var(--fs-xl);
+        font-weight: 700;
+        border-top: 1px solid var(--line);
+        margin-top: 6px;
+        padding-top: 10px;
+      }
+      .sl.dsc.off {
+        color: var(--mut);
+      }
+      .x {
+        border: 0;
+        background: none;
+        color: var(--mut);
+        cursor: pointer;
+        font-size: var(--fs-md);
+      }
+      .x:hover {
+        color: var(--danger);
+      }
+      body.sheet-open {
+        overflow: hidden;
+      }
+      .orow,
+      .drow {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+        align-items: center;
+      }
+      .orow input:not([type='checkbox']),
+      .drow input,
+      .drow select {
+        flex: 1 1 110px;
+        min-width: 0;
+      }
+      .orow input[data-of='name'],
+      .drow input[data-df='name'] {
+        flex: 2 1 170px;
+      }
+      .orow input[data-of='note'] {
+        flex: 2 1 140px;
+      }
+      .oq {
+        font-size: var(--fs-sm);
+        white-space: nowrap;
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+      }
+      #quote td.r,
+      #quote th.r {
+        text-align: right;
+      }
+      #quote tfoot td {
+        font-weight: 700;
+      }
+      #quote tr.tot td {
+        font-size: 13pt;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -2031,6 +2315,19 @@
             heroBtns: [{ text: '先免費聊聊', href: '' }],
             quoteNote: '報價僅供參考，正式價格以雙方確認的委託內容為準。',
             analytics: { type: '', id: '' },
+            currency: 'NT$',
+            discounts: [
+              {
+                id: 'd1',
+                name: '多項服務 95 折',
+                type: 'percent',
+                value: 5,
+                scope: 'all',
+                min: 5000,
+                auto: true,
+                note: '',
+              },
+            ],
             noticeSecs: [
               {
                 tab: '接案說明',
@@ -2076,6 +2373,15 @@
           items: [
             {
               id: 'i1',
+              plans: [
+                {
+                  id: 'p1a',
+                  name: '30 分鐘語音諮詢',
+                  price: 0,
+                  unit: '次',
+                  note: '想知道我可以為你的遊戲做些什麼？',
+                },
+              ],
               title: '免費轉蛋',
               sub: '語音諮詢',
               tags: ['t1'],
@@ -2101,6 +2407,19 @@
             },
             {
               id: 'i3',
+              plans: [
+                {
+                  id: 'p3a',
+                  name: '新手開局禮包',
+                  price: 1500,
+                  unit: '次',
+                  note: '首次限定：1 小時測試＋分析報告',
+                },
+              ],
+              addons: [
+                { id: 'a3a', name: '追加測試時數', price: 800, unit: '時', qty: true },
+                { id: 'a3b', name: '一次後續 E-mail 討論', price: 300, unit: '次' },
+              ],
               title: '新手開局禮包',
               sub: '大方向遊戲測試，3D場景美術分析',
               tags: ['t3'],
@@ -2126,6 +2445,10 @@
             },
             {
               id: 'i4',
+              plans: [
+                { id: 'p4a', name: '時薪', price: 800, unit: '時' },
+                { id: 'p4b', name: '日薪', price: 5000, unit: '日', orig: 6400, note: '以 8 小時計' },
+              ],
               title: '我還缺一個玩家！',
               sub: '遊戲體驗與BUG測試',
               tags: ['t3'],
@@ -2138,6 +2461,7 @@
             },
             {
               id: 'i5',
+              plans: [{ id: 'p5a', name: 'Threads 宣傳文', price: 5000, unit: '篇' }],
               title: '超有梗魔法！',
               sub: '社群宣傳文',
               tags: ['t4'],
@@ -2159,6 +2483,17 @@
           imgs: x.imgs || [],
           links: x.links || [],
         });
+        /* 方案／加購的欄位整理（缺 id 時補上，價格一律存成數字或空字串） */
+        const normOpt = (x) => ({
+          id: x.id || uid(),
+          name: '',
+          price: '',
+          unit: '',
+          orig: '',
+          note: '',
+          qty: false,
+          ...x,
+        });
         const norm = (d) => {
           const b = sample();
           d = d || b;
@@ -2174,6 +2509,18 @@
             custom: { bg: '', ac: '', cta: '' },
             ...(d.site.theme || {}),
           };
+          d.site.currency = d.site.currency || 'NT$';
+          d.site.discounts = (d.site.discounts || []).map((x) => ({
+            id: x.id || uid(),
+            name: '',
+            type: 'percent',
+            value: 0,
+            scope: 'all',
+            min: 0,
+            auto: true,
+            note: '',
+            ...x,
+          }));
           d.site.noticeSecs = (d.site.noticeSecs || []).map((x, i) => ({
             tab: x.h || '分頁' + (i + 1),
             h: '',
@@ -2198,6 +2545,8 @@
             cover: '',
             color: '',
             ...i,
+            plans: (i.plans || []).map(normOpt),
+            addons: (i.addons || []).map(normOpt),
             sections: (i.sections || []).map(normSec),
           }));
           return d;
@@ -3138,6 +3487,10 @@
           $('#app').innerHTML =
             (it ? dhead(it) + detail(it) + pnav(it) + footer() : home() + nav()) +
             `<div class="dock" hidden></div>`;
+          document.body.classList.toggle('has-pn', !!it && !EDIT);
+          document.body.classList.toggle('is-edit', !!EDIT);
+          cartTidy();
+          renderFab();
           dock();
         }
         function banner() {
@@ -3154,7 +3507,7 @@
           const c = i.color || fallback[idx];
           return `<article class="card" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}
   <div class="cov" style="${i.cover ? `background-image:url('${esc(i.cover)}')` : `background:linear-gradient(145deg,${esc(c)},color-mix(in srgb,${esc(c)} 72%,#1C242B))`}">${i.cover ? '' : esc(i.title)}</div>
-  <div class="cb"><div class="sub">${ic(i.icon)}${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${i.price ? `<span>${esc(i.price)}</span>` : ''}</div></div>
+  <div class="cb"><div class="sub">${ic(i.icon)}${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${priceText(i) ? `<span>${esc(priceText(i))}</span>` : ''}</div></div>
   ${EDIT ? `<div class="mv"><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
         }
 
@@ -3234,7 +3587,7 @@
           const body =
             view === 'card'
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
-              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
+              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
@@ -3243,7 +3596,7 @@
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
- ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="theme">主題配色</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
+ ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="disc">折扣方案</button><button class="btn sm" data-act="theme">主題配色</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
  ${qbar}
@@ -3255,7 +3608,7 @@
               (x) => x.h || x.body.replace(/[-\s]/g, '') || x.imgs.length || x.links.length,
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}${esc(i.title)}</h1>
-  <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${i.price ? `<div><span>價格範圍</span><span>${esc(i.price)}</span></div>` : ''}</div>
+  <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${priceText(i) ? `<div><span>價格</span><span>${esc(priceText(i))}</span></div>` : ''}</div>
   ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
   ${
     secs.length
@@ -3276,7 +3629,8 @@
           )
           .join('')}</div>`
       : ''
-  }${i.order ? `<a class="cta" data-ev="order-${i.id}" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
+  }${selBlock(i)}
+ ${i.order ? `<a class="cta" data-ev="order-${i.id}" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
           }
           const secEdit = (
             x,
@@ -3297,9 +3651,10 @@
  <div><span>服務類型</span><span ${E('is', '例如：語音諮詢')}>${esc(i.sub)}</span></div>
  <div><span>方案介紹</span><div ${E('ii', '點這裡輸入方案介紹')}>${rich(i.intro)}</div></div>
  <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
- <div><span>價格範圍</span><span ${E('ip', '例如：$1500/次')}>${esc(i.price)}</span></div></div>
+ <div><span>價格</span><span ${E('ip', '留空＝自動顯示方案最低價')}>${esc(i.price)}</span></div></div>
  ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
+ ${planEditor(i)}${selBlock(i)}
  ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
  <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
         }
@@ -3348,8 +3703,342 @@
             }
           });
         }
-        /* ---------- 下載報價單（開啟列印視窗 → 存成 PDF） ---------- */
-        function printQuote() {
+
+        /* ---------- 報價試算（方案單選＋加購複選＋折扣） ---------- */
+        const money = (n) => (S.site.currency || 'NT$') + Number(n || 0).toLocaleString('zh-TW');
+        const num = (v) => {
+          const n = Number(String(v).replace(/[^\d.]/g, ''));
+          return isFinite(n) ? n : 0;
+        };
+        /* 試算單暫存在訪客自己的瀏覽器：{ items: { 服務ID: { plan, addons: { 加購ID: 數量 } } }, discounts: [折扣ID] } */
+        let CART = { items: {}, discounts: [] };
+        try {
+          CART = JSON.parse(localStorage.getItem('sv-cart')) || CART;
+        } catch (e) {}
+        const saveCart = () => {
+          try {
+            localStorage.setItem('sv-cart', JSON.stringify(CART));
+          } catch (e) {}
+        };
+        const cartSvc = (sid) => CART.items[sid] || (CART.items[sid] = { plan: '', addons: {} });
+        /* 清掉已不存在的服務、方案、加購、折扣 */
+        function cartTidy() {
+          Object.keys(CART.items).forEach((sid) => {
+            const c = CART.items[sid],
+              it = itemOf(sid);
+            if (!it) return delete CART.items[sid];
+            c.addons = c.addons || {};
+            if (c.plan && !(it.plans || []).some((p) => p.id === c.plan)) c.plan = '';
+            Object.keys(c.addons).forEach((k) => {
+              if (!(it.addons || []).some((a) => a.id === k) || !(c.addons[k] > 0)) delete c.addons[k];
+            });
+            if (!c.plan && !Object.keys(c.addons).length) delete CART.items[sid];
+          });
+          CART.discounts = (CART.discounts || []).filter((id) =>
+            (S.site.discounts || []).some((d) => d.id === id),
+          );
+        }
+        /* 卡片、表格、服務頁顯示的價格：自己填的文字優先，否則取方案最低價 */
+        function priceText(i) {
+          if (i.price) return i.price;
+          const ps = i.plans || [];
+          if (!ps.length) return '';
+          const lo = Math.min(...ps.map((p) => num(p.price)));
+          return (lo === 0 && ps.every((p) => num(p.price) === 0) ? '免費' : money(lo)) + (ps.length > 1 ? ' 起' : '');
+        }
+        /* 計算：回傳每一行明細、小計、折扣、總額 */
+        function calc() {
+          const lines = [],
+            subBy = {};
+          S.items.forEach((i) => {
+            const c = CART.items[i.id];
+            if (!c) return;
+            const p = (i.plans || []).find((x) => x.id === c.plan);
+            if (p)
+              lines.push({
+                sid: i.id,
+                title: i.title,
+                kind: 'plan',
+                id: p.id,
+                name: p.name || '方案',
+                unit: p.unit,
+                price: num(p.price),
+                qty: 1,
+                sub: num(p.price),
+              });
+            (i.addons || []).forEach((a) => {
+              const q = (c.addons || {})[a.id];
+              if (q > 0) {
+                const qq = a.qty ? Math.min(99, q) : 1;
+                lines.push({
+                  sid: i.id,
+                  title: i.title,
+                  kind: 'addon',
+                  id: a.id,
+                  name: a.name || '加購',
+                  unit: a.unit,
+                  price: num(a.price),
+                  qty: qq,
+                  sub: num(a.price) * qq,
+                  canQty: !!a.qty,
+                });
+              }
+            });
+          });
+          lines.forEach((l) => (subBy[l.sid] = (subBy[l.sid] || 0) + l.sub));
+          const subtotal = lines.reduce((t, l) => t + l.sub, 0),
+            discs = (S.site.discounts || []).map((d) => {
+              const base = d.scope === 'all' ? subtotal : subBy[d.scope] || 0,
+                picked = d.auto || CART.discounts.includes(d.id),
+                met = base > 0 && base >= num(d.min),
+                amount =
+                  picked && met
+                    ? d.type === 'percent'
+                      ? Math.round((base * num(d.value)) / 100)
+                      : Math.min(num(d.value), base)
+                    : 0;
+              return { d, base, picked, met, amount };
+            }),
+            off = Math.min(
+              subtotal,
+              discs.reduce((t, x) => t + x.amount, 0),
+            );
+          return { lines, subtotal, discs, off, total: Math.max(0, subtotal - off) };
+        }
+        const optPrice = (o) =>
+          `<span class="op">${o.orig !== '' && num(o.orig) > num(o.price) ? `<s>${money(num(o.orig))}</s> ` : ''}<b>${num(o.price) === 0 ? '免費' : money(num(o.price))}</b>${o.unit ? `<small>/${esc(o.unit)}</small>` : ''}</span>`;
+        /* 服務頁：選擇方案與加購 */
+        function selBlock(i) {
+          const pl = i.plans || [],
+            ad = i.addons || [];
+          if (!pl.length && !ad.length) return '';
+          const c = CART.items[i.id] || { plan: '', addons: {} },
+            plans = pl
+              .map((p) => {
+                const on = c.plan === p.id;
+                return `<button type="button" class="opt ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="cpl" data-s="${i.id}" data-p="${p.id}"><span class="ob">${on ? '●' : '○'}</span><span class="on2"><b>${esc(p.name || '方案')}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</span>${optPrice(p)}</button>`;
+              })
+              .join(''),
+            adds = ad
+              .map((a) => {
+                const q = (c.addons || {})[a.id] || 0,
+                  on = q > 0;
+                return `<div class="opt ${on ? 'on' : ''}"><button type="button" class="ock" role="checkbox" aria-checked="${on}" data-act="cad" data-s="${i.id}" data-a="${a.id}"><span class="ob">${on ? '■' : '□'}</span><span class="on2"><b>${esc(a.name || '加購')}</b>${a.note ? `<small>${esc(a.note)}</small>` : ''}</span></button>${a.qty && on ? `<span class="qty"><button type="button" data-act="cqty" data-s="${i.id}" data-a="${a.id}" data-d="-1" aria-label="減少">−</button><b>${q}</b><button type="button" data-act="cqty" data-s="${i.id}" data-a="${a.id}" data-d="1" aria-label="增加">＋</button></span>` : ''}${optPrice(a)}</div>`;
+              })
+              .join(''),
+            sub = calc()
+              .lines.filter((l) => l.sid === i.id)
+              .reduce((t, l) => t + l.sub, 0);
+          return `<section class="calc" id="calc-sel"><h3>報價試算：選擇方案與加購</h3>${pl.length ? `<div class="og"><div class="ol">方案（單選，再按一次可取消）</div>${plans}</div>` : ''}${ad.length ? `<div class="og"><div class="ol">加購（可複選）</div>${adds}</div>` : ''}<div class="csub"><span>這項服務已選：<b>${money(sub)}</b></span><button type="button" class="btn sm pri" data-act="cartopen" data-ev="cart-open">查看試算單</button></div></section>`;
+        }
+        /* 服務頁（編輯模式）：新增、修改方案與加購 */
+        const optRow = (o, k, l) =>
+          `<div class="orow"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱' : '加購項目名稱'}"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" style="max-width:96px"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" style="max-width:72px"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價（可空）" style="max-width:110px"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）">${l === 'addons' ? `<label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label>` : ''}<button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}">✕</button></div>`;
+        const planEditor = (i) =>
+          `<details class="eds dset" open><summary>方案與加購（報價試算器資料）</summary><div style="margin-top:12px"><p class="hint">價格填數字就好（不用加幣別符號）。填了之後，客人可以在這一頁勾選，系統自動算出總額；卡片和表格也會自動顯示「最低價起」，不必再手寫價格文字。「原價」高於價格時會顯示原價刪除線，可用來呈現限時優惠。</p><div class="ol">方案（單選）</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:14px">加購（複選）</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
+        /* 輸入價格時即時更新下方的選擇區與浮動試算單，不重畫整頁（避免失去游標） */
+        function liveSel() {
+          const it = I(),
+            el = $('#calc-sel');
+          if (it && el) el.outerHTML = selBlock(it);
+          renderFab();
+        }
+        function cartChanged() {
+          cartTidy();
+          saveCart();
+          const it = I(),
+            el = $('#calc-sel');
+          if (it && el) el.outerHTML = selBlock(it);
+          renderFab();
+          const sh = $('#cartsheet');
+          if (sh && !sh.hidden) renderSheet();
+        }
+        /* 浮動「試算單」按鈕 */
+        function renderFab() {
+          let f = $('#cartfab');
+          if (!S.items.some((i) => (i.plans || []).length || (i.addons || []).length)) return f && f.remove();
+          if (!f) {
+            f = document.createElement('button');
+            f.id = 'cartfab';
+            f.type = 'button';
+            f.dataset.act = 'cartopen';
+            document.body.appendChild(f);
+          }
+          const c = calc();
+          f.innerHTML = `<span>試算單</span><span class="cf-n">${c.lines.length}</span><b>${money(c.total)}</b>`;
+          f.setAttribute('aria-label', `開啟報價試算單，目前 ${c.lines.length} 項，合計 ${money(c.total)}`);
+        }
+        /* 試算單面板（電腦在右側、手機從底部滑出） */
+        function ensureSheet() {
+          if ($('#cartsheet')) return;
+          const sh = document.createElement('div');
+          sh.id = 'cartsheet';
+          sh.className = 'sheet';
+          sh.hidden = true;
+          sh.innerHTML =
+            '<div class="sh-bg" data-act="cartclose"></div><aside class="sh-p" role="dialog" aria-modal="true" aria-label="報價試算單"></aside>';
+          document.body.appendChild(sh);
+        }
+        function renderSheet() {
+          const c = calc(),
+            grp = {};
+          c.lines.forEach((l) => (grp[l.sid] = grp[l.sid] || []).push(l));
+          const body = c.lines.length
+              ? Object.keys(grp)
+                  .map((sid) => {
+                    const it = itemOf(sid);
+                    return `<div class="sg"><a class="sg-t" href="#/s/${sid}" data-act="cartclose">${esc(it.title)}</a>${grp[
+                      sid
+                    ]
+                      .map(
+                        (l) =>
+                          `<div class="sl"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span>${l.canQty ? `<span class="qty"><button type="button" data-act="cqty" data-s="${sid}" data-a="${l.id}" data-d="-1" aria-label="減少">−</button><button type="button" data-act="cqty" data-s="${sid}" data-a="${l.id}" data-d="1" aria-label="增加">＋</button></span>` : ''}<b>${money(l.sub)}</b><button type="button" class="x" data-act="crm" data-s="${sid}" data-k="${l.kind}" data-a="${l.id}" aria-label="移除">✕</button></div>`,
+                      )
+                      .join(
+                        '',
+                      )}${it.order ? `<a class="btn sm" href="${esc(nh(it.order))}" target="_blank" rel="noopener" data-ev="order-${sid}">前往「${esc(it.title)}」委託表單 →</a>` : ''}</div>`;
+                  })
+                  .join('')
+              : '<p class="hint">尚未選擇項目。到各服務頁勾選方案與加購，這裡會自動計算。</p>',
+            why = (x) => (x.d.min ? `（未達條件：滿 ${money(num(x.d.min))}）` : '（未達條件）'),
+            dl = c.discs
+              .filter((x) => (x.d.scope === 'all' ? c.subtotal > 0 : x.base > 0))
+              .map((x) =>
+                x.d.auto
+                  ? `<div class="sl dsc ${x.amount ? '' : 'off'}"><span>${esc(x.d.name)}${x.amount ? '' : why(x)}</span><b>${x.amount ? '−' + money(x.amount) : '—'}</b></div>`
+                  : `<label class="sl dsc"><span><input type="checkbox" data-act="cdisc" data-id="${x.d.id}" ${x.picked ? 'checked' : ''}> ${esc(x.d.name)}${x.picked && !x.met ? why(x) : ''}</span><b>${x.amount ? '−' + money(x.amount) : ''}</b></label>`,
+              )
+              .join(''),
+            off = c.lines.length ? '' : 'disabled';
+          $('#cartsheet .sh-p').innerHTML =
+            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row"><button type="button" class="btn pri" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
+        }
+        function openSheet() {
+          ensureSheet();
+          renderSheet();
+          $('#cartsheet').hidden = false;
+          document.body.classList.add('sheet-open');
+        }
+        function closeSheet() {
+          const sh = $('#cartsheet');
+          if (sh) sh.hidden = true;
+          document.body.classList.remove('sheet-open');
+        }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeSheet();
+        });
+        addEventListener('hashchange', closeSheet);
+        function copyQuote() {
+          const c = calc(),
+            s = S.site,
+            lines = [`${s.brand || s.title} 報價試算`, ''];
+          let last = '';
+          c.lines.forEach((l) => {
+            if (l.sid !== last) lines.push(`【${l.title}】`);
+            last = l.sid;
+            lines.push(`  ${l.name}${l.canQty ? ` ×${l.qty}` : ''}　${money(l.sub)}`);
+          });
+          c.discs
+            .filter((x) => x.amount)
+            .forEach((x) => lines.push(`折扣：${x.d.name}　−${money(x.amount)}`));
+          lines.push('', `預估總額：${money(c.total)}`);
+          if (s.quoteNote) lines.push(s.quoteNote);
+          const text = lines.join('\n'),
+            done = () => toast('已複製，可以貼到委託表單或訊息裡');
+          if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(text).then(done, () => toast('複製失敗，請改用下載 PDF'));
+          else {
+            const t = document.createElement('textarea');
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            try {
+              document.execCommand('copy');
+              done();
+            } catch (x) {
+              toast('複製失敗，請改用下載 PDF');
+            }
+            t.remove();
+          }
+        }
+        /* 折扣方案管理（整張試算單，或只針對某個服務） */
+        function discDlg() {
+          let w = clone(S.site.discounts || []);
+          const sel = (cur, opts) =>
+              opts
+                .map(
+                  ([v, t]) =>
+                    `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(t)}</option>`,
+                )
+                .join(''),
+            row = (x, k) =>
+              `<div class="drow" data-k="${k}"><input data-df="name" value="${esc(x.name)}" placeholder="折扣名稱，例如：新客首購 9 折"><select data-df="type">${sel(
+                x.type,
+                [
+                  ['percent', '折 %（減少百分比）'],
+                  ['amount', '折抵固定金額'],
+                ],
+              )}</select><input data-df="value" inputmode="numeric" value="${esc(x.value)}" placeholder="數值" style="max-width:80px"><select data-df="scope">${sel(x.scope, [['all', '整張試算單'], ...S.items.map((it) => [it.id, '只限：' + it.title])])}</select><input data-df="min" inputmode="numeric" value="${esc(x.min || '')}" placeholder="滿額門檻（可空）" style="max-width:120px"><select data-df="auto">${sel(
+                x.auto ? '1' : '0',
+                [
+                  ['1', '自動套用'],
+                  ['0', '客人自行勾選'],
+                ],
+              )}</select><button type="button" class="btn sm dg" data-drm="${k}">✕</button></div>`,
+            draw = (d) => {
+              $('#dl', d).innerHTML = w.length ? w.map(row).join('') : '<p class="hint">還沒有折扣方案。</p>';
+            };
+          const d = modal(
+            '折扣方案',
+            `<p class="hint">「折 %」填 10 代表減少 10%（九折）。範圍選「整張試算單」時依所有已選項目的小計計算；選某個服務則只計算該服務。「自動套用」達到門檻就直接折，「客人自行勾選」適合新客首購、回饋券這類需要客人主動選的優惠。</p><label class="fl">幣別符號<input id="cur" value="${esc(S.site.currency || 'NT$')}" style="max-width:100px"></label><div id="dl"></div><button type="button" class="btn sm" data-dadd>＋ 新增折扣</button>`,
+            '儲存',
+            () => {
+              S.site.currency = ($('#cur', d).value || 'NT$').trim().slice(0, 6);
+              S.site.discounts = w
+                .filter((x) => String(x.name).trim())
+                .map((x) => ({
+                  ...x,
+                  name: String(x.name).trim(),
+                  value: num(x.value),
+                  min: num(x.min),
+                  auto: x.auto === true || x.auto === '1' || x.auto === 1,
+                }));
+              touch();
+              cartTidy();
+              R();
+            },
+          );
+          draw(d);
+          d.addEventListener('input', (e) => {
+            const r = e.target.closest('.drow');
+            if (r && e.target.dataset.df) w[+r.dataset.k][e.target.dataset.df] = e.target.value;
+          });
+          d.addEventListener('change', (e) => {
+            const r = e.target.closest('.drow');
+            if (r && e.target.dataset.df === 'auto') w[+r.dataset.k].auto = e.target.value === '1';
+            else if (r && e.target.dataset.df) w[+r.dataset.k][e.target.dataset.df] = e.target.value;
+          });
+          d.addEventListener('click', (e) => {
+            if (e.target.dataset.drm !== undefined) {
+              w.splice(+e.target.dataset.drm, 1);
+              draw(d);
+            } else if (e.target.dataset.dadd !== undefined) {
+              w.push({
+                id: uid(),
+                name: '',
+                type: 'percent',
+                value: 5,
+                scope: 'all',
+                min: 0,
+                auto: true,
+                note: '',
+              });
+              draw(d);
+            }
+          });
+        }
+        /* ---------- 下載報價單（開啟列印視窗 → 存成 PDF）：list＝全部服務價目表，cart＝客人的試算結果 ---------- */
+        function printQuote(mode = 'list') {
           const s = S.site,
             f = s.foot || {},
             contacts = [...(f.links || []), ...(s.noticeSecs || []).flatMap((x) => x.links || [])]
@@ -3359,16 +4048,39 @@
                   (l.text || String(l.href || '').replace(/^mailto:/, '')),
               )
               .filter((t) => t.replace(/[：:]/g, '').trim()),
-            rows = S.items
+            u = (o) => (o.unit ? '/' + esc(o.unit) : '');
+          let table;
+          if (mode === 'cart') {
+            const c = calc();
+            table = `<table><thead><tr><th>服務</th><th>項目</th><th>單價</th><th>數量</th><th>小計</th></tr></thead><tbody>${c.lines.map((l) => `<tr><td>${esc(l.title)}</td><td>${esc(l.name)}${l.kind === 'addon' ? '（加購）' : ''}</td><td class="r">${money(l.price)}${u(l)}</td><td class="r">${l.qty}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4" class="r">小計</td><td class="r">${money(c.subtotal)}</td></tr>${c.discs
+              .filter((x) => x.amount)
               .map(
-                (i) =>
-                  `<tr><td><b>${esc(i.title)}</b><div class="qs">${esc(i.sub)}</div></td><td>${esc(i.intro).replace(/\n/g, '<br>')}</td><td>${esc(i.time)}</td><td>${esc(i.price)}</td></tr>`,
+                (x) =>
+                  `<tr><td colspan="4" class="r">折扣：${esc(x.d.name)}</td><td class="r">−${money(x.amount)}</td></tr>`,
               )
-              .join(''),
+              .join(
+                '',
+              )}<tr class="tot"><td colspan="4" class="r">預估總額</td><td class="r">${money(c.total)}</td></tr></tfoot></table>`;
+          } else {
+            const rows = S.items
+              .map((i) => {
+                const pr = [
+                  ...(i.plans || []).map((p) => `${esc(p.name || '方案')}　${money(num(p.price))}${u(p)}`),
+                  ...(i.addons || []).map((a) => `加購：${esc(a.name || '')}　${money(num(a.price))}${u(a)}`),
+                ];
+                return `<tr><td><b>${esc(i.title)}</b><div class="qs">${esc(i.sub)}</div></td><td>${esc(i.intro).replace(/\n/g, '<br>')}</td><td>${esc(i.time)}</td><td>${pr.length ? pr.join('<br>') : esc(priceText(i))}</td></tr>`;
+              })
+              .join('');
+            table = `<table><thead><tr><th>服務項目</th><th>內容</th><th>預計工時</th><th>價格</th></tr></thead><tbody>${rows}</tbody></table>`;
+          }
+          const dsc = (s.discounts || []).map(
+              (d) =>
+                `${esc(d.name)}（${d.type === 'percent' ? '折 ' + num(d.value) + '%' : '折抵 ' + money(num(d.value))}${num(d.min) ? '，滿 ' + money(num(d.min)) : ''}）`,
+            ),
             el = document.createElement('div'),
             oldTitle = document.title;
           el.id = 'quote';
-          el.innerHTML = `<h1>${esc(s.brand || s.title)} 服務報價單</h1><p class="qd">${esc(s.title)}　製表日期：${new Date().toLocaleDateString('zh-TW')}</p><table><thead><tr><th>服務項目</th><th>內容</th><th>預計工時</th><th>價格</th></tr></thead><tbody>${rows}</tbody></table>${s.quoteNote ? `<p class="qn">${esc(s.quoteNote)}</p>` : ''}${contacts.length ? `<p class="qc">聯絡方式：${contacts.map(esc).join('　／　')}</p>` : ''}`;
+          el.innerHTML = `<h1>${esc(s.brand || s.title)} 服務報價單</h1><p class="qd">${esc(s.title)}　製表日期：${new Date().toLocaleDateString('zh-TW')}</p>${table}${mode === 'list' && dsc.length ? `<p class="qn">折扣方案：${dsc.join('；')}</p>` : ''}${s.quoteNote ? `<p class="qn">${esc(s.quoteNote)}</p>` : ''}${contacts.length ? `<p class="qc">聯絡方式：${contacts.map(esc).join('　／　')}</p>` : ''}`;
           document.body.appendChild(el);
           document.body.classList.add('printing');
           document.title = (s.brand || s.title) + ' 報價單';
@@ -3730,7 +4442,57 @@
           } else if (a === 'undo') hgo(-1);
           else if (a === 'redo') hgo(1);
           else if (a === 'hist') histDlg();
-          else if (a === 'qmv') {
+          else if (a === 'disc') discDlg();
+          else if (a === 'cpl') {
+            const c = cartSvc(b.dataset.s);
+            c.plan = c.plan === b.dataset.p ? '' : b.dataset.p;
+            cartChanged();
+          } else if (a === 'cad') {
+            const c = cartSvc(b.dataset.s);
+            if (c.addons[b.dataset.a] > 0) delete c.addons[b.dataset.a];
+            else c.addons[b.dataset.a] = 1;
+            cartChanged();
+          } else if (a === 'cqty') {
+            const c = cartSvc(b.dataset.s),
+              n = (c.addons[b.dataset.a] || 1) + +b.dataset.d;
+            if (n < 1) delete c.addons[b.dataset.a];
+            else c.addons[b.dataset.a] = Math.min(99, n);
+            cartChanged();
+          } else if (a === 'crm') {
+            const c = CART.items[b.dataset.s];
+            if (c) {
+              if (b.dataset.k === 'plan') c.plan = '';
+              else delete c.addons[b.dataset.a];
+            }
+            cartChanged();
+          } else if (a === 'cdisc') {
+            const k = CART.discounts.indexOf(b.dataset.id);
+            if (k >= 0) CART.discounts.splice(k, 1);
+            else CART.discounts.push(b.dataset.id);
+            cartChanged();
+          } else if (a === 'cclear') {
+            if (confirm('確定清空試算單？')) {
+              CART = { items: {}, discounts: [] };
+              cartChanged();
+            }
+          } else if (a === 'cartopen') openSheet();
+          else if (a === 'cartclose') closeSheet();
+          else if (a === 'cpdf') printQuote('cart');
+          else if (a === 'ccopy') copyQuote();
+          else if (a === 'oladd') {
+            I()[b.dataset.l].push(normOpt({}));
+            touch();
+            R();
+          } else if (a === 'oldel') {
+            I()[b.dataset.l].splice(+b.dataset.k, 1);
+            touch();
+            R();
+          } else if (a === 'olmv') {
+            if (mvList(I()[b.dataset.l], +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'qmv') {
             if (mvList(S.site.faq, +b.dataset.k, +b.dataset.d)) {
               touch();
               R();
@@ -3786,7 +4548,20 @@
           const t = e.target,
             i = itemOf(route());
           if (!i || !EDIT) return;
-          if (t.dataset.sb) {
+          if (t.dataset.ol !== undefined) {
+            const o = i[t.dataset.ol][+t.dataset.ok],
+              f = t.dataset.of;
+            o[f] =
+              f === 'qty'
+                ? t.checked
+                : f === 'price' || f === 'orig'
+                  ? t.value.trim() === ''
+                    ? ''
+                    : num(t.value)
+                  : t.value;
+            touch();
+            liveSel();
+          } else if (t.dataset.sb) {
             S.site.bodyBg = t.value;
             touch();
           } else if (t.dataset.f) {
