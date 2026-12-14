@@ -4,6 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2E4C66" />
+    <script>
+      /* 在畫面出現前先套用上次使用的主題（第一次進站預設深色） */
+      try {
+        var c = JSON.parse(localStorage.getItem('sv-tcache')),
+          r = document.documentElement;
+        r.style.colorScheme = c ? c.mode : 'dark';
+        r.dataset.scheme = c ? c.mode : 'dark';
+        if (c) for (var k in c.vars) r.style.setProperty(k, c.vars[k]);
+      } catch (e) {}
+    </script>
     <meta
       name="description"
       content="遊人工作室（Gamer's Lab）的遊戲開發陪跑計畫：遊戲測試、歌曲演唱、社群宣傳等服務與報價。"
@@ -2258,6 +2268,247 @@
       #quote tr.tot td {
         font-size: 13pt;
       }
+
+      /* ---------- 版面小修：按鈕不換行、手機編輯、頁尾深色 ---------- */
+      .btn {
+        white-space: nowrap;
+      }
+      .board .bst {
+        flex: none;
+        text-align: right;
+        padding: 0 16px 8px;
+        font-size: var(--fs-xs);
+        color: var(--mut);
+      }
+      .lrow {
+        flex-wrap: nowrap;
+        gap: 6px;
+        height: auto;
+        min-height: 52px;
+        padding: 6px 8px;
+      }
+      .lrow .lp {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .lrow .lp .lt {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lrow .btn {
+        min-height: 34px;
+        padding: 0 10px;
+      }
+      .ft {
+        background: var(--navy);
+        color: var(--sand);
+        --ink: var(--sand);
+        --mut: color-mix(in srgb, var(--sand) 66%, transparent);
+        --line: color-mix(in srgb, var(--sand) 22%, transparent);
+        --soft: color-mix(in srgb, var(--sand) 9%, transparent);
+        --card: color-mix(in srgb, var(--navy) 88%, #fff);
+      }
+      .icm {
+        display: inline-block;
+        width: 1.15em;
+        height: 1.15em;
+        vertical-align: -0.2em;
+        background: currentColor;
+        -webkit-mask: var(--m) center / contain no-repeat;
+        mask: var(--m) center / contain no-repeat;
+      }
+      .fi .icm {
+        width: 24px;
+        height: 24px;
+      }
+      html[data-scheme='dark'] img.ic:not(.keep),
+      .ft img.ic:not(.keep) {
+        filter: invert(1) hue-rotate(180deg);
+      }
+      body.has-cart .fnav {
+        bottom: 76px;
+      }
+      body.is-edit {
+        padding-bottom: 76px;
+      }
+      .opt.off {
+        opacity: 0.6;
+      }
+      .opt:disabled {
+        cursor: default;
+      }
+      @media (max-width: 640px) {
+        .dock {
+          left: 8px;
+          right: 8px;
+          transform: none;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          justify-content: flex-start;
+          padding: 8px 10px;
+          max-width: none;
+        }
+        .dock > span:first-child {
+          display: none;
+        }
+        .dock .btn,
+        .dock .dsz {
+          flex: none;
+        }
+        .board .bp .row {
+          flex-wrap: wrap !important;
+        }
+        .board .bp .ns .row .ed {
+          min-width: 100%;
+          order: -1;
+        }
+      }
+
+      /* ---------- 訪客主題選單 ---------- */
+      #thfix {
+        position: fixed;
+        top: 14px;
+        right: 16px;
+        z-index: 45;
+        display: none;
+      }
+      @media (min-width: 1000px) {
+        #thfix {
+          display: block;
+        }
+      }
+      .thbtn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        background: color-mix(in srgb, var(--card) 94%, transparent);
+        backdrop-filter: blur(8px);
+        color: var(--ink);
+        border: 0;
+        border-top: 3px solid var(--ac);
+        border-radius: var(--r-lg);
+        box-shadow: var(--sh2);
+        font: 500 var(--fs-md) var(--sans);
+        cursor: pointer;
+      }
+      .thmenu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        min-width: 220px;
+        background: var(--card);
+        border-top: 3px solid var(--ac);
+        border-radius: var(--r-lg);
+        box-shadow: var(--sh3);
+        padding: 6px;
+      }
+      #thfix.open .thmenu {
+        display: block;
+      }
+      .thopt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        background: none;
+        border: 0;
+        border-radius: var(--r);
+        color: var(--ink);
+        font: var(--fs-md) var(--sans);
+        cursor: pointer;
+        text-align: left;
+      }
+      .thopt:hover {
+        background: var(--soft);
+      }
+      .thopt.on {
+        background: color-mix(in srgb, var(--ac) 16%, transparent);
+        font-weight: 700;
+      }
+      .tdots {
+        display: inline-flex;
+        flex: none;
+      }
+      .tdots i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid rgba(128, 128, 128, 0.55);
+        margin-left: -4px;
+        display: inline-block;
+      }
+      .tdots i:first-child {
+        margin-left: 0;
+      }
+      .thbar {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 14px max(4vw, 16px) 0;
+      }
+      @media (max-width: 999px) {
+        .thbar {
+          display: flex;
+        }
+      }
+      .thl {
+        font-size: var(--fs-xs);
+        color: var(--mut);
+        letter-spacing: 0.08em;
+      }
+      .throw {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+      .thbar .thopt {
+        width: auto;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        font-size: var(--fs-sm);
+      }
+      .thbar .thopt.on {
+        border-color: var(--ac);
+      }
+      .trow2 {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      .tr-h,
+      .tr-c,
+      .tr-b {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .tr-h input[data-tf='name'] {
+        flex: 1 1 150px;
+        min-width: 0;
+      }
+      .tr-c label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-sm);
+      }
+      .tr-r {
+        font-size: var(--fs-xs);
+        color: var(--mut);
+        margin-bottom: 8px;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -2324,7 +2575,7 @@
                 value: 5,
                 scope: 'all',
                 min: 5000,
-                auto: true,
+                auto: false,
                 note: '',
               },
             ],
@@ -2510,6 +2761,19 @@
             ...(d.site.theme || {}),
           };
           d.site.currency = d.site.currency || 'NT$';
+          d.site.themes = (
+            Array.isArray(d.site.themes) && d.site.themes.length ? d.site.themes : defThemes()
+          ).map((t) => ({
+            id: t.id || uid(),
+            name: '主題',
+            mode: 'dark',
+            bg: '#141A1F',
+            ac: '#649ECC',
+            cta: '#D9AC5B',
+            ...t,
+          }));
+          if (!d.site.themes.some((t) => t.id === d.site.defaultTheme))
+            d.site.defaultTheme = d.site.themes[0].id;
           d.site.discounts = (d.site.discounts || []).map((x) => ({
             id: x.id || uid(),
             name: '',
@@ -2683,20 +2947,50 @@
           itemOf = (id) => S.items.find((i) => i.id === id);
         const E = (k, ph) =>
           EDIT ? `contenteditable="true" spellcheck="false" class="ed" data-ed="${k}" data-ph="${ph}"` : '';
+        const ICON_PFX = /^(data:|mono:|keep:)/;
+        /* 圖示格式：mono: 單色（顏色跟著文字）／keep: 彩色（保持原色）／data: 舊版圖片（深色模式自動反相）／其他 = 文字符號 */
         const ic = (v) =>
-          v
-            ? v.startsWith('data:')
-              ? `<img class="ic" src="${esc(v)}" alt="">`
-              : `<span class="ic">${esc(v)}</span>`
-            : '';
+          !v
+            ? ''
+            : v.startsWith('mono:')
+              ? `<span class="ic icm" style="--m:url(${esc(v.slice(5))})"></span>`
+              : v.startsWith('keep:')
+                ? `<img class="ic keep" src="${esc(v.slice(5))}" alt="">`
+                : v.startsWith('data:')
+                  ? `<img class="ic" src="${esc(v)}" alt="">`
+                  : `<span class="ic">${esc(v)}</span>`;
         const ink = (c) => {
           const n = parseInt(c.slice(1), 16);
           return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140
             ? '#232C33'
             : '#F8F4EB';
         };
-        /* 圖示：只提供「上傳單色圖示」與「文字符號」，不再內建彩色表情符號 */
-        function pickIcon(cb) {
+        /* 圖示：上傳「單色圖示」會自動依文字顏色變色（深色模式自動變淺色）；「彩色圖示」保持原色 */
+        function toMono(img) {
+          const c = document.createElement('canvas'),
+            k = Math.min(1, 128 / Math.max(img.naturalWidth, img.naturalHeight));
+          c.width = Math.max(1, Math.round(img.naturalWidth * k));
+          c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          const x = c.getContext('2d');
+          x.drawImage(img, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height),
+            p = d.data;
+          let hasAlpha = false;
+          for (let i = 3; i < p.length; i += 4)
+            if (p[i] < 250) {
+              hasAlpha = true;
+              break;
+            }
+          /* 有透明背景就沿用透明度；沒有透明背景就把深色當作線條 */
+          for (let i = 0; i < p.length; i += 4) {
+            const lum = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            p[i] = p[i + 1] = p[i + 2] = 0;
+            p[i + 3] = Math.max(0, Math.min(255, hasAlpha ? p[i + 3] : 255 - lum));
+          }
+          x.putImageData(d, 0, 0);
+          return c.toDataURL('image/png');
+        }
+        function pickIcon(cb, mono = true) {
           const i = document.createElement('input');
           i.type = 'file';
           i.accept = 'image/svg+xml,image/png,image/webp,image/jpeg';
@@ -2704,17 +2998,23 @@
             const f = i.files[0];
             if (!f) return;
             try {
+              const url = await new Promise((ok, no) => {
+                const r = new FileReader();
+                r.onload = () => ok(r.result);
+                r.onerror = no;
+                r.readAsDataURL(f);
+              });
               if (f.type === 'image/svg+xml') {
                 if (f.size > 60000) return toast('SVG 太大（上限 60KB），請先簡化後再上傳');
-                cb(
-                  await new Promise((ok, no) => {
-                    const r = new FileReader();
-                    r.onload = () => ok(r.result);
-                    r.onerror = no;
-                    r.readAsDataURL(f);
-                  }),
-                );
-              } else cb(await readImg(f, 96));
+                return cb((mono ? 'mono:' : 'keep:') + url);
+              }
+              const img = await new Promise((ok, no) => {
+                const m = new Image();
+                m.onload = () => ok(m);
+                m.onerror = no;
+                m.src = url;
+              });
+              cb(mono ? 'mono:' + toMono(img) : 'keep:' + (await readImg(f, 96)));
             } catch (e) {
               toast('這張圖片無法讀取');
             }
@@ -2724,7 +3024,7 @@
         function iconDlg(cur, set) {
           const d = modal(
             '選擇圖示',
-            `<p class="hint">請上傳自己製作的單色圖示（建議 SVG 或透明背景 PNG），也可以輸入文字符號，例如 ◆ ★ ●。</p><div class="row"><input id="ci" placeholder="輸入文字符號（最多 4 個字）" style="flex:1"><button type="button" class="btn sm" id="cu">使用</button></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="up">上傳圖示圖片</button>${cur ? '<button type="button" class="btn sm dg" id="rm">移除圖示</button>' : ''}</div>`,
+            `<p class="hint">「單色圖示」會自動跟著文字顏色變色，深色模式下黑色線條會自動變成淺色，建議使用 SVG 或透明背景的 PNG（沒有透明背景時，深色部分會被當成線條）。「彩色圖示」則保持原本顏色。也可以輸入文字符號，例如 ◆ ★ ●。</p><div class="row"><button type="button" class="btn sm pri" id="upm">上傳單色圖示</button><button type="button" class="btn sm" id="upc">上傳彩色圖示</button>${cur ? '<button type="button" class="btn sm dg" id="rm">移除圖示</button>' : ''}</div><div class="row" style="margin-top:12px"><input id="ci" placeholder="輸入文字符號（最多 4 個字）" style="flex:1"><button type="button" class="btn sm" id="cu">使用</button></div>`,
           );
           d.addEventListener('click', (e) => {
             const t = e.target,
@@ -2737,7 +3037,8 @@
             if (t.id === 'cu' && $('#ci', d).value.trim())
               ch([...$('#ci', d).value.trim()].slice(0, 4).join(''));
             if (t.id === 'rm') ch('');
-            if (t.id === 'up') pickIcon(ch);
+            if (t.id === 'upm') pickIcon(ch, true);
+            if (t.id === 'upc') pickIcon(ch, false);
           });
         }
         function boxDlg(o, done) {
@@ -2802,7 +3103,7 @@
         }
         function flDlg(arr, k) {
           const l = arr[k];
-          let up = l.icon && l.icon.startsWith('data:') ? l.icon : '';
+          let up = l.icon && ICON_PFX.test(l.icon) ? l.icon : '';
           const d = modal(
             '頁尾連結',
             `${fl('圖示（輸入文字符號或上傳圖片；留空則只顯示文字）', inp('icon', up ? '' : l.icon || '', '例如：◆'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="ip">或上傳圖示圖片</button><button type="button" class="btn sm" id="ir">移除圖示</button>${up ? '<span class="hint" style="margin:0">目前使用上傳的圖片</span>' : ''}</div>${fl('名稱（滑鼠移上去顯示；沒有圖示時就當作連結文字）', inp('label', l.label))}${fl('連結網址', inp('href', l.href, 'https://… 或 信箱'))}<button type="button" class="btn sm dg" id="fd">刪除此連結</button>`,
@@ -3172,50 +3473,7 @@
             onAc: ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
           };
         }
-        const THEMES = [
-          {
-            id: 'coast',
-            name: '海岸藍（預設）',
-            L: { bg: '#F8F4EB', ac: '#3A678E', cta: '#CFA04E' },
-            D: { bg: '#141A1F', ac: '#649ECC', cta: '#D9AC5B' },
-          },
-          {
-            id: 'calendar',
-            name: '共編曆暖橘',
-            L: { bg: '#FAF6EC', ac: '#D95D39', cta: '#D49B45' },
-            D: { bg: '#1E1B18', ac: '#E7764F', cta: '#D49B45' },
-          },
-          {
-            id: 'forest',
-            name: '森林青綠',
-            L: { bg: '#F3F6F1', ac: '#266B56', cta: '#C87A32' },
-            D: { bg: '#121A17', ac: '#4FA58B', cta: '#D49B45' },
-          },
-          {
-            id: 'indigo',
-            name: '靛藍夜曲',
-            L: { bg: '#F1F2F7', ac: '#3B4B70', cta: '#D49B45' },
-            D: { bg: '#12151F', ac: '#7F93C9', cta: '#F3C658' },
-          },
-          {
-            id: 'heritage',
-            name: '復古紅',
-            L: { bg: '#F9F3EE', ac: '#B23232', cta: '#C87A32' },
-            D: { bg: '#1C1517', ac: '#E0706A', cta: '#D49B45' },
-          },
-          {
-            id: 'kraft',
-            name: '茶棕紙感',
-            L: { bg: '#F6F0E6', ac: '#6B4E3D', cta: '#D49B45' },
-            D: { bg: '#1A1612', ac: '#C09A80', cta: '#F3C658' },
-          },
-          {
-            id: 'slate',
-            name: '石板灰',
-            L: { bg: '#F2F3F4', ac: '#323A42', cta: '#D49B45' },
-            D: { bg: '#15181B', ac: '#9FB0BE', cta: '#D9AC5B' },
-          },
-        ];
+        /* ---------- 訪客可切換的主題：名稱＋模式（深色／淺色）＋底色／主色／強調色，其餘顏色自動計算 ---------- */
         const THEME_VARS = {
           bg: '--bg',
           card: '--card',
@@ -3231,97 +3489,202 @@
           danger: '--danger',
           onAc: '--on-ac',
         };
-        /* 回傳 { 淺色版, 深色版 }；自訂配色會依底色亮暗自動產生另一種模式 */
-        function themePair(th) {
-          if (th.id === 'custom' && th.custom && th.custom.bg) {
-            const c = th.custom,
-              mine = derive(c.bg, c.ac, c.cta);
-            return lumc(c.bg) >= 0.3
-              ? { L: mine, D: derive(mixc(c.ac, '#000000', 0.86), c.ac, c.cta) }
-              : { L: derive(mixc(c.ac, '#ffffff', 0.92), c.ac, c.cta), D: mine };
+        const defThemes = () => [
+          { id: 't-dark', name: '深海岸', mode: 'dark', bg: '#141A1F', ac: '#649ECC', cta: '#D9AC5B' },
+          { id: 't-light', name: '淺海岸', mode: 'light', bg: '#F8F4EB', ac: '#3A678E', cta: '#CFA04E' },
+          { id: 't-zelda', name: '薩爾達', mode: 'dark', bg: '#0F1C1B', ac: '#4DB6AC', cta: '#E2B84B' },
+          { id: 't-eagle', name: '黑鷲學院', mode: 'dark', bg: '#180F0F', ac: '#D8584E', cta: '#D9A441' },
+          { id: 't-piltover', name: '皮爾托福', mode: 'light', bg: '#F4EEDD', ac: '#2E6F7E', cta: '#C9953A' },
+          { id: 't-ps', name: '經典 PS 灰', mode: 'light', bg: '#E3E3E6', ac: '#2F4F9D', cta: '#C1432E' },
+        ];
+        /* 模式與底色不一致時，自動換成同色系的正確底色（亮色對亮色、深色對深色），避免文字看不見 */
+        function fixTheme(t) {
+          let bg = t.bg;
+          const dk = lumc(bg) < 0.3;
+          if (t.mode === 'dark' && !dk) bg = mixc(t.ac, '#000000', 0.86);
+          if (t.mode === 'light' && dk) bg = mixc(t.ac, '#ffffff', 0.92);
+          return { ...t, bg, fixed: bg.toLowerCase() !== String(t.bg).toLowerCase() };
+        }
+        const vchoice = () => {
+          try {
+            return localStorage.getItem('sv-theme') || '';
+          } catch (e) {
+            return '';
           }
-          const t = THEMES.find((x) => x.id === th.id);
-          return t && th.id !== 'coast'
-            ? { L: derive(t.L.bg, t.L.ac, t.L.cta), D: derive(t.D.bg, t.D.ac, t.D.cta) }
-            : null;
+        };
+        let PREVIEW = null;
+        function curTheme() {
+          if (PREVIEW) return PREVIEW;
+          const ts = S.site.themes || [];
+          return (
+            ts.find((t) => t.id === vchoice()) ||
+            ts.find((t) => t.id === S.site.defaultTheme) ||
+            ts[0] ||
+            null
+          );
         }
         function applyTheme() {
-          const th = S.site.theme || {},
-            root = document.documentElement.style,
-            pair = themePair(th);
-          [...Object.values(THEME_VARS), '--g1', '--g2', '--g3'].forEach((k) => root.removeProperty(k));
-          if (pair)
-            Object.entries(THEME_VARS).forEach(([k, v]) =>
-              root.setProperty(v, `light-dark(${pair.L[k]}, ${pair.D[k]})`),
-            );
-          root.setProperty('color-scheme', { light: 'light', dark: 'dark' }[th.mode] || 'light dark');
-          if (th.mode === 'light' || th.mode === 'dark') {
-            const dk = th.mode === 'dark';
-            [
-              ['--g1', dk ? '26%' : '17%'],
-              ['--g2', dk ? '14%' : '11%'],
-              ['--g3', dk ? '16%' : '10%'],
-            ].forEach(([k, v]) => root.setProperty(k, v));
+          const root = document.documentElement,
+            st = root.style,
+            t0 = curTheme();
+          [...Object.values(THEME_VARS), '--g1', '--g2', '--g3'].forEach((k) => st.removeProperty(k));
+          if (!t0) {
+            st.setProperty('color-scheme', 'light dark');
+            root.dataset.scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            return;
+          }
+          const t = fixTheme(t0),
+            r = derive(t.bg, t.ac, t.cta),
+            dk = t.mode === 'dark',
+            vars = {};
+          Object.entries(THEME_VARS).forEach(([k, v]) => (vars[v] = r[k]));
+          vars['--g1'] = dk ? '26%' : '17%';
+          vars['--g2'] = dk ? '14%' : '11%';
+          vars['--g3'] = dk ? '16%' : '10%';
+          Object.entries(vars).forEach(([k, v]) => st.setProperty(k, v));
+          st.setProperty('color-scheme', t.mode);
+          root.dataset.scheme = t.mode;
+          /* 記住最後套用的主題，下次開啟時在畫面出現前就先套用，避免閃一下別的顏色 */
+          try {
+            localStorage.setItem('sv-tcache', JSON.stringify({ mode: t.mode, vars }));
+          } catch (e) {}
+        }
+        const thChips = () => {
+          const cur = curTheme();
+          return (S.site.themes || [])
+            .map((t) => {
+              const f = fixTheme(t);
+              return `<button type="button" class="thopt ${cur && cur.id === t.id ? 'on' : ''}" data-act="vtheme" data-id="${esc(t.id)}"><span class="tdots"><i style="background:${f.bg}"></i><i style="background:${f.ac}"></i><i style="background:${f.cta}"></i></span><span>${esc(t.name)}</span></button>`;
+            })
+            .join('');
+        };
+        /* 訪客的主題選單：電腦在右上角（固定），手機在頁首下方正中央 */
+        function renderThemeUI() {
+          const ts = S.site.themes || [];
+          let fx = $('#thfix');
+          $$('.thbar').forEach((x) => x.remove());
+          if (ts.length < 2) return fx && fx.remove();
+          if (!fx) {
+            fx = document.createElement('div');
+            fx.id = 'thfix';
+            document.body.appendChild(fx);
+          }
+          fx.innerHTML = `<button type="button" class="thbtn" data-act="thtoggle" aria-haspopup="true">主題配色</button><div class="thmenu" role="menu">${thChips()}</div>`;
+          const anchor = $('#app .banner') || $('#app .dhead');
+          if (anchor) {
+            const bar = document.createElement('div');
+            bar.className = 'thbar';
+            bar.innerHTML = `<span class="thl">主題配色</span><div class="throw">${thChips()}</div>`;
+            anchor.after(bar);
           }
         }
-        function themeDlg() {
-          const th = S.site.theme,
-            cu = {
-              bg: '#F8F4EB',
-              ac: '#3A678E',
-              cta: '#CFA04E',
-              ...(th.custom && th.custom.bg ? th.custom : {}),
+        document.addEventListener('click', (e) => {
+          if (!(e.target.closest && e.target.closest('#thfix'))) {
+            const fx = $('#thfix');
+            if (fx) fx.classList.remove('open');
+          }
+        });
+        /* 站長：新增、編輯主題（可隨時儲存；編輯時畫面即時預覽） */
+        /* 色碼整理：補 #、3 碼展開成 6 碼、轉小寫；格式不對回傳 null */
+        const hexFix = (t) => {
+          t = String(t || '').trim();
+          if (t[0] !== '#') t = '#' + t;
+          if (/^#[0-9a-f]{3}$/i.test(t)) t = '#' + [...t.slice(1)].map((x) => x + x).join('');
+          return /^#[0-9a-f]{6}$/i.test(t) ? t.toLowerCase() : null;
+        };
+        function themesDlg() {
+          let w = clone(S.site.themes || []),
+            def = S.site.defaultTheme;
+          const rep = (t) => {
+              const f = fixTheme(t),
+                r = derive(f.bg, f.ac, f.cta);
+              return `文字對比 ${crat(r.ink, r.bg).toFixed(1)}:1　主色對比 ${crat(r.acc, r.bg).toFixed(1)}:1${f.fixed ? '　（底色與模式不符，已自動調整）' : ''}`;
             },
-            pv = (x) =>
-              `<span class="thp" style="background:${x.bg};color:${x.ink}"><b style="color:${x.acc}">Aa</b><i style="background:${x.acc}"></i><i style="background:${x.cta}"></i></span>`,
-            cards = THEMES.map(
-              (t) =>
-                `<button type="button" class="thc ${th.id === t.id ? 'on' : ''}" data-th="${t.id}"><span class="thpv">${pv(derive(t.L.bg, t.L.ac, t.L.cta))}${pv(derive(t.D.bg, t.D.ac, t.D.cta))}</span><span>${esc(t.name)}</span></button>`,
-            ).join('');
+            row = (t, k) =>
+              `<div class="trow2" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 預設</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
+            draw = (d) => {
+              $('#tl', d).innerHTML = w.map(row).join('');
+            };
           const d = modal(
-            '主題配色',
-            `<p class="hint">一鍵套用整組配色：背景、文字、按鈕、標籤、橫幅會一起換。每組都同時有「淺色版」（左）和「深色版」（右），文字顏色由系統依底色自動計算，亮色底配深色字、深色底配淺色字，不會看不見。</p><div class="thg">${cards}</div>
-            <div class="fl" style="margin-top:14px">顯示模式<select data-thmode><option value="auto">跟隨裝置（自動）</option><option value="light">一律淺色</option><option value="dark">一律深色</option></select></div>
-            <div class="eds"><b>自訂配色（從色票挑 3 個顏色）</b><p class="hint">點色塊會開啟色票。系統會自動調整文字與按鈕顏色到可讀，並產生另一種模式的版本。</p>
-            <div class="row"><label class="fl" style="margin:0">底色<input type="color" data-cu="bg" value="${esc(cu.bg)}"></label><label class="fl" style="margin:0">主色<input type="color" data-cu="ac" value="${esc(cu.ac)}"></label><label class="fl" style="margin:0">強調色<input type="color" data-cu="cta" value="${esc(cu.cta)}"></label></div>
-            <div id="thprev" class="thpv" style="margin-top:10px"></div><div id="threp" class="threp"></div><button type="button" class="btn sm pri" data-thcustom>套用自訂配色</button></div>`,
-          );
-          $('[data-thmode]', d).value = th.mode || 'auto';
-          const cur = () => Object.fromEntries($$('[data-cu]', d).map((i) => [i.dataset.cu, i.value])),
-            pvw = () => {
-              const c = cur(),
-                r = derive(c.bg, c.ac, c.cta),
-                dk = lumc(c.bg) < 0.3,
-                alt = dk
-                  ? derive(mixc(c.ac, '#ffffff', 0.92), c.ac, c.cta)
-                  : derive(mixc(c.ac, '#000000', 0.86), c.ac, c.cta);
-              $('#thprev', d).innerHTML = pv(dk ? alt : r) + pv(dk ? r : alt);
-              $('#threp', d).innerHTML =
-                `文字對底色 ${crat(r.ink, r.bg).toFixed(1)}:1　次要文字 ${crat(r.mut, r.bg).toFixed(1)}:1<br>主色對底色 ${crat(r.acc, r.bg).toFixed(1)}:1　按鈕文字對主色 ${crat(r.onAc, r.acc).toFixed(1)}:1（一般文字建議 4.5 以上）`;
-            },
-            setTheme = (patch) => {
-              S.site.theme = { ...S.site.theme, ...patch };
+            '主題配色（訪客可自行切換）',
+            `<p class="hint">每個主題 = 名稱＋深色／淺色版本＋底色、主色、強調色（點色塊會開啟色票）。文字、按鈕、標籤等其他顏色由系統自動計算，確保看得清楚。選「預設」的主題是第一次進站的人看到的樣子。編輯時畫面會即時預覽，按「儲存」才會寫入。</p><div id="tl"></div><button type="button" class="btn sm" data-tadd>＋ 新增主題</button>`,
+            '儲存',
+            () => {
+              for (const t of w)
+                if (!hexFix(t.bg) || !hexFix(t.ac) || !hexFix(t.cta))
+                  return (toast('「' + t.name + '」有顏色格式不正確'), false);
+              S.site.themes = w.map((t) => ({
+                ...t,
+                name: (t.name || '').trim() || '未命名',
+                bg: hexFix(t.bg),
+                ac: hexFix(t.ac),
+                cta: hexFix(t.cta),
+              }));
+              S.site.defaultTheme = S.site.themes.some((t) => t.id === def) ? def : S.site.themes[0].id;
+              PREVIEW = null;
               touch();
               R();
-              $$('.thc', d).forEach((x) => x.classList.toggle('on', x.dataset.th === S.site.theme.id));
-            };
-          pvw();
-          d.addEventListener('input', (e) => e.target.dataset.cu && pvw());
+            },
+          );
+          draw(d);
+          const prev = (k) => {
+            PREVIEW = w[k];
+            applyTheme();
+          };
+          d.addEventListener('close', () => {
+            PREVIEW = null;
+            applyTheme();
+            renderThemeUI();
+          });
+          d.addEventListener('input', (e) => {
+            const r = e.target.closest('.trow2');
+            if (!r) return;
+            const k = +r.dataset.k;
+            if (e.target.dataset.tf) {
+              w[k][e.target.dataset.tf] = e.target.value;
+              $('.tr-r', r).textContent = rep(w[k]);
+              if (e.target.dataset.tf !== 'name') prev(k);
+            }
+          });
           d.addEventListener('change', (e) => {
-            if (e.target.dataset.thmode !== undefined) setTheme({ mode: e.target.value });
-            else if (e.target.dataset.cu) pvw();
+            const r = e.target.closest('.trow2');
+            if (!r) return;
+            if (e.target.name === 'deft') def = w[+r.dataset.k].id;
+            else if (e.target.dataset.tf === 'mode') {
+              w[+r.dataset.k].mode = e.target.value;
+              $('.tr-r', r).textContent = rep(w[+r.dataset.k]);
+              prev(+r.dataset.k);
+            }
           });
           d.addEventListener('click', (e) => {
-            const b = e.target.closest('[data-th],[data-thcustom]');
-            if (!b) return;
-            if (b.dataset.th) setTheme({ id: b.dataset.th });
-            else {
-              const c = cur();
-              setTheme({ id: 'custom', custom: c, mode: lumc(c.bg) >= 0.3 ? 'light' : 'dark' });
-              $('[data-thmode]', d).value = S.site.theme.mode;
-              toast(
-                lumc(c.bg) >= 0.3 ? '已套用（亮色底，已設為淺色模式）' : '已套用（深色底，已設為深色模式）',
-              );
+            const r = e.target.closest('.trow2'),
+              k = r ? +r.dataset.k : -1,
+              t = e.target;
+            if (t.dataset.tadd !== undefined) {
+              w.push({
+                id: uid(),
+                name: '新主題',
+                mode: 'dark',
+                bg: '#141A1F',
+                ac: '#649ECC',
+                cta: '#D9AC5B',
+              });
+              draw(d);
+            } else if (t.dataset.tprev !== undefined) prev(k);
+            else if (t.dataset.tdup !== undefined) {
+              w.splice(k + 1, 0, { ...clone(w[k]), id: uid(), name: w[k].name + ' 副本' });
+              draw(d);
+            } else if (t.dataset.tdel !== undefined) {
+              if (w.length < 2) return toast('至少要保留一個主題');
+              const gone = w.splice(k, 1)[0];
+              if (def === gone.id) def = w[0].id;
+              draw(d);
+            } else if (t.dataset.tmv !== undefined) {
+              const n = k + +t.dataset.tmv;
+              if (n >= 0 && n < w.length) {
+                [w[k], w[n]] = [w[n], w[k]];
+                draw(d);
+              }
             }
           });
         }
@@ -3342,7 +3705,7 @@
                 : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
             })
             .join('');
-          return `<footer class="zone ft" style="${zs(z, 'background:var(--soft)')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div><div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
+          return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div><div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
  ${EDIT ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="flogo">上傳標誌圖片</button>${f.logo ? '<button class="btn sm" data-act="nologo">移除標誌</button>' : ''}</div>` : ''}
  ${f.copy || EDIT ? `<hr><div class="cp" ${E('f_copy', '版權或補充文字')}>${esc(f.copy)}</div>` : ''}${login}</div></footer>`;
         }
@@ -3491,7 +3854,66 @@
           document.body.classList.toggle('is-edit', !!EDIT);
           cartTidy();
           renderFab();
+          renderThemeUI();
           dock();
+        }
+        /* ---------- 布告欄更新時間 ---------- */
+        const fmtDate = (iso) => {
+          const [y, m, d] = String(iso).split('-');
+          return `${y}年${+m}月${+d}日`;
+        };
+        const boardStamp = () => {
+          const u = S.site.boardUpdated;
+          return u
+            ? `<div class="bst">更新時間：${fmtDate(u)}</div>`
+            : EDIT
+              ? '<div class="bst">更新時間：尚未記錄（編輯布告欄後會自動標記）</div>'
+              : '';
+        };
+        /* 布告欄內容有任何修改時，記錄今天的日期 */
+        function stampBoard() {
+          const t = new Date(),
+            iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+          S.site.boardUpdated = iso;
+          const el = $('.bst');
+          if (el) el.textContent = '更新時間：' + fmtDate(iso);
+        }
+        document.addEventListener('input', (e) => {
+          const el = e.target.closest && e.target.closest('[data-ed]');
+          if (EDIT && el && ['nt', 'nh', 'nb'].includes(el.dataset.ed)) stampBoard();
+        });
+        /* 資訊按鈕的編輯視窗（把原本擠在同一列的欄位集中在這裡，手機也好操作） */
+        function linkDlg(k) {
+          const l = LK()[k];
+          if (!l) return;
+          const colorRow = (n, lb, v) =>
+            `<label class="row" style="margin-bottom:10px"><input type="checkbox" name="${n}on" ${v ? 'checked' : ''}><span style="flex:1">${lb}</span><input type="color" name="${n}" value="${esc(v || '#3a678e')}"></label>`;
+          const d = modal(
+            '編輯資訊按鈕',
+            `<p class="hint">填了「連結網址」，按鈕會只顯示標題並可點擊；內容若是 E-mail 地址，點擊會自動複製。</p>${fl('標題（例如：E-mail）', inp('label', l.label))}${fl('內容（例如：信箱或網址文字）', inp('text', l.text))}${fl('連結網址（可留空）', inp('href', l.href, 'https://…'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lic">${l.icon ? '更換圖示' : '選擇圖示'}</button></div>${colorRow('bg', '按鈕底色', l.bg)}${colorRow('bd', '框線顏色', l.bd)}<button type="button" class="btn sm dg" id="ldl">刪除這個按鈕</button>`,
+            '儲存',
+            () => {
+              const v = (n) => $(`[name=${n}]`, d).value.trim();
+              l.label = v('label');
+              l.text = v('text');
+              l.href = nh(v('href'));
+              l.bg = $('[name=bgon]', d).checked ? v('bg') : '';
+              l.bd = $('[name=bdon]', d).checked ? v('bd') : '';
+              stampBoard();
+              touch();
+              R();
+            },
+          );
+          d.addEventListener('click', (e) => {
+            if (e.target.id === 'lic') iconDlg(l.icon || '', (v) => ((l.icon = v), stampBoard()));
+            else if (e.target.id === 'ldl' && confirm('確定刪除這個按鈕？')) {
+              LK().splice(k, 1);
+              stampBoard();
+              touch();
+              d.close();
+              R();
+            }
+          });
         }
         function banner() {
           const s = S.site;
@@ -3557,7 +3979,7 @@
             ? cl
                 .map(
                   (l, k) =>
-                    `<div class="link row${lcls(l)}" data-lk="${k}" style="flex-wrap:nowrap;${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><div style="flex:1"><button class="btn sm" data-act="icon" data-t="link" data-k="${k}" style="margin-right:6px;min-height:28px">${l.icon ? ic(l.icon) : '圖示'}</button><span ${E('ll', '標題')} data-k="${k}">${esc(l.label)}</span><span ${E('lt', '內容／E-mail（設超連結則自動隱藏）')} data-k="${k}" style="color:var(--ac)">${esc(l.text)}</span></div><button class="btn sm" data-act="lmv" data-k="${k}" data-d="-1" title="往前移">◀</button><button class="btn sm" data-act="lmv" data-k="${k}" data-d="1" title="往後移">▶</button><button class="btn sm" data-act="lcolor" data-k="${k}" title="按鈕顏色">配色</button><button class="btn sm" data-act="lhref" data-k="${k}" title="設定連結網址">連結</button><button class="btn sm dg" data-act="ldel2" data-k="${k}" title="刪除">✕</button></div>`,
+                    `<div class="link row lrow${lcls(l)}" data-lk="${k}" style="${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><span class="lp">${ic(l.icon)}<span>${esc(l.label || '（未命名）')}</span><span class="lt">${esc(l.text || l.href || '')}</span></span><button class="btn sm" data-act="lmv" data-k="${k}" data-d="-1" aria-label="往前移">◀</button><button class="btn sm" data-act="lmv" data-k="${k}" data-d="1" aria-label="往後移">▶</button><button class="btn sm pri" data-act="ledit" data-k="${k}">編輯</button></div>`,
                 )
                 .join('') +
               (cur
@@ -3591,12 +4013,12 @@
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${ns.some((x) => x.links.length) || EDIT ? `<div class="bl">${links ? `<div class="links ${EDIT ? 'ed' : ''}">${links}</div>` : ''}</div>` : ''}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}${esc(x.tab || '分頁')}</button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${cur ? (EDIT ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>` : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`) : ''}</div>${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">有超連結的按鈕會自動隱藏網址並只顯示標題；E-mail 按鈕點擊會自動複製</span></div>` : ''}` : ''}
  ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。可在「網站與按鈕特效設定」調整按鈕特效。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
- ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="disc">折扣方案</button><button class="btn sm" data-act="theme">主題配色</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
+ ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="pal">色票</button><button class="btn sm" data-act="disc">折扣方案</button><button class="btn sm" data-act="theme">主題配色管理</button><button class="btn sm" data-act="bg">背景顏色</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
  ${qbar}
@@ -3704,13 +4126,13 @@
           });
         }
 
-        /* ---------- 報價試算（方案單選＋加購複選＋折扣） ---------- */
+        /* ---------- 報價試算（方案、加購皆可複選；折扣也是一個選項） ---------- */
         const money = (n) => (S.site.currency || 'NT$') + Number(n || 0).toLocaleString('zh-TW');
         const num = (v) => {
           const n = Number(String(v).replace(/[^\d.]/g, ''));
           return isFinite(n) ? n : 0;
         };
-        /* 試算單暫存在訪客自己的瀏覽器：{ items: { 服務ID: { plan, addons: { 加購ID: 數量 } } }, discounts: [折扣ID] } */
+        /* 試算單暫存在訪客自己的瀏覽器：{ items: { 服務ID: { plans: { 方案ID: 數量 }, addons: { 加購ID: 數量 } } }, discounts: [折扣ID] } */
         let CART = { items: {}, discounts: [] };
         try {
           CART = JSON.parse(localStorage.getItem('sv-cart')) || CART;
@@ -3720,19 +4142,33 @@
             localStorage.setItem('sv-cart', JSON.stringify(CART));
           } catch (e) {}
         };
-        const cartSvc = (sid) => CART.items[sid] || (CART.items[sid] = { plan: '', addons: {} });
-        /* 清掉已不存在的服務、方案、加購、折扣 */
+        const cartSvc = (sid) => {
+          const c = CART.items[sid] || (CART.items[sid] = { plans: {}, addons: {} });
+          c.plans = c.plans || {};
+          c.addons = c.addons || {};
+          return c;
+        };
+        /* 清掉已不存在的服務、方案、加購、折扣；順便轉換舊版「方案單選」的資料 */
         function cartTidy() {
           Object.keys(CART.items).forEach((sid) => {
             const c = CART.items[sid],
               it = itemOf(sid);
             if (!it) return delete CART.items[sid];
+            c.plans = c.plans || {};
             c.addons = c.addons || {};
-            if (c.plan && !(it.plans || []).some((p) => p.id === c.plan)) c.plan = '';
-            Object.keys(c.addons).forEach((k) => {
-              if (!(it.addons || []).some((a) => a.id === k) || !(c.addons[k] > 0)) delete c.addons[k];
-            });
-            if (!c.plan && !Object.keys(c.addons).length) delete CART.items[sid];
+            if (c.plan) {
+              c.plans[c.plan] = c.plans[c.plan] || 1;
+              delete c.plan;
+            }
+            [
+              ['plans', it.plans],
+              ['addons', it.addons],
+            ].forEach(([g, list]) =>
+              Object.keys(c[g]).forEach((k) => {
+                if (!(list || []).some((o) => o.id === k) || !(c[g][k] > 0)) delete c[g][k];
+              }),
+            );
+            if (!Object.keys(c.plans).length && !Object.keys(c.addons).length) delete CART.items[sid];
           });
           CART.discounts = (CART.discounts || []).filter((id) =>
             (S.site.discounts || []).some((d) => d.id === id),
@@ -3744,46 +4180,42 @@
           const ps = i.plans || [];
           if (!ps.length) return '';
           const lo = Math.min(...ps.map((p) => num(p.price)));
-          return (lo === 0 && ps.every((p) => num(p.price) === 0) ? '免費' : money(lo)) + (ps.length > 1 ? ' 起' : '');
+          return (
+            (lo === 0 && ps.every((p) => num(p.price) === 0) ? '免費' : money(lo)) +
+            (ps.length > 1 ? ' 起' : '')
+          );
         }
-        /* 計算：回傳每一行明細、小計、折扣、總額 */
+        /* 計算：回傳每一行明細、小計、各折扣的狀態、總額 */
         function calc() {
           const lines = [],
             subBy = {};
           S.items.forEach((i) => {
             const c = CART.items[i.id];
             if (!c) return;
-            const p = (i.plans || []).find((x) => x.id === c.plan);
-            if (p)
-              lines.push({
-                sid: i.id,
-                title: i.title,
-                kind: 'plan',
-                id: p.id,
-                name: p.name || '方案',
-                unit: p.unit,
-                price: num(p.price),
-                qty: 1,
-                sub: num(p.price),
-              });
-            (i.addons || []).forEach((a) => {
-              const q = (c.addons || {})[a.id];
-              if (q > 0) {
-                const qq = a.qty ? Math.min(99, q) : 1;
-                lines.push({
-                  sid: i.id,
-                  title: i.title,
-                  kind: 'addon',
-                  id: a.id,
-                  name: a.name || '加購',
-                  unit: a.unit,
-                  price: num(a.price),
-                  qty: qq,
-                  sub: num(a.price) * qq,
-                  canQty: !!a.qty,
-                });
-              }
-            });
+            [
+              ['plans', 'plan'],
+              ['addons', 'addon'],
+            ].forEach(([g, kind]) =>
+              (i[g] || []).forEach((o) => {
+                const q = (c[g] || {})[o.id];
+                if (q > 0) {
+                  const qq = o.qty ? Math.min(99, q) : 1;
+                  lines.push({
+                    sid: i.id,
+                    title: i.title,
+                    g,
+                    kind,
+                    id: o.id,
+                    name: o.name || (kind === 'plan' ? '方案' : '加購'),
+                    unit: o.unit,
+                    price: num(o.price),
+                    qty: qq,
+                    sub: num(o.price) * qq,
+                    canQty: !!o.qty,
+                  });
+                }
+              }),
+            );
           });
           lines.forEach((l) => (subBy[l.sid] = (subBy[l.sid] || 0) + l.sub));
           const subtotal = lines.reduce((t, l) => t + l.sub, 0),
@@ -3807,35 +4239,55 @@
         }
         const optPrice = (o) =>
           `<span class="op">${o.orig !== '' && num(o.orig) > num(o.price) ? `<s>${money(num(o.orig))}</s> ` : ''}<b>${num(o.price) === 0 ? '免費' : money(num(o.price))}</b>${o.unit ? `<small>/${esc(o.unit)}</small>` : ''}</span>`;
-        /* 服務頁：選擇方案與加購 */
+        const qtyBtns = (sid, g, id, q) =>
+          `<span class="qty"><button type="button" data-act="cqty" data-s="${sid}" data-g="${g}" data-o="${id}" data-d="-1" aria-label="減少">−</button>${q != null ? `<b>${q}</b>` : ''}<button type="button" data-act="cqty" data-s="${sid}" data-g="${g}" data-o="${id}" data-d="1" aria-label="增加">＋</button></span>`;
+        /* 一個可勾選的方案／加購（可選數量的會多出 − ＋） */
+        const optBtn = (i, g, o, q) => {
+          const on = q > 0;
+          return `<div class="opt ${on ? 'on' : ''}"><button type="button" class="ock" role="checkbox" aria-checked="${on}" data-act="cop" data-s="${i.id}" data-g="${g}" data-o="${o.id}"><span class="ob">${on ? '■' : '□'}</span><span class="on2"><b>${esc(o.name || (g === 'plans' ? '方案' : '加購'))}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></button>${o.qty && on ? qtyBtns(i.id, g, o.id, q) : ''}${optPrice(o)}</div>`;
+        };
+        /* 折扣選項：符合條件的人點一下就會自動扣除固定 % 或固定金額 */
+        const discLabel = (d) =>
+          d.type === 'percent' ? `折 ${num(d.value)}%` : `折抵 ${money(num(d.value))}`;
+        function discOpt(x) {
+          const d = x.d,
+            on = x.picked && x.met,
+            hint = d.auto
+              ? x.met
+                ? '已自動套用'
+                : d.min
+                  ? `未達條件（滿 ${money(num(d.min))}）`
+                  : '請先選擇項目'
+              : x.met
+                ? ''
+                : x.base === 0
+                  ? '請先選擇項目'
+                  : `再 ${money(Math.max(0, num(d.min) - x.base))} 即可使用`,
+            sub = [d.min ? `滿 ${money(num(d.min))} 可用` : '', hint, d.note]
+              .filter(Boolean)
+              .map(esc)
+              .join('　');
+          return `<button type="button" class="opt dopt ${on ? 'on' : ''} ${x.met || d.auto ? '' : 'off'}" role="checkbox" aria-checked="${on}" data-act="cdisc" data-id="${d.id}" ${d.auto ? 'disabled' : ''}><span class="ob">${on ? '■' : '□'}</span><span class="on2"><b>${esc(d.name)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="op"><b>${x.amount ? '−' + money(x.amount) : discLabel(d)}</b></span></button>`;
+        }
+        /* 服務頁：選擇方案、加購與折扣 */
         function selBlock(i) {
           const pl = i.plans || [],
             ad = i.addons || [];
           if (!pl.length && !ad.length) return '';
-          const c = CART.items[i.id] || { plan: '', addons: {} },
-            plans = pl
-              .map((p) => {
-                const on = c.plan === p.id;
-                return `<button type="button" class="opt ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="cpl" data-s="${i.id}" data-p="${p.id}"><span class="ob">${on ? '●' : '○'}</span><span class="on2"><b>${esc(p.name || '方案')}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</span>${optPrice(p)}</button>`;
-              })
+          const c = CART.items[i.id] || { plans: {}, addons: {} },
+            all = calc(),
+            dsc = all.discs
+              .filter((x) => x.d.scope === i.id)
+              .map(discOpt)
               .join(''),
-            adds = ad
-              .map((a) => {
-                const q = (c.addons || {})[a.id] || 0,
-                  on = q > 0;
-                return `<div class="opt ${on ? 'on' : ''}"><button type="button" class="ock" role="checkbox" aria-checked="${on}" data-act="cad" data-s="${i.id}" data-a="${a.id}"><span class="ob">${on ? '■' : '□'}</span><span class="on2"><b>${esc(a.name || '加購')}</b>${a.note ? `<small>${esc(a.note)}</small>` : ''}</span></button>${a.qty && on ? `<span class="qty"><button type="button" data-act="cqty" data-s="${i.id}" data-a="${a.id}" data-d="-1" aria-label="減少">−</button><b>${q}</b><button type="button" data-act="cqty" data-s="${i.id}" data-a="${a.id}" data-d="1" aria-label="增加">＋</button></span>` : ''}${optPrice(a)}</div>`;
-              })
-              .join(''),
-            sub = calc()
-              .lines.filter((l) => l.sid === i.id)
-              .reduce((t, l) => t + l.sub, 0);
-          return `<section class="calc" id="calc-sel"><h3>報價試算：選擇方案與加購</h3>${pl.length ? `<div class="og"><div class="ol">方案（單選，再按一次可取消）</div>${plans}</div>` : ''}${ad.length ? `<div class="og"><div class="ol">加購（可複選）</div>${adds}</div>` : ''}<div class="csub"><span>這項服務已選：<b>${money(sub)}</b></span><button type="button" class="btn sm pri" data-act="cartopen" data-ev="cart-open">查看試算單</button></div></section>`;
+            sub = all.lines.filter((l) => l.sid === i.id).reduce((t, l) => t + l.sub, 0);
+          return `<section class="calc" id="calc-sel"><h3>報價試算：選擇方案與加購</h3>${pl.length ? `<div class="og"><div class="ol">方案（可複選）</div>${pl.map((p) => optBtn(i, 'plans', p, (c.plans || {})[p.id] || 0)).join('')}</div>` : ''}${ad.length ? `<div class="og"><div class="ol">加購（可複選）</div>${ad.map((a) => optBtn(i, 'addons', a, (c.addons || {})[a.id] || 0)).join('')}</div>` : ''}${dsc ? `<div class="og"><div class="ol">折扣（符合條件才能使用）</div>${dsc}</div>` : ''}<div class="csub"><span>這項服務已選：<b>${money(sub)}</b></span><button type="button" class="btn sm pri" data-act="cartopen" data-ev="cart-open">查看試算單</button></div></section>`;
         }
         /* 服務頁（編輯模式）：新增、修改方案與加購 */
         const optRow = (o, k, l) =>
-          `<div class="orow"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱' : '加購項目名稱'}"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" style="max-width:96px"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" style="max-width:72px"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價（可空）" style="max-width:110px"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）">${l === 'addons' ? `<label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label>` : ''}<button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}">✕</button></div>`;
+          `<div class="orow"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱（例如：中文演唱）' : '加購項目名稱'}"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" style="max-width:96px"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" style="max-width:72px"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價（可空）" style="max-width:110px"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）"><label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}">✕</button></div>`;
         const planEditor = (i) =>
-          `<details class="eds dset" open><summary>方案與加購（報價試算器資料）</summary><div style="margin-top:12px"><p class="hint">價格填數字就好（不用加幣別符號）。填了之後，客人可以在這一頁勾選，系統自動算出總額；卡片和表格也會自動顯示「最低價起」，不必再手寫價格文字。「原價」高於價格時會顯示原價刪除線，可用來呈現限時優惠。</p><div class="ol">方案（單選）</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:14px">加購（複選）</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
+          `<details class="eds dset" open><summary>方案與加購（報價試算器資料）</summary><div style="margin-top:12px"><p class="hint">價格填數字就好（不用加幣別符號）。方案和加購客人都可以複選（例如同時選中文演唱和日文演唱）；勾選「可選數量」的項目會出現 − ＋ 讓客人調整數量。填了之後卡片和表格會自動顯示「最低價起」。「原價」高於價格時會顯示原價刪除線，可用來呈現限時優惠。折扣方案請到工具列的「折扣方案」設定。</p><div class="ol">方案（可複選）</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:14px">加購（可複選）</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
         /* 輸入價格時即時更新下方的選擇區與浮動試算單，不重畫整頁（避免失去游標） */
         function liveSel() {
           const it = I(),
@@ -3856,7 +4308,9 @@
         /* 浮動「試算單」按鈕 */
         function renderFab() {
           let f = $('#cartfab');
-          if (!S.items.some((i) => (i.plans || []).length || (i.addons || []).length)) return f && f.remove();
+          const has = S.items.some((i) => (i.plans || []).length || (i.addons || []).length);
+          document.body.classList.toggle('has-cart', has);
+          if (!has) return f && f.remove();
           if (!f) {
             f = document.createElement('button');
             f.id = 'cartfab';
@@ -3892,7 +4346,7 @@
                     ]
                       .map(
                         (l) =>
-                          `<div class="sl"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span>${l.canQty ? `<span class="qty"><button type="button" data-act="cqty" data-s="${sid}" data-a="${l.id}" data-d="-1" aria-label="減少">−</button><button type="button" data-act="cqty" data-s="${sid}" data-a="${l.id}" data-d="1" aria-label="增加">＋</button></span>` : ''}<b>${money(l.sub)}</b><button type="button" class="x" data-act="crm" data-s="${sid}" data-k="${l.kind}" data-a="${l.id}" aria-label="移除">✕</button></div>`,
+                          `<div class="sl"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span>${l.canQty ? qtyBtns(sid, l.g, l.id, null) : ''}<b>${money(l.sub)}</b><button type="button" class="x" data-act="crm" data-s="${sid}" data-g="${l.g}" data-o="${l.id}" aria-label="移除">✕</button></div>`,
                       )
                       .join(
                         '',
@@ -3900,18 +4354,13 @@
                   })
                   .join('')
               : '<p class="hint">尚未選擇項目。到各服務頁勾選方案與加購，這裡會自動計算。</p>',
-            why = (x) => (x.d.min ? `（未達條件：滿 ${money(num(x.d.min))}）` : '（未達條件）'),
             dl = c.discs
               .filter((x) => (x.d.scope === 'all' ? c.subtotal > 0 : x.base > 0))
-              .map((x) =>
-                x.d.auto
-                  ? `<div class="sl dsc ${x.amount ? '' : 'off'}"><span>${esc(x.d.name)}${x.amount ? '' : why(x)}</span><b>${x.amount ? '−' + money(x.amount) : '—'}</b></div>`
-                  : `<label class="sl dsc"><span><input type="checkbox" data-act="cdisc" data-id="${x.d.id}" ${x.picked ? 'checked' : ''}> ${esc(x.d.name)}${x.picked && !x.met ? why(x) : ''}</span><b>${x.amount ? '−' + money(x.amount) : ''}</b></label>`,
-              )
+              .map(discOpt)
               .join(''),
             off = c.lines.length ? '' : 'disabled';
           $('#cartsheet .sh-p').innerHTML =
-            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row"><button type="button" class="btn pri" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
+            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row"><button type="button" class="btn pri" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
         }
         function openSheet() {
           ensureSheet();
@@ -3981,16 +4430,16 @@
               )}</select><input data-df="value" inputmode="numeric" value="${esc(x.value)}" placeholder="數值" style="max-width:80px"><select data-df="scope">${sel(x.scope, [['all', '整張試算單'], ...S.items.map((it) => [it.id, '只限：' + it.title])])}</select><input data-df="min" inputmode="numeric" value="${esc(x.min || '')}" placeholder="滿額門檻（可空）" style="max-width:120px"><select data-df="auto">${sel(
                 x.auto ? '1' : '0',
                 [
+                  ['0', '客人點選後套用'],
                   ['1', '自動套用'],
-                  ['0', '客人自行勾選'],
                 ],
-              )}</select><button type="button" class="btn sm dg" data-drm="${k}">✕</button></div>`,
+              )}</select><input data-df="note" value="${esc(x.note || '')}" placeholder="備註（可空）"><button type="button" class="btn sm dg" data-drm="${k}">✕</button></div>`,
             draw = (d) => {
               $('#dl', d).innerHTML = w.length ? w.map(row).join('') : '<p class="hint">還沒有折扣方案。</p>';
             };
           const d = modal(
             '折扣方案',
-            `<p class="hint">「折 %」填 10 代表減少 10%（九折）。範圍選「整張試算單」時依所有已選項目的小計計算；選某個服務則只計算該服務。「自動套用」達到門檻就直接折，「客人自行勾選」適合新客首購、回饋券這類需要客人主動選的優惠。</p><label class="fl">幣別符號<input id="cur" value="${esc(S.site.currency || 'NT$')}" style="max-width:100px"></label><div id="dl"></div><button type="button" class="btn sm" data-dadd>＋ 新增折扣</button>`,
+            `<p class="hint">折扣會以「選項」的形式出現在客人的選擇區（只限某個服務的折扣出現在該服務頁，整張試算單的折扣出現在試算單）。客人達到滿額門檻後點一下，就會自動扣掉固定 %（填 10 代表減 10%）或固定金額；沒達標的折扣會顯示「再 X 元即可使用」。也可以設成「自動套用」，達標就直接折。</p><label class="fl">幣別符號<input id="cur" value="${esc(S.site.currency || 'NT$')}" style="max-width:100px"></label><div id="dl"></div><button type="button" class="btn sm" data-dadd>＋ 新增折扣</button>`,
             '儲存',
             () => {
               S.site.currency = ($('#cur', d).value || 'NT$').trim().slice(0, 6);
@@ -4030,7 +4479,7 @@
                 value: 5,
                 scope: 'all',
                 min: 0,
-                auto: true,
+                auto: false,
                 note: '',
               });
               draw(d);
@@ -4299,6 +4748,7 @@
             touch();
             R();
           } else if (a === 'lhref') {
+            stampBoard();
             const l = LK()[+b.dataset.k],
               v = prompt('連結網址（留空則不加連結；設為網址會自動隱藏網址只顯示標題）', l.href || '');
             if (v === null) return;
@@ -4313,15 +4763,18 @@
             R();
             toast(l.href ? '已設定連結（前台將自動隱藏網址）' : '已移除連結');
           } else if (a === 'lmv') {
+            stampBoard();
             if (mvList(LK(), +b.dataset.k, +b.dataset.d)) {
               touch();
               R();
             }
           } else if (a === 'ldel2') {
+            stampBoard();
             LK().splice(+b.dataset.k, 1);
             touch();
             R();
           } else if (a === 'ladd2') {
+            stampBoard();
             LK().push({ icon: '', label: '新標籤', text: '', href: '' });
             touch();
             R();
@@ -4332,7 +4785,16 @@
               o = t === 'ntab' ? st.noticeSecs[k] : t === 'link' ? LK()[k] : t === 'item' ? i : null;
             if (o) iconDlg(o.icon || '', (v) => (o.icon = v));
           } else if (a === 'nbox') boxDlg(S.site.noticeBox || (S.site.noticeBox = { bg: '', bd: '' }), R);
-          else if (a === 'theme') themeDlg();
+          else if (a === 'theme') themesDlg();
+          else if (a === 'vtheme') {
+            try {
+              localStorage.setItem('sv-theme', b.dataset.id);
+            } catch (x) {}
+            applyTheme();
+            renderThemeUI();
+            const fx = $('#thfix');
+            if (fx) fx.classList.remove('open');
+          } else if (a === 'thtoggle') $('#thfix').classList.toggle('open');
           else if (a === 'bg') bgDlg();
           else if (a === 'fl') flDlg(S.site.foot.links, +b.dataset.k);
           else if (a === 'fladd') {
@@ -4374,6 +4836,7 @@
               : scrollTo({ top: 0, behavior: 'smooth' });
           } else if (a === 'lcolor') boxDlg(LK()[+b.dataset.k], R);
           else if (a === 'nadd') {
+            stampBoard();
             S.site.noticeSecs.push({ tab: '新分頁', icon: '', h: '', body: '', links: [] });
             ntab = S.site.noticeSecs.length - 1;
             touch();
@@ -4382,6 +4845,7 @@
             ntab = +b.dataset.k;
             R();
           } else if (a === 'ndel') {
+            stampBoard();
             if (confirm('確定刪除這個分頁？')) {
               S.site.noticeSecs.splice(+b.dataset.k, 1);
               ntab = Math.max(0, Math.min(ntab, S.site.noticeSecs.length - 1));
@@ -4418,6 +4882,7 @@
             flDlg(g.links, g.links.length - 1);
           } else if (a === 'pal') palDlg();
           else if (a === 'ntmv') {
+            stampBoard();
             const k = +b.dataset.k,
               n = k + +b.dataset.d,
               a2 = S.site.noticeSecs;
@@ -4442,33 +4907,35 @@
           } else if (a === 'undo') hgo(-1);
           else if (a === 'redo') hgo(1);
           else if (a === 'hist') histDlg();
+          else if (a === 'ledit') linkDlg(+b.dataset.k);
           else if (a === 'disc') discDlg();
-          else if (a === 'cpl') {
-            const c = cartSvc(b.dataset.s);
-            c.plan = c.plan === b.dataset.p ? '' : b.dataset.p;
-            cartChanged();
-          } else if (a === 'cad') {
-            const c = cartSvc(b.dataset.s);
-            if (c.addons[b.dataset.a] > 0) delete c.addons[b.dataset.a];
-            else c.addons[b.dataset.a] = 1;
+          else if (a === 'cop') {
+            const m = cartSvc(b.dataset.s)[b.dataset.g];
+            if (m[b.dataset.o] > 0) delete m[b.dataset.o];
+            else m[b.dataset.o] = 1;
             cartChanged();
           } else if (a === 'cqty') {
-            const c = cartSvc(b.dataset.s),
-              n = (c.addons[b.dataset.a] || 1) + +b.dataset.d;
-            if (n < 1) delete c.addons[b.dataset.a];
-            else c.addons[b.dataset.a] = Math.min(99, n);
+            const m = cartSvc(b.dataset.s)[b.dataset.g],
+              n = (m[b.dataset.o] || 1) + +b.dataset.d;
+            if (n < 1) delete m[b.dataset.o];
+            else m[b.dataset.o] = Math.min(99, n);
             cartChanged();
           } else if (a === 'crm') {
             const c = CART.items[b.dataset.s];
-            if (c) {
-              if (b.dataset.k === 'plan') c.plan = '';
-              else delete c.addons[b.dataset.a];
-            }
+            if (c) delete c[b.dataset.g][b.dataset.o];
             cartChanged();
           } else if (a === 'cdisc') {
-            const k = CART.discounts.indexOf(b.dataset.id);
+            const x = calc().discs.find((y) => y.d.id === b.dataset.id);
+            if (!x || x.d.auto) return;
+            const k = CART.discounts.indexOf(x.d.id);
             if (k >= 0) CART.discounts.splice(k, 1);
-            else CART.discounts.push(b.dataset.id);
+            else if (x.met) CART.discounts.push(x.d.id);
+            else
+              return toast(
+                x.base === 0
+                  ? '請先選擇要購買的項目'
+                  : `還差 ${money(Math.max(0, num(x.d.min) - x.base))} 才能使用這個折扣`,
+              );
             cartChanged();
           } else if (a === 'cclear') {
             if (confirm('確定清空試算單？')) {
@@ -4770,6 +5237,7 @@
               [m] = a2.splice(f, 1);
             a2.splice(t, 0, m);
             ntab = t;
+            stampBoard();
             touch();
           }
           R();
@@ -4851,6 +5319,7 @@
             const a2 = LK(),
               [m] = a2.splice(f, 1);
             a2.splice(t, 0, m);
+            stampBoard();
             touch();
           }
           R();
