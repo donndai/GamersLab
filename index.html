@@ -2562,6 +2562,7 @@
           padding-bottom: calc(var(--md-h) + env(safe-area-inset-bottom, 0px));
         }
         body:not(.is-edit) .banner,
+        body:not(.is-edit) .hero,
         .dhead {
           display: none;
         }
@@ -2648,7 +2649,7 @@
         .mdock > * {
           pointer-events: auto;
         }
-        .mdock.bar {
+        .mdock.has-acts {
           background: var(--navy);
           border-top: 2px solid var(--cta);
           box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.22);
@@ -2666,7 +2667,7 @@
           -webkit-user-select: none;
           -webkit-touch-callout: none;
         }
-        .mdock.bar .md-scroll {
+        .mdock.has-acts .md-scroll {
           background: rgba(255, 255, 255, 0.12);
           box-shadow: none;
         }
@@ -3022,16 +3023,6 @@
             cta: '#D9AC5B',
             ...t,
           }));
-          if (!d.site.themes.some((t) => t.id === 't-current')) {
-            d.site.themes.push({
-              id: 't-current',
-              name: '台北大洋流',
-              mode: 'dark',
-              bg: '#1A110B',
-              ac: '#EA580C',
-              cta: '#F59E0B',
-            });
-          }
           if (!d.site.themes.some((t) => t.id === d.site.defaultTheme))
             d.site.defaultTheme = d.site.themes[0].id;
           d.site.discounts = (d.site.discounts || []).map((x) => ({
@@ -3933,7 +3924,9 @@
                 inner = l.icon ? ic(l.icon) : lab || '連結';
               return EDIT
                 ? `<button class="${cls}" data-act="fl" data-k="${k}" title="編輯連結">${inner}</button>`
-                : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
+                : isMailLink(l)
+                  ? `<button type="button" class="${cls}" data-act="copymail" data-mail="${esc(getMailAddr(l))}" title="點擊複製 E-mail：${esc(getMailAddr(l))}" aria-label="複製 E-mail">${inner}</button>`
+                  : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
             })
             .join('');
           return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div><div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
@@ -5776,7 +5769,7 @@
                 `<a class="md-act" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
             )
             .join('');
-          dock.classList.toggle('bar', acts.length > 0);
+          dock.classList.toggle('has-acts', acts.length > 0);
         }
         function bindScrollPad(pad) {
           let dir = 0,
