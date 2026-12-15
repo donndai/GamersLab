@@ -187,43 +187,7 @@
         margin-top: 4px;
       }
 
-      /* 手機版左上角漢堡按鈕與側邊抽屜 */
-      .mburger {
-        display: none;
-        position: fixed;
-        top: calc(8px + env(safe-area-inset-top, 0px));
-        left: 10px;
-        z-index: 56;
-        width: 40px;
-        height: 40px;
-        border-radius: var(--r);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        background: rgba(20, 26, 31, 0.72);
-        backdrop-filter: blur(6px);
-        color: var(--sand);
-        font-size: 20px;
-        line-height: 1;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-      }
-      .dhead .mburger {
-        flex: none;
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.22);
-      }
-      @media (max-width: 999px) {
-        .mburger {
-          display: inline-flex;
-        }
-        .banner .banner-inner {
-          padding-inline: 56px;
-        }
-        .dh-in {
-          padding-left: 60px;
-        }
-      }
-
+      /* 手機版側邊抽屜 */
       .mdrawer[hidden] {
         display: none;
       }
@@ -884,6 +848,9 @@
       .banner .ed:focus {
         background: rgba(255, 255, 255, 0.14);
       }
+      .banner .ed {
+        color: inherit;
+      }
       .card[draggable='true'] {
         cursor: grab;
       }
@@ -1442,64 +1409,6 @@
           var(--card) 52%,
           color-mix(in srgb, var(--cta) 8%, var(--card)) 100%
         );
-      }
-
-      /* 手機版：按住自動上下捲動的固定按鈕 */
-      .spad {
-        position: fixed;
-        left: 12px;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        z-index: 45;
-        display: none;
-        background: color-mix(in srgb, var(--card) 92%, transparent);
-        backdrop-filter: blur(8px);
-        border-top: 3px solid var(--ac);
-        border-radius: var(--r-lg);
-        box-shadow: var(--sh2);
-        overflow: hidden;
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-      }
-      .spad button {
-        width: 48px;
-        height: 46px;
-        border: 0;
-        background: none;
-        color: var(--ink);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        touch-action: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .spad button + button {
-        border-left: 1px solid var(--line);
-      }
-      .spad button.on {
-        background: var(--ac);
-        color: var(--on-ac);
-      }
-      .spad svg {
-        width: 22px;
-        height: 22px;
-        pointer-events: none;
-      }
-      @media (max-width: 999px) {
-        .spad {
-          display: flex;
-        }
-        body.has-pn:not(.is-edit) .spad {
-          bottom: 84px;
-        }
-        body.is-edit .spad {
-          bottom: 80px;
-        }
-        body.drawer-open .spad,
-        body.sheet-open .spad {
-          display: none;
-        }
       }
 
       .faqw {
@@ -2633,6 +2542,211 @@
         font-size: var(--fs-xs);
         color: var(--mut);
         margin-bottom: 8px;
+      }
+
+      /* 手機版：置頂頁首 + 底部操作列 */
+      .mbar,
+      .mdock {
+        display: none;
+      }
+      @media (max-width: 999px) {
+        :root {
+          --mb-h: 52px;
+          --md-h: 62px;
+        }
+        html {
+          scroll-padding-top: calc(var(--mb-h) + 12px + env(safe-area-inset-top, 0px));
+        }
+        body {
+          padding-top: calc(var(--mb-h) + 2px + env(safe-area-inset-top, 0px));
+          padding-bottom: calc(var(--md-h) + env(safe-area-inset-bottom, 0px));
+        }
+        body:not(.is-edit) .banner,
+        .dhead {
+          display: none;
+        }
+        .mbar {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 55;
+          height: calc(var(--mb-h) + env(safe-area-inset-top, 0px));
+          padding: env(safe-area-inset-top, 0px) 8px 0 6px;
+          background: var(--navy);
+          color: var(--sand);
+          border-bottom: 2px solid var(--cta);
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        }
+        .mbar button,
+        .mbar a {
+          color: inherit;
+          font: inherit;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .mb-burger {
+          flex: none;
+          width: 42px;
+          height: 42px;
+          border: 0;
+          border-radius: var(--r);
+          background: transparent;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+        .mb-burger:active,
+        .mb-back:active {
+          background: rgba(255, 255, 255, 0.14);
+        }
+        .mb-burger svg {
+          width: 24px;
+          height: 24px;
+        }
+        .mb-title {
+          flex: 1;
+          min-width: 0;
+          border: 0;
+          background: none;
+          text-align: left;
+          padding: 0 6px;
+          font: 700 18px/1.2 var(--serif);
+          letter-spacing: 0.04em;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          cursor: pointer;
+        }
+        .mb-back {
+          flex: none;
+          display: inline-flex;
+          align-items: center;
+          height: 36px;
+          padding: 0 12px;
+          border: 1px solid rgba(255, 255, 255, 0.35);
+          border-radius: var(--r);
+          font-size: var(--fs-sm);
+          text-decoration: none;
+          white-space: nowrap;
+        }
+        .mdock {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 45;
+          padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+          pointer-events: none;
+        }
+        .mdock > * {
+          pointer-events: auto;
+        }
+        .mdock.bar {
+          background: var(--navy);
+          border-top: 2px solid var(--cta);
+          box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.22);
+        }
+        .md-scroll {
+          flex: none;
+          display: flex;
+          overflow: hidden;
+          border-radius: var(--r-lg);
+          background: var(--navy);
+          color: var(--sand);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          box-shadow: var(--sh2);
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+        }
+        .mdock.bar .md-scroll {
+          background: rgba(255, 255, 255, 0.12);
+          box-shadow: none;
+        }
+        .md-scroll button {
+          width: 48px;
+          height: 44px;
+          border: 0;
+          background: none;
+          color: inherit;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          touch-action: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .md-scroll button + button {
+          border-left: 1px solid rgba(255, 255, 255, 0.22);
+        }
+        .md-scroll button.on {
+          background: var(--cta);
+          color: var(--navy);
+        }
+        .md-scroll svg {
+          width: 22px;
+          height: 22px;
+          pointer-events: none;
+        }
+        .md-acts {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          gap: 8px;
+        }
+        .md-act {
+          flex: 1;
+          min-width: 0;
+          height: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 10px;
+          border-radius: var(--r);
+          background: var(--cta);
+          color: var(--navy);
+          border: 1px solid var(--cta);
+          font: 700 var(--fs-md) var(--sans);
+          text-decoration: none;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .md-act + .md-act {
+          background: transparent;
+          color: var(--sand);
+          border-color: rgba(255, 255, 255, 0.5);
+        }
+        body.is-edit .mdock {
+          bottom: 76px;
+          padding-bottom: 8px;
+        }
+        body.is-edit {
+          padding-bottom: 140px;
+        }
+        body.drawer-open .mdock,
+        body.sheet-open .mdock {
+          display: none;
+        }
+        .pn.fix {
+          bottom: calc(var(--md-h) + env(safe-area-inset-bottom, 0px));
+        }
+        #cartfab {
+          bottom: calc(var(--md-h) + 14px + env(safe-area-inset-bottom, 0px));
+        }
+        body.has-pn:not(.is-edit) #cartfab {
+          bottom: calc(var(--md-h) + 84px + env(safe-area-inset-bottom, 0px));
+        }
+        body.is-edit #cartfab {
+          bottom: 140px;
+        }
       }
     </style>
   </head>
@@ -3989,6 +4103,7 @@
           renderFab();
           renderThemeUI();
           dock();
+          updateMobileChrome();
         }
 
         const fmtDate = (iso) => {
@@ -4063,8 +4178,8 @@
 
         function banner() {
           const s = S.site;
-          const burger = `<button type="button" class="mburger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單">☰</button>`;
-          return `<div class="banner ${s.banner ? 'img' : ''}" style="${s.banner ? `background-image:url('${esc(s.banner)}')` : ''}">${burger}${s.banner ? '' : `<div class="banner-inner"><span class="hud-tag">SYSTEM // STATUS: READY</span><b ${E('brand', '工作室名稱')}>${esc(s.brand)}</b><small ${E('brandSub', '副標')}>${esc(s.brandSub)}</small></div>`}${EDIT ? `<div class="bn"><button class="btn sm" data-act="banner">更換橫幅圖片</button>${s.banner ? '<button class="btn sm" data-act="nobanner">移除圖片</button>' : ''}</div>` : ''}</div>`;
+  
+          return `<div class="banner ${s.banner ? 'img' : ''}" style="${s.banner ? `background-image:url('${esc(s.banner)}')` : ''}">${s.banner ? '' : `<div class="banner-inner"><span class="hud-tag">SYSTEM // STATUS: READY</span><b ${E('brand', '工作室名稱')}>${esc(s.brand)}</b><small ${E('brandSub', '副標')}>${esc(s.brandSub)}</small></div>`}${EDIT ? `<div class="bn"><button class="btn sm" data-act="banner">更換橫幅圖片</button>${s.banner ? '<button class="btn sm" data-act="nobanner">移除圖片</button>' : ''}</div>` : ''}</div>`;
         }
 
         /* 首頁服務卡片：小 ICON 顯示在上方顏色區塊左側 */
@@ -4783,7 +4898,7 @@
         }
 
         const dhead = (i, kind) =>
-          `<header class="dhead"><div class="dh-in"><button type="button" class="mburger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單">☰</button><a class="dh-brand" href="#/">${esc(S.site.brand || S.site.title)}</a><nav class="dh-nav" aria-label="目前位置"><a href="#/">首頁</a><span>›</span><a href="#/">${esc(kind === 'page' ? S.site.boardTitle || '布告欄' : S.site.listTitle || '服務項目')}</a><span>›</span><b>${esc(i.title || '分頁')}</b></nav></div></header>`;
+          `<header class="dhead"><div class="dh-in"><a class="dh-brand" href="#/">${esc(S.site.brand || S.site.title)}</a><nav class="dh-nav" aria-label="目前位置"><a href="#/">首頁</a><span>›</span><a href="#/">${esc(kind === 'page' ? S.site.boardTitle || '布告欄' : S.site.listTitle || '服務項目')}</a><span>›</span><b>${esc(i.title || '分頁')}</b></nav></div></header>`;
         const pnav = (i) => {
           const a = S.items,
             k = a.findIndex((x) => x.id === i.id),
@@ -4805,7 +4920,7 @@
           d.hidden = false;
           const mb = DSIZE / 1048576,
             cls = mb > 3 ? 'bad' : mb > 1.5 ? 'warn' : '';
-          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
         }
 
         /* ---------- 互動 ---------- */
@@ -5161,6 +5276,51 @@
           } else if (a === 'undo') hgo(-1);
           else if (a === 'redo') hgo(1);
           else if (a === 'hist') histDlg();
+          else if (a === 'bkdl') {
+            const t = new Date(),
+              p2 = (n) => String(n).padStart(2, '0'),
+              name = `網站備份-${t.getFullYear()}${p2(t.getMonth() + 1)}${p2(t.getDate())}-${p2(t.getHours())}${p2(t.getMinutes())}.json`,
+              u = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })),
+              l = document.createElement('a');
+            l.href = u;
+            l.download = name;
+            document.body.appendChild(l);
+            l.click();
+            l.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 4000);
+            toast('已下載備份：' + name);
+          } else if (a === 'bkin') {
+            const inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = '.json,application/json';
+            inp.onchange = async () => {
+              const f = inp.files[0];
+              if (!f) return;
+              let o;
+              try {
+                o = JSON.parse(await f.text());
+              } catch (x) {
+                return toast('這不是有效的備份檔（無法讀取 JSON）');
+              }
+              if (!o || typeof o !== 'object' || !(o.site || o.items))
+                return toast('這個檔案不像是本網站的備份檔');
+              if (
+                !confirm(
+                  `匯入「${f.name}」會取代目前編輯器裡的全部內容（可用「復原」回到匯入前）。匯入後需再按「上傳到 GitHub」才會公開。確定匯入？`,
+                )
+              )
+                return;
+              try {
+                S = norm(o);
+              } catch (x) {
+                return toast('備份檔內容有問題，無法匯入：' + x.message);
+              }
+              touch();
+              R();
+              toast('已匯入備份，確認內容後請按「上傳到 GitHub」');
+            };
+            inp.click();
+          }
           else if (a === 'ledit') linkDlg(+b.dataset.k);
           else if (a === 'disc') discDlg();
           else if (a === 'cop') {
@@ -5586,16 +5746,39 @@
           track();
         });
 
-        /* 手機版：固定在左下角的上下捲動鈕（按住持續捲動，越按越快） */
-        (() => {
-          const arrow = (up) =>
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'}"/></svg>`;
-          const pad = document.createElement('div');
-          pad.className = 'spad';
-          pad.setAttribute('role', 'group');
-          pad.setAttribute('aria-label', '上下捲動');
-          pad.innerHTML = `<button type="button" data-d="-1" aria-label="按住往上捲動">${arrow(true)}</button><button type="button" data-d="1" aria-label="按住往下捲動">${arrow(false)}</button>`;
-          document.body.appendChild(pad);
+        /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
+        function updateMobileChrome() {
+          if (!S) return;
+          let bar = $('#mbar'),
+            dock = $('#mdock');
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'mbar';
+            bar.className = 'mbar';
+            document.body.appendChild(bar);
+          }
+          if (!dock) {
+            dock = document.createElement('div');
+            dock.id = 'mdock';
+            dock.className = 'mdock';
+            dock.innerHTML = `<div class="md-scroll" role="group" aria-label="上下捲動"><button type="button" data-d="-1" aria-label="按住往上捲動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-d="1" aria-label="按住往下捲動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="md-acts"></div>`;
+            document.body.appendChild(dock);
+            bindScrollPad($('.md-scroll', dock));
+          }
+          const inSub = !!(route() || routePage());
+          bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}`;
+          const acts = EDIT
+            ? []
+            : (S.site.heroBtns || []).filter((x) => x.text && x.href).slice(0, 2);
+          $('.md-acts', dock).innerHTML = acts
+            .map(
+              (x, k) =>
+                `<a class="md-act" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
+            )
+            .join('');
+          dock.classList.toggle('bar', acts.length > 0);
+        }
+        function bindScrollPad(pad) {
           let dir = 0,
             raf = 0,
             t0 = 0,
@@ -5642,7 +5825,7 @@
             },
             { passive: true },
           );
-        })();
+        }
         addEventListener('beforeunload', (e) => {
           if (DIRTY) {
             e.preventDefault();
