@@ -682,6 +682,347 @@
       }
       .cov {
         aspect-ratio: 16/10;
+        background: var(--deep) center/color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+      }
+      .btn.dg:hover {
+        background: color-mix(in srgb, var(--danger) 10%, var(--card));
+        border-color: var(--danger);
+      }
+      .btn.sm {
+        min-height: 30px;
+        padding: 0 11px;
+        font-size: var(--fs-sm);
+      }
+
+      .cta {
+        display: flex;
+        width: 100%;
+        margin-top: 30px;
+        padding: 16px 24px;
+        background: var(--cta);
+        border: 1px solid color-mix(in srgb, var(--cta) 70%, #fff);
+        color: var(--navy);
+        font: 700 var(--fs-xl) var(--sans);
+        letter-spacing: 0.08em;
+        box-shadow: 0 6px 20px color-mix(in srgb, var(--cta) 30%, transparent);
+      }
+      .cta:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.04);
+        box-shadow: 0 10px 26px color-mix(in srgb, var(--cta) 42%, transparent);
+      }
+      .cta .ar {
+        display: inline-block;
+        transition: transform 0.2s;
+      }
+      .cta:hover .ar {
+        transform: translateX(8px);
+      }
+
+      .link.lk {
+        height: 42px;
+        min-height: 42px;
+        padding: 0 20px;
+        justify-content: center;
+        text-align: center;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 12%, var(--card)), var(--card));
+        border: 1px solid color-mix(in srgb, var(--ac) 48%, var(--line));
+        border-left: 3px solid var(--ac);
+        color: var(--ink);
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(35, 44, 51, 0.08);
+      }
+      a.link.lk,
+      button.link.lk {
+        cursor: pointer;
+      }
+      a.link.lk:hover,
+      button.link.lk:hover {
+        transform: translateY(-2px);
+        background: var(--ac);
+        border-color: var(--ac);
+        border-left-color: var(--cta);
+        color: var(--on-ac);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--ac) 32%, transparent);
+      }
+      a.link.lk:hover span,
+      button.link.lk:hover span {
+        color: #ffffff;
+      }
+      .link.lk2 {
+        background: var(--lb, var(--card));
+        color: var(--lc, inherit);
+        border-color: var(--lbd, var(--line));
+      }
+      .link.lk2:hover {
+        filter: brightness(0.95);
+        border-color: var(--lbd, var(--ac));
+      }
+      .link .lt {
+        font-weight: 700;
+        color: inherit;
+        margin: 0;
+        white-space: nowrap;
+      }
+      .link span {
+        color: inherit;
+        margin-right: 2px;
+        white-space: nowrap;
+      }
+      .link.row {
+        height: auto;
+        min-height: 46px;
+        padding: 8px 12px;
+        justify-content: flex-start;
+        text-align: left;
+        background: var(--card);
+        color: var(--ink);
+        border-left: 1px solid var(--line);
+        font-weight: 400;
+      }
+
+      /* 按鈕特效 */
+      body.fx-shine .btn::after,
+      body.fx-shine .cta::after,
+      body.fx-shine .link.lk::after,
+      body.fx-shine .fchips button::after {
+        content: '';
+        position: absolute;
+        top: -20%;
+        left: -120%;
+        width: 55%;
+        height: 140%;
+        background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: skewX(-20deg);
+        pointer-events: none;
+        transition: left 0.5s ease;
+      }
+      body.fx-shine .btn:hover::after,
+      body.fx-shine .cta:hover::after,
+      body.fx-shine .link.lk:hover::after,
+      body.fx-shine .fchips button:hover::after {
+        left: 140%;
+      }
+      body.fx-shine .cta::after {
+        animation: hudShine 3.4s infinite;
+      }
+      @keyframes hudShine {
+        0%,
+        62% {
+          left: -120%;
+        }
+        100% {
+          left: 140%;
+        }
+      }
+      body.fx-glow .btn.pri,
+      body.fx-glow .cta {
+        animation: hudGlow 2.6s ease-in-out infinite;
+      }
+      body.fx-glow .btn:hover,
+      body.fx-glow .link.lk:hover {
+        box-shadow: 0 0 12px color-mix(in srgb, var(--ac) 36%, transparent);
+      }
+      @keyframes hudGlow {
+        0%,
+        100% {
+          box-shadow: 0 4px 12px color-mix(in srgb, var(--ac) 26%, transparent);
+        }
+        50% {
+          box-shadow: 0 4px 18px color-mix(in srgb, var(--cta) 42%, transparent);
+        }
+      }
+      body.fx-press .btn:active,
+      body.fx-press .cta:active,
+      body.fx-press .link.lk:active,
+      body.fx-press .fchips button:active {
+        transform: scale(0.96) translateY(1px);
+      }
+      body.fx-corner .btn::before,
+      body.fx-corner .cta::before,
+      body.fx-corner .link.lk::before {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        border: 1px solid transparent;
+        background:
+          linear-gradient(to right, var(--cta) 6px, transparent 6px) 0 0 / 100% 1.5px no-repeat,
+          linear-gradient(to bottom, var(--cta) 6px, transparent 6px) 0 0 / 1.5px 100% no-repeat,
+          linear-gradient(to left, var(--cta) 6px, transparent 6px) 100% 100% / 100% 1.5px no-repeat,
+          linear-gradient(to top, var(--cta) 6px, transparent 6px) 100% 100% / 1.5px 100% no-repeat;
+        pointer-events: none;
+        opacity: 0.85;
+      }
+      body.fx-corner .cta::before {
+        background:
+          linear-gradient(to right, var(--navy) 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
+          linear-gradient(to bottom, var(--navy) 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
+          linear-gradient(to left, var(--navy) 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
+          linear-gradient(to top, var(--navy) 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cta,
+        .btn,
+        .fchips button,
+        .link.lk {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .bar .sp {
+        flex: 1;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--soft);
+        border-radius: var(--r);
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        color: var(--mut);
+        padding: 5px 14px;
+        border-radius: var(--r);
+        font: 500 var(--fs-sm) var(--sans);
+        cursor: pointer;
+        letter-spacing: 0.03em;
+        transition: all 0.15s;
+      }
+      .seg button.on {
+        background: var(--ac);
+        color: var(--on-ac);
+        box-shadow: 0 1px 4px rgba(35, 44, 51, 0.16);
+      }
+
+      .fchips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .fchips button {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--soft) 65%, var(--card));
+        color: var(--ink);
+        border-radius: var(--r);
+        padding: 5px 14px;
+        font: 500 var(--fs-sm) var(--sans);
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition:
+          transform 0.14s ease,
+          border-color 0.16s ease,
+          background-color 0.16s ease,
+          color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .fchips button:hover {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 11%, var(--card));
+        color: var(--ink);
+        transform: translateY(-1px);
+      }
+      .fchips button.on {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+        box-shadow:
+          inset 0 -2px 0 var(--cta),
+          0 2px 6px rgba(35, 44, 51, 0.14);
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-xs);
+        font-weight: 500;
+        line-height: 1.45;
+        padding: 2px 10px;
+        border-radius: var(--r);
+        color: #ffffff;
+        background: var(--tag);
+        border: 1px solid color-mix(in srgb, var(--ac) 65%, var(--tag));
+        letter-spacing: 0.03em;
+        margin: 0 5px 4px 0;
+      }
+      .tag::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        transform: rotate(45deg);
+        background: var(--cta);
+      }
+
+      /* 遊戲 UI 風格服務卡片 */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+        gap: 16px;
+        padding-bottom: 50px;
+      }
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border-bottom: 3px solid color-mix(in srgb, var(--ac) 78%, var(--line));
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        background: var(--card);
+        box-shadow: var(--sh1);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 8px;
+        height: 8px;
+        border-top: 1.5px solid rgba(255, 255, 255, 0.55);
+        border-left: 1.5px solid rgba(255, 255, 255, 0.55);
+        pointer-events: none;
+        z-index: 2;
+      }
+      .card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 13px;
+        height: 13px;
+        background: linear-gradient(225deg, color-mix(in srgb, var(--cta) 78%, #fff) 50%, transparent 52%);
+        pointer-events: none;
+        z-index: 2;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: color-mix(in srgb, var(--ac) 65%, var(--line));
+        border-bottom-color: var(--cta);
+        box-shadow: var(--sh2);
+      }
+      .card .cl {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+      .cov {
+        aspect-ratio: 16/10;
         background: var(--deep) center/cover;
         display: flex;
         align-items: center;
