@@ -2996,6 +2996,39 @@
           grid-template-columns: minmax(0, 1fr);
         }
       }
+
+      /* 頁尾：中間的網站資訊欄 */
+      .ft .mid {
+        flex: 1 1 240px;
+        min-width: 0;
+        align-self: center;
+        text-align: center;
+        white-space: pre-line;
+        line-height: 1.8;
+        font-size: var(--fs-sm);
+      }
+      .ft .mid.ed {
+        color: var(--mut);
+        min-height: 2.4em;
+      }
+      @media (max-width: 700px) {
+        .ft .mid {
+          flex-basis: 100%;
+          text-align: left;
+        }
+      }
+      /* 進入網站淡入特效 */
+      @keyframes siteFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      body.fx-fade {
+        animation: siteFadeIn var(--fx-ms, 800ms) ease-out both;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3048,6 +3081,8 @@
             title: '遊戲開發陪跑計畫1.0（施工中）',
             lead: '本專案尚未正式啟動，內容僅供參考，有任何問題可以E-Mail詢問',
             btnFx: ['shine', 'press'],
+            introFx: 'none',
+            introMs: 800,
             listTitle: '服務項目',
             boardTitle: '布告欄',
             heroBtns: [{ text: '先免費聊聊', href: '' }],
@@ -4189,7 +4224,7 @@
                 ? ''
                 : '<div class="foot"><button data-act="mode">進入編輯器</button></div>'
               : '<div class="foot"><button data-act="login">管理此網站</button></div>';
-          if (!EDIT && !(f.title || f.desc || f.copy || f.logo || f.links.length))
+          if (!EDIT && !(f.title || f.desc || f.copy || f.info || f.logo || f.links.length))
             return `<div class="wrap">${login}</div>`;
           const lk = f.links
             .map((l, k) => {
@@ -4203,7 +4238,7 @@
                   : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
             })
             .join('');
-          return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div><div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
+          return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div>${f.info || EDIT ? `<div class="mid" ${E('f_info', '網站資訊（可填統一編號、地址、營業時間…，可多行）')}>${esc(f.info || '')}</div>` : ''}<div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
  ${EDIT ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="flogo">上傳標誌圖片</button>${f.logo ? '<button class="btn sm" data-act="nologo">移除標誌</button>' : ''}</div>` : ''}
  ${f.copy || EDIT ? `<hr><div class="cp" ${E('f_copy', '版權或補充文字')}>${esc(f.copy)}</div>` : ''}${login}</div></footer>`;
         }
@@ -4371,6 +4406,19 @@
           renderThemeUI();
           dock();
           updateMobileChrome();
+          playIntro();
+        }
+        let introDone = false;
+        function playIntro() {
+          if (introDone) return;
+          introDone = true;
+          const st = S.site;
+          if (st.introFx !== 'fade' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const ms = Math.max(200, Math.min(4000, +st.introMs || 800)),
+            bd = document.body;
+          document.documentElement.style.setProperty('--fx-ms', ms + 'ms');
+          bd.classList.add('fx-fade');
+          setTimeout(() => bd.classList.remove('fx-fade'), ms + 120);
         }
 
         const fmtDate = (iso) => {
@@ -4536,13 +4584,14 @@
             hb = s.heroBtns || (s.heroBtns = []),
             boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || (x.sections && x.sections.length) || x.links.length),
             hero = EDIT
-              ? `<div class="hero">${hb.map((x, k) => `<span class="hbtn"><span ${E('ht', '按鈕文字')} data-k="${k}">${esc(x.text)}</span><button class="btn sm" data-act="hhref" data-k="${k}">連結</button><button class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></span>`).join('')}<button class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`
-              : hb.some((x) => x.text && x.href)
-                ? `<div class="hero">${hb
-                    .filter((x) => x.text && x.href)
+              ? `<div class="hero">${hb.map((x, k) => `<span class="hbtn"><span ${E('ht', '按鈕文字')} data-k="${k}">${esc(x.text)}</span><button class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '開啟洽詢表單' : '設定'}</button><button class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></span>`).join('')}<button class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`
+              : heroVis().length
+                ? `<div class="hero">${heroVis()
                     .map(
-                      (x, k) =>
-                        `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`,
+                      ({ x, i }, k) =>
+                        x.inq && s.formUrl
+                          ? `<a class="btn hero-btn ${k ? '' : 'pri'}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`
+                          : `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`,
                     )
                     .join('')}</div>`
                 : '',
@@ -4999,6 +5048,93 @@
             t.remove();
           }
         }
+        /* 行動按鈕：可見清單（連結或洽詢表單） */
+        function heroVis() {
+          const s = S.site;
+          return (s.heroBtns || [])
+            .map((x, i) => ({ x, i }))
+            .filter(({ x }) => x.text && ((x.inq && s.formUrl) || x.href));
+        }
+        function heroDlg(k) {
+          const h = S.site.heroBtns[k],
+            cur = h.inq && h.inq.sid ? `${h.inq.sid}|${h.inq.g}|${h.inq.id}` : '',
+            grp = S.items
+              .map((i) => {
+                const o = (g, tag) =>
+                  (i[g] || [])
+                    .map((x) => {
+                      const val = `${i.id}|${g}|${x.id}`;
+                      return `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${tag}${esc(x.name || '未命名')}（${num(x.price) ? money(num(x.price)) : '免費'}）</option>`;
+                    })
+                    .join('');
+                const body = o('plans', '') + o('addons', '加購：');
+                return body ? `<optgroup label="${esc(i.title)}">${body}</optgroup>` : '';
+              })
+              .join('');
+          const d = modal(
+            '行動按鈕設定',
+            `${fl('點擊後的動作', `<select name="hmode" style="width:100%"><option value="link" ${h.inq ? '' : 'selected'}>開啟網址／站內連結</option><option value="inq" ${h.inq ? 'selected' : ''}>開啟「洽詢合作」表單</option></select>`)}
+<div data-sec="link">${fl('連結網址（可填 https://… 或站內連結，例如 #/s/服務代碼）', inp('href', h.href, 'https://…'))}</div>
+<div data-sec="inq">${fl('自動帶入表單的項目（例如：免費語音諮詢）', `<select name="hinq" style="width:100%"><option value="">（不指定，改帶入訪客試算單的項目）</option>${grp}</select>`)}<p class="hint">訪客點按鈕後，會直接開啟洽詢表單，並自動帶入上面選的項目與價格。需要先在「網站與按鈕特效設定」填入留言接收網址（Formspree）。</p></div>`,
+            '儲存',
+            (d) => {
+              const mode = $('[name=hmode]', d).value;
+              if (mode === 'inq') {
+                const v = $('[name=hinq]', d).value;
+                if (v) {
+                  const [sid, g, id] = v.split('|');
+                  h.inq = { sid, g, id };
+                } else h.inq = { cart: true };
+              } else {
+                delete h.inq;
+                const t = $('[name=href]', d).value.trim();
+                h.href = t && !/^(https?:|mailto:|#|\/)/i.test(t) ? nh(t) : t;
+              }
+              touch();
+              R();
+            },
+          );
+          const sync = () => {
+            const m = $('[name=hmode]', d).value;
+            $('[data-sec=link]', d).style.display = m === 'link' ? '' : 'none';
+            $('[data-sec=inq]', d).style.display = m === 'inq' ? '' : 'none';
+          };
+          $('[name=hmode]', d).addEventListener('change', sync);
+          sync();
+        }
+        /* 快速洽詢：行動按鈕直接帶入指定項目（不動訪客的試算單） */
+        let INQ_PRE = null;
+        function quickCalc(p) {
+          const i = S.items.find((x) => x.id === p.sid),
+            o = i && (i[p.g] || []).find((x) => x.id === p.id);
+          if (!o) return null;
+          const price = num(o.price);
+          return {
+            lines: [
+              {
+                sid: i.id,
+                title: i.title,
+                g: p.g,
+                kind: p.g === 'plans' ? 'plan' : 'addon',
+                id: o.id,
+                name: o.name || (p.g === 'plans' ? '方案' : '加購'),
+                unit: o.unit,
+                price,
+                qty: 1,
+                sub: price,
+                canQty: false,
+              },
+            ],
+            subtotal: price,
+            discs: [],
+            off: 0,
+            total: price,
+          };
+        }
+        const inqQuick = () => (INQ_PRE && INQ_PRE.sid ? quickCalc(INQ_PRE) : null);
+        const inqC = () => inqQuick() || calc();
+        const m0 = (n) => (n ? money(n) : '免費');
+
         /* ---------- 洽詢合作表單（帶入報價單，送出後整理成 E-mail） ---------- */
         const INQ = { name: '', email: '', company: '', game: '', gtype: '', stage: '', need: '', when: '', extra: '', agree: false };
         function ensureInq() {
@@ -5012,7 +5148,7 @@
           document.body.appendChild(sh);
         }
         function inqQuoteHtml() {
-          const c = calc(),
+          const c = inqC(),
             grp = {};
           c.lines.forEach((l) => (grp[l.sid] = grp[l.sid] || []).push(l));
           const rows = Object.keys(grp)
@@ -5021,7 +5157,7 @@
                 `<div class="iq-g"><b>${esc(grp[sid][0].title)}</b>${grp[sid]
                   .map(
                     (l) =>
-                      `<div class="iq-l"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span><b>${money(l.sub)}</b></div>`,
+                      `<div class="iq-l"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span><b>${m0(l.sub)}</b></div>`,
                   )
                   .join('')}</div>`,
             )
@@ -5030,7 +5166,7 @@
             .filter((x) => x.amount)
             .map((x) => `<div class="iq-l"><span>折扣：${esc(x.d.name)}</span><b>−${money(x.amount)}</b></div>`)
             .join('');
-          return `<div class="iq-q"><div class="iq-qh"><span>你選擇的方案與報價</span><button type="button" class="iq-edit" data-act="inqback">修改項目</button></div>${rows}${dsc}<div class="iq-l iq-t"><span>預估總額</span><b>${money(c.total)}</b></div></div>`;
+          return `<div class="iq-q"><div class="iq-qh"><span>${inqQuick() ? '你要洽詢的項目' : '你選擇的方案與報價'}</span>${inqQuick() ? '' : '<button type="button" class="iq-edit" data-act="inqback">修改項目</button>'}</div>${rows}${dsc}<div class="iq-l iq-t"><span>${inqQuick() ? '費用' : '預估總額'}</span><b>${m0(c.total)}</b></div></div>`;
         }
         function renderInq() {
           const s = S.site,
@@ -5074,7 +5210,7 @@ ${inqQuoteHtml()}
         }
         function inqMessage(v) {
           const s = S.site,
-            c = calc(),
+            c = inqC(),
             brand = s.brand || s.title || '',
             ln = [],
             F = (k, x) => {
@@ -5099,11 +5235,11 @@ ${inqQuoteHtml()}
           c.lines.forEach((l) => {
             if (l.sid !== last) ln.push(`【${l.title}】`);
             last = l.sid;
-            ln.push(`  ${l.name}${l.canQty ? ` ×${l.qty}` : ''}　${money(l.sub)}`);
+            ln.push(`  ${l.name}${l.canQty ? ` ×${l.qty}` : ''}　${m0(l.sub)}`);
           });
           c.discs.filter((x) => x.amount).forEach((x) => ln.push(`折扣：${x.d.name}　−${money(x.amount)}`));
-          ln.push(`預估總額：${money(c.total)}`);
-          if (s.quoteNote) ln.push(s.quoteNote);
+          ln.push(`${inqQuick() ? '費用' : '預估總額'}：${m0(c.total)}`);
+          if (s.quoteNote && !inqQuick()) ln.push(s.quoteNote);
           ln.push('', `☑ 我確認以上資訊可供${brand}聯繫及評估本次委託。`, '');
           ln.push(`送出時間：${new Date().toLocaleString('zh-TW', { hour12: false })}`);
           ln.push(`來源頁面：${location.href}`);
@@ -5124,13 +5260,13 @@ ${inqQuoteHtml()}
           const f = e.target,
             fd = new FormData(f);
           if (fd.get('botcheck')) return;
-          if (!calc().lines.length) return toast('試算單是空的，請先選擇項目');
+          if (!inqC().lines.length) return toast('試算單是空的，請先選擇項目');
           const v = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x])),
             btn = $('button[type=submit]', f),
             out = new FormData();
           if (!v.name || !v.email) return toast('請填寫姓名與 Email');
-          const total = calc().total,
-            subject = `【報價洽詢】${v.game || v.name}｜預估 ${money(total)}`;
+          const total = inqC().total,
+            subject = `【${inqQuick() ? '洽詢' : '報價洽詢'}】${v.game || v.name}｜${inqQuick() ? inqC().lines[0].name + '｜' : '預估 '}${m0(total)}`;
           out.append('name', v.name);
           out.append('email', v.email);
           out.append('_subject', subject);
@@ -5809,8 +5945,24 @@ ${inqQuoteHtml()}
               CART = { items: {}, discounts: [] };
               cartChanged();
             }
+          } else if (a === 'heroinq') {
+            e.preventDefault();
+            const h = S.site.heroBtns[+b.dataset.k];
+            if (!h || !S.site.formUrl) return;
+            if (h.inq && h.inq.sid && quickCalc(h.inq)) {
+              INQ_PRE = h.inq;
+              openInq();
+            } else {
+              INQ_PRE = null;
+              if (!calc().lines.length) {
+                openSheet();
+                return toast('請先選擇要報價的項目');
+              }
+              openInq();
+            }
           } else if (a === 'inquire') {
             if (!calc().lines.length) return toast('請先選擇要報價的項目');
+            INQ_PRE = null;
             closeSheet();
             openInq();
           } else if (a === 'inqclose') closeInq();
@@ -5848,18 +6000,8 @@ ${inqQuoteHtml()}
             S.site.heroBtns.splice(+b.dataset.k, 1);
             touch();
             R();
-          } else if (a === 'hhref') {
-            const h = S.site.heroBtns[+b.dataset.k],
-              v = prompt(
-                '按鈕連結網址（可填 https://… 或站內連結，例如 #/s/服務代碼；留空則不顯示按鈕）',
-                h.href || '',
-              );
-            if (v === null) return;
-            const t = v.trim();
-            h.href = t && !/^(https?:|mailto:|#|\/)/i.test(t) ? nh(t) : t;
-            touch();
-            toast(h.href ? '已設定連結' : '已清除連結，訪客不會看到這顆按鈕');
-          } else if (a === 'tags') tagsDlg();
+          } else if (a === 'hhref') heroDlg(+b.dataset.k);
+          else if (a === 'tags') tagsDlg();
           else if (a === 'site') siteDlg();
           else if (a === 'login') loginDlg();
           else if (a === 'mode') {
@@ -5972,7 +6114,7 @@ ${inqQuoteHtml()}
           const el = edEl(e);
           if (!el) return;
           const k = el.dataset.ed,
-            v = ['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'ii', 'sb'].includes(k)
+            v = ['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(k)
               ? el.innerText.replace(/\n+$/, '')
               : el.textContent,
             st = S.site;
@@ -6007,7 +6149,7 @@ ${inqQuoteHtml()}
           if (
             el &&
             e.key === 'Enter' &&
-            !['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'ii', 'sb'].includes(el.dataset.ed)
+            !['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(el.dataset.ed)
           ) {
             e.preventDefault();
             el.blur();
@@ -6228,11 +6370,12 @@ ${inqQuoteHtml()}
           bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}`;
           const acts = EDIT
             ? []
-            : (S.site.heroBtns || []).filter((x) => x.text && x.href).slice(0, 2);
+            : heroVis().slice(0, 2);
           $('.md-acts', dock).innerHTML = acts
-            .map(
-              (x, k) =>
-                `<a class="md-act" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
+            .map(({ x, i }, k) =>
+              x.inq && S.site.formUrl
+                ? `<a class="md-act" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
+                : `<a class="md-act" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
             )
             .join('');
           dock.classList.toggle('has-acts', acts.length > 0);
@@ -6394,7 +6537,7 @@ ${inqQuoteHtml()}
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('自訂 Google 字體名稱（例如：jf openhuninn、Cubic 11）', `<div class="row"><input id="cfn" placeholder="輸入字體名稱" style="flex:1"><button type="button" class="btn sm" id="cfa">加入</button></div><div id="cfl" class="hint" style="margin:6px 0 0"></div>`)}
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
  <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題＋留言區（整區底色）')}${zrow('msg', '留言欄卡片底色（可不選）')}${zrow('foot', '頁尾')}</div>
- ${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
+ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${s.introFx === 'fade' ? '' : 'selected'}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">訪客每次打開網站時播放一次；儲存並上傳後，重新整理頁面就能看到。系統設為「減少動態效果」的裝置不會播放。</p>`)}${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
             (d) => {
@@ -6405,6 +6548,8 @@ ${inqQuoteHtml()}
               ['page', 'top', 'list', 'games', 'rev', 'faq', 'msg', 'foot'].forEach((k) => {
                 z[k] = $(`[data-zon="${k}"]`, d).checked ? $(`[data-zc="${k}"]`, d).value : '';
               });
+              s.introFx = v('introFx') === 'fade' ? 'fade' : 'none';
+              s.introMs = +v('introMs') || 800;
               s.formUrl = v('formUrl');
               s.formKey = v('formKey');
               s.msgOk = v('msgOk') || '留言已送出，謝謝你！';
