@@ -2961,6 +2961,41 @@
           max-height: 92vh;
         }
       }
+
+      /* 常見問題（左）＋ 留言板（右） */
+      .fm-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(24px, 4vw, 56px);
+        align-items: start;
+      }
+      .fm-grid.solo {
+        grid-template-columns: minmax(0, 780px);
+      }
+      .fm-col.faqw,
+      .fm-col .mf {
+        max-width: none;
+      }
+      .fm-boxed {
+        padding: 0 22px 22px;
+        border-radius: var(--r-lg);
+      }
+      .mf-fake {
+        padding: 10px 12px;
+        border: 1px dashed var(--ac);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--mut) !important;
+        min-height: 44px;
+      }
+      .mf-fake.tall {
+        min-height: 120px;
+      }
+      @media (max-width: 900px) {
+        .fm-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3067,6 +3102,12 @@
             gamesTitle: '合作遊戲',
             games: [],
             msgTitle: '留言給我',
+            msgLead: '',
+            msgPhName: '你的名字',
+            msgPhEmail: '你的 E-mail（我會用它回覆你）',
+            msgPhText: '想對我說的話…',
+            msgBtn: '送出留言',
+            msgOk: '留言已送出，謝謝你！',
             formUrl: '',
             formKey: '',
             inqTypes: ['RPG', '動作／冒險', '策略／模擬', '益智／休閒', '視覺小說／AVG', '音樂／節奏', '其他'],
@@ -3779,16 +3820,30 @@
         function msgForm() {
           const s = S.site;
           if (!s.formUrl && !EDIT) return '';
-          return `<section class="zone" id="z-msg" style="${zs((s.zones || {}).msg)}"><div class="wrap"><h2 class="rvh"><span ${E('msgTitle', '留言區標題')}>${esc(s.msgTitle || (EDIT ? '' : '留言給我'))}</span></h2>${s.formUrl ? `<form id="mf" class="mf"><input name="name" placeholder="你的名字" required maxlength="60"><input name="email" type="email" placeholder="你的 E-mail（我會用它回覆你）" required maxlength="120"><textarea name="message" rows="5" placeholder="想對我說的話…" required maxlength="3000"></textarea><input name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn pri" style="justify-self:start">送出留言</button></form>` : '<p class="hint">還沒設定接收網址：到「網站與按鈕特效設定」填入 Formspree 或 Web3Forms 的網址後，訪客才會看到留言表單。</p>'}</div></section>`;
+          const ph = (k, d) => esc(s[k] === undefined || s[k] === null ? d : s[k]),
+            mz = zs((s.zones || {}).msg);
+          const body = EDIT
+            ? `<div class="mf mf-ed"><div class="mf-fake" ${E('msgPhName', '名字欄位的提示文字')}>${ph('msgPhName', '你的名字')}</div><div class="mf-fake" ${E('msgPhEmail', 'E-mail 欄位的提示文字')}>${ph('msgPhEmail', '你的 E-mail（我會用它回覆你）')}</div><div class="mf-fake tall" ${E('msgPhText', '留言內容欄位的提示文字')}>${ph('msgPhText', '想對我說的話…')}</div><div><span class="btn pri" ${E('msgBtn', '按鈕文字')}>${esc(s.msgBtn || '送出留言')}</span></div><p class="hint" style="margin:0">編輯模式下，直接點上面的文字就能修改欄位裡的預設提示文字與按鈕文字；訪客看到的是正常的輸入欄。送出成功的訊息可在「網站與按鈕特效設定」修改。</p>${s.formUrl ? '' : '<p class="hint" style="margin:0">還沒設定接收網址：到「網站與按鈕特效設定」填入 Formspree 或 Web3Forms 的網址後，訪客才會看到留言表單。</p>'}</div>`
+            : `<form id="mf" class="mf"><input name="name" placeholder="${ph('msgPhName', '你的名字')}" required maxlength="60"><input name="email" type="email" placeholder="${ph('msgPhEmail', '你的 E-mail（我會用它回覆你）')}" required maxlength="120"><textarea name="message" rows="5" placeholder="${ph('msgPhText', '想對我說的話…')}" required maxlength="3000"></textarea><input name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn pri" style="justify-self:start">${esc(s.msgBtn || '送出留言')}</button></form>`;
+          return `<div class="fm-col ${mz ? 'fm-boxed' : ''}" id="z-msg" style="${mz}"><h2 class="rvh" style="margin-bottom:10px"><span ${E('msgTitle', '留言區標題')}>${esc(s.msgTitle || (EDIT ? '' : '留言給我'))}</span></h2>${s.msgLead || EDIT ? `<p class="lead" ${E('msgLead', '簡短說明（可留空）')}>${esc(s.msgLead)}</p>` : ''}${body}</div>`;
+        }
+
+        /* 常見問題（左）＋ 留言板（右）同一區 */
+        function faqMsg() {
+          const s = S.site,
+            f = faq(),
+            m = msgForm();
+          if (!f && !m) return '';
+          return `<section class="zone" id="z-faqmsg" style="${zs((s.zones || {}).faq)}"><div class="wrap"><div class="fm-grid ${f && m ? '' : 'solo'}">${f}${m}</div></div></section>`;
         }
 
         function faq() {
           const s = S.site,
             q = s.faq || (s.faq = []);
           if (!EDIT && !q.some((x) => x.q.trim())) return '';
-          return `<section class="zone" id="z-faq" style="${zs((s.zones || {}).faq)}"><div class="wrap"><div class="faqw"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
+          return `<div class="fm-col faqw" id="z-faq"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
  ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><button class="btn sm" data-act="qmv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="qmv" data-k="${k}" data-d="1">↓</button></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
- ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div></div></section>`;
+ ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div>`;
         }
 
         /* ---------- 主題配色（直接自由選色，選好即儲存） ---------- */
@@ -4555,7 +4610,7 @@
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
  ${qbar}
- </div></section>${games()}${reviews()}${faq()}${msgForm()}${footer()}`;
+ </div></section>${games()}${reviews()}${faqMsg()}${footer()}`;
         }
 
         function detail(i) {
@@ -6132,13 +6187,13 @@ ${inqQuoteHtml()}
             });
             if (!r.ok) throw new Error();
             f.reset();
-            toast('留言已送出，謝謝你！');
+            toast(S.site.msgOk || '留言已送出，謝謝你！');
             ev('message-sent');
           } catch (x) {
             toast('送出失敗，請稍後再試或直接寄信');
           }
           btn.disabled = false;
-          btn.textContent = '送出留言';
+          btn.textContent = S.site.msgBtn || '送出留言';
         });
         document.addEventListener('click', (e) => {
           const el = e.target.closest?.('[data-ev]');
@@ -6338,8 +6393,8 @@ ${inqQuoteHtml()}
             '網站與按鈕特效設定',
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('自訂 Google 字體名稱（例如：jf openhuninn、Cubic 11）', `<div class="row"><input id="cfn" placeholder="輸入字體名稱" style="flex:1"><button type="button" class="btn sm" id="cfa">加入</button></div><div id="cfl" class="hint" style="margin:6px 0 0"></div>`)}
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
- <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題區')}${zrow('msg', '留言區')}${zrow('foot', '頁尾')}</div>
- ${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
+ <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題＋留言區（整區底色）')}${zrow('msg', '留言欄卡片底色（可不選）')}${zrow('foot', '頁尾')}</div>
+ ${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
             (d) => {
@@ -6352,6 +6407,7 @@ ${inqQuoteHtml()}
               });
               s.formUrl = v('formUrl');
               s.formKey = v('formKey');
+              s.msgOk = v('msgOk') || '留言已送出，謝謝你！';
               const lines = (n) =>
                 $(`[name=${n}]`, d)
                   .value.split('\n')
