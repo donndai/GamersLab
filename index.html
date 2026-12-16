@@ -682,347 +682,6 @@
       }
       .cov {
         aspect-ratio: 16/10;
-        background: var(--deep) center/color: var(--danger);
-        border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
-      }
-      .btn.dg:hover {
-        background: color-mix(in srgb, var(--danger) 10%, var(--card));
-        border-color: var(--danger);
-      }
-      .btn.sm {
-        min-height: 30px;
-        padding: 0 11px;
-        font-size: var(--fs-sm);
-      }
-
-      .cta {
-        display: flex;
-        width: 100%;
-        margin-top: 30px;
-        padding: 16px 24px;
-        background: var(--cta);
-        border: 1px solid color-mix(in srgb, var(--cta) 70%, #fff);
-        color: var(--navy);
-        font: 700 var(--fs-xl) var(--sans);
-        letter-spacing: 0.08em;
-        box-shadow: 0 6px 20px color-mix(in srgb, var(--cta) 30%, transparent);
-      }
-      .cta:hover {
-        transform: translateY(-2px);
-        filter: brightness(1.04);
-        box-shadow: 0 10px 26px color-mix(in srgb, var(--cta) 42%, transparent);
-      }
-      .cta .ar {
-        display: inline-block;
-        transition: transform 0.2s;
-      }
-      .cta:hover .ar {
-        transform: translateX(8px);
-      }
-
-      .link.lk {
-        height: 42px;
-        min-height: 42px;
-        padding: 0 20px;
-        justify-content: center;
-        text-align: center;
-        background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 12%, var(--card)), var(--card));
-        border: 1px solid color-mix(in srgb, var(--ac) 48%, var(--line));
-        border-left: 3px solid var(--ac);
-        color: var(--ink);
-        font-weight: 700;
-        box-shadow: 0 3px 10px rgba(35, 44, 51, 0.08);
-      }
-      a.link.lk,
-      button.link.lk {
-        cursor: pointer;
-      }
-      a.link.lk:hover,
-      button.link.lk:hover {
-        transform: translateY(-2px);
-        background: var(--ac);
-        border-color: var(--ac);
-        border-left-color: var(--cta);
-        color: var(--on-ac);
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--ac) 32%, transparent);
-      }
-      a.link.lk:hover span,
-      button.link.lk:hover span {
-        color: #ffffff;
-      }
-      .link.lk2 {
-        background: var(--lb, var(--card));
-        color: var(--lc, inherit);
-        border-color: var(--lbd, var(--line));
-      }
-      .link.lk2:hover {
-        filter: brightness(0.95);
-        border-color: var(--lbd, var(--ac));
-      }
-      .link .lt {
-        font-weight: 700;
-        color: inherit;
-        margin: 0;
-        white-space: nowrap;
-      }
-      .link span {
-        color: inherit;
-        margin-right: 2px;
-        white-space: nowrap;
-      }
-      .link.row {
-        height: auto;
-        min-height: 46px;
-        padding: 8px 12px;
-        justify-content: flex-start;
-        text-align: left;
-        background: var(--card);
-        color: var(--ink);
-        border-left: 1px solid var(--line);
-        font-weight: 400;
-      }
-
-      /* 按鈕特效 */
-      body.fx-shine .btn::after,
-      body.fx-shine .cta::after,
-      body.fx-shine .link.lk::after,
-      body.fx-shine .fchips button::after {
-        content: '';
-        position: absolute;
-        top: -20%;
-        left: -120%;
-        width: 55%;
-        height: 140%;
-        background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-        transform: skewX(-20deg);
-        pointer-events: none;
-        transition: left 0.5s ease;
-      }
-      body.fx-shine .btn:hover::after,
-      body.fx-shine .cta:hover::after,
-      body.fx-shine .link.lk:hover::after,
-      body.fx-shine .fchips button:hover::after {
-        left: 140%;
-      }
-      body.fx-shine .cta::after {
-        animation: hudShine 3.4s infinite;
-      }
-      @keyframes hudShine {
-        0%,
-        62% {
-          left: -120%;
-        }
-        100% {
-          left: 140%;
-        }
-      }
-      body.fx-glow .btn.pri,
-      body.fx-glow .cta {
-        animation: hudGlow 2.6s ease-in-out infinite;
-      }
-      body.fx-glow .btn:hover,
-      body.fx-glow .link.lk:hover {
-        box-shadow: 0 0 12px color-mix(in srgb, var(--ac) 36%, transparent);
-      }
-      @keyframes hudGlow {
-        0%,
-        100% {
-          box-shadow: 0 4px 12px color-mix(in srgb, var(--ac) 26%, transparent);
-        }
-        50% {
-          box-shadow: 0 4px 18px color-mix(in srgb, var(--cta) 42%, transparent);
-        }
-      }
-      body.fx-press .btn:active,
-      body.fx-press .cta:active,
-      body.fx-press .link.lk:active,
-      body.fx-press .fchips button:active {
-        transform: scale(0.96) translateY(1px);
-      }
-      body.fx-corner .btn::before,
-      body.fx-corner .cta::before,
-      body.fx-corner .link.lk::before {
-        content: '';
-        position: absolute;
-        inset: 3px;
-        border: 1px solid transparent;
-        background:
-          linear-gradient(to right, var(--cta) 6px, transparent 6px) 0 0 / 100% 1.5px no-repeat,
-          linear-gradient(to bottom, var(--cta) 6px, transparent 6px) 0 0 / 1.5px 100% no-repeat,
-          linear-gradient(to left, var(--cta) 6px, transparent 6px) 100% 100% / 100% 1.5px no-repeat,
-          linear-gradient(to top, var(--cta) 6px, transparent 6px) 100% 100% / 1.5px 100% no-repeat;
-        pointer-events: none;
-        opacity: 0.85;
-      }
-      body.fx-corner .cta::before {
-        background:
-          linear-gradient(to right, var(--navy) 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
-          linear-gradient(to bottom, var(--navy) 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
-          linear-gradient(to left, var(--navy) 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
-          linear-gradient(to top, var(--navy) 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .cta,
-        .btn,
-        .fchips button,
-        .link.lk {
-          animation: none !important;
-          transition: none !important;
-        }
-      }
-
-      .bar {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-      }
-      .bar .sp {
-        flex: 1;
-      }
-      .seg {
-        display: inline-flex;
-        background: var(--soft);
-        border-radius: var(--r);
-        padding: 3px;
-      }
-      .seg button {
-        border: 0;
-        background: none;
-        color: var(--mut);
-        padding: 5px 14px;
-        border-radius: var(--r);
-        font: 500 var(--fs-sm) var(--sans);
-        cursor: pointer;
-        letter-spacing: 0.03em;
-        transition: all 0.15s;
-      }
-      .seg button.on {
-        background: var(--ac);
-        color: var(--on-ac);
-        box-shadow: 0 1px 4px rgba(35, 44, 51, 0.16);
-      }
-
-      .fchips {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-      }
-      .fchips button {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        background: color-mix(in srgb, var(--soft) 65%, var(--card));
-        color: var(--ink);
-        border-radius: var(--r);
-        padding: 5px 14px;
-        font: 500 var(--fs-sm) var(--sans);
-        letter-spacing: 0.02em;
-        cursor: pointer;
-        transition:
-          transform 0.14s ease,
-          border-color 0.16s ease,
-          background-color 0.16s ease,
-          color 0.16s ease,
-          box-shadow 0.16s ease;
-      }
-      .fchips button:hover {
-        border-color: var(--ac);
-        background: color-mix(in srgb, var(--ac) 11%, var(--card));
-        color: var(--ink);
-        transform: translateY(-1px);
-      }
-      .fchips button.on {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-        box-shadow:
-          inset 0 -2px 0 var(--cta),
-          0 2px 6px rgba(35, 44, 51, 0.14);
-      }
-
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: var(--fs-xs);
-        font-weight: 500;
-        line-height: 1.45;
-        padding: 2px 10px;
-        border-radius: var(--r);
-        color: #ffffff;
-        background: var(--tag);
-        border: 1px solid color-mix(in srgb, var(--ac) 65%, var(--tag));
-        letter-spacing: 0.03em;
-        margin: 0 5px 4px 0;
-      }
-      .tag::before {
-        content: '';
-        width: 5px;
-        height: 5px;
-        transform: rotate(45deg);
-        background: var(--cta);
-      }
-
-      /* 遊戲 UI 風格服務卡片 */
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-        gap: 16px;
-        padding-bottom: 50px;
-      }
-      .card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        border-bottom: 3px solid color-mix(in srgb, var(--ac) 78%, var(--line));
-        border-radius: var(--r-lg);
-        overflow: hidden;
-        background: var(--card);
-        box-shadow: var(--sh1);
-        transition:
-          transform 0.18s ease,
-          box-shadow 0.2s ease,
-          border-color 0.2s ease;
-      }
-      .card::before {
-        content: '';
-        position: absolute;
-        top: 6px;
-        left: 6px;
-        width: 8px;
-        height: 8px;
-        border-top: 1.5px solid rgba(255, 255, 255, 0.55);
-        border-left: 1.5px solid rgba(255, 255, 255, 0.55);
-        pointer-events: none;
-        z-index: 2;
-      }
-      .card::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 13px;
-        height: 13px;
-        background: linear-gradient(225deg, color-mix(in srgb, var(--cta) 78%, #fff) 50%, transparent 52%);
-        pointer-events: none;
-        z-index: 2;
-      }
-      .card:hover {
-        transform: translateY(-3px);
-        border-color: color-mix(in srgb, var(--ac) 65%, var(--line));
-        border-bottom-color: var(--cta);
-        box-shadow: var(--sh2);
-      }
-      .card .cl {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-      }
-      .cov {
-        aspect-ratio: 16/10;
         background: var(--deep) center/cover;
         display: flex;
         align-items: center;
@@ -1607,8 +1266,8 @@
 
       .board {
         position: relative;
-        min-height: clamp(240px, 36vh, 320px);
-        max-height: 440px;
+        min-height: clamp(184px, calc(36vh - 56px), 264px);
+        max-height: 384px;
         display: flex;
         flex-direction: column;
         border-top: 3px solid var(--ac);
@@ -3089,6 +2748,69 @@
         body.is-edit #cartfab {
           bottom: 140px;
         }
+        /* 已登入但在預覽時，編輯工具列放在底部操作列上方 */
+        body.has-dock:not(.is-edit) .dock {
+          bottom: calc(var(--md-h) + 10px + env(safe-area-inset-bottom, 0px));
+        }
+        body.has-dock:not(.is-edit) {
+          padding-bottom: calc(var(--md-h) + 76px + env(safe-area-inset-bottom, 0px));
+        }
+        body.has-dock:not(.is-edit) #cartfab {
+          bottom: calc(var(--md-h) + 84px + env(safe-area-inset-bottom, 0px));
+        }
+        body.has-dock.has-pn:not(.is-edit) #cartfab {
+          bottom: calc(var(--md-h) + 156px + env(safe-area-inset-bottom, 0px));
+        }
+        body.has-dock.has-pn:not(.is-edit) .pn.fix {
+          bottom: calc(var(--md-h) + 72px + env(safe-area-inset-bottom, 0px));
+        }
+      }
+
+      /* 手機版布告欄：預設收合，點文字展開 */
+      .bd-hint,
+      .bd-fold {
+        display: none;
+      }
+      @media (max-width: 999px) {
+        .board.bd-col {
+          max-height: none;
+        }
+        .board.bd-col .bp {
+          max-height: 150px;
+          overflow: hidden;
+          cursor: pointer;
+          -webkit-mask-image: linear-gradient(#000 55%, transparent);
+          mask-image: linear-gradient(#000 55%, transparent);
+        }
+        .board.bd-open {
+          max-height: none;
+        }
+        .board.bd-open .bp {
+          max-height: none;
+          overflow: visible;
+        }
+        .bd-col .bd-hint {
+          display: block;
+          flex: none;
+          text-align: center;
+          padding: 0 16px 8px;
+          font-size: var(--fs-sm);
+          font-weight: 700;
+          color: var(--ac);
+          cursor: pointer;
+        }
+        .bd-open .bd-fold {
+          display: block;
+          flex: none;
+          margin: 0 auto 8px;
+          padding: 6px 18px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: transparent;
+          color: var(--ac);
+          font: 700 var(--fs-sm) var(--sans);
+          cursor: pointer;
+        }
       }
     </style>
   </head>
@@ -3123,6 +2845,7 @@
             (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
           );
 
+        let bdOpen = false;
         let ntab = 0,
           S,
           GHc = null,
@@ -4255,7 +3978,11 @@
           const s = S.site,
             f = s.foot || (s.foot = { title: '', desc: '', copy: '', logo: '', links: [] }),
             z = (s.zones || {}).foot,
-            login = GHc ? '' : '<div class="foot"><button data-act="login">管理此網站</button></div>';
+            login = GHc
+              ? EDIT
+                ? ''
+                : '<div class="foot"><button data-act="mode">進入編輯器</button></div>'
+              : '<div class="foot"><button data-act="login">管理此網站</button></div>';
           if (!EDIT && !(f.title || f.desc || f.copy || f.logo || f.links.length))
             return `<div class="wrap">${login}</div>`;
           const lk = f.links
@@ -4668,7 +4395,7 @@
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp">${boardContent}</div>${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。可在「網站與按鈕特效設定」調整按鈕特效。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
@@ -5247,6 +4974,7 @@
         function dock() {
           const d = $('.dock');
           if (!d) return;
+          document.body.classList.toggle('has-dock', !!GHc);
           if (!GHc) {
             d.hidden = true;
             return;
@@ -5254,7 +4982,7 @@
           d.hidden = false;
           const mb = DSIZE / 1048576,
             cls = mb > 3 ? 'bad' : mb > 1.5 ? 'warn' : '';
-          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
         }
 
         /* ---------- 互動 ---------- */
@@ -5545,6 +5273,15 @@
               touch();
               R();
             }
+          } else if (a === 'bdopen') {
+            if (!matchMedia('(max-width: 999px)').matches || e.target.closest('a')) return;
+            bdOpen = true;
+            R();
+          } else if (a === 'bdfold') {
+            bdOpen = false;
+            R();
+            const bd = $('.board');
+            if (bd) scrollTo({ top: Math.max(0, bd.getBoundingClientRect().top + scrollY - 70), behavior: 'instant' });
           } else if (a === 'ntab') {
             ntab = +b.dataset.k;
             R();
@@ -5610,7 +5347,24 @@
           } else if (a === 'undo') hgo(-1);
           else if (a === 'redo') hgo(1);
           else if (a === 'hist') histDlg();
-          else if (a === 'bkdl') {
+          else if (a === 'bkcloud') {
+            if (!confirm('這會放棄這台瀏覽器裡所有尚未上傳的修改，改載入 GitHub 上目前的版本。確定？')) return;
+            try {
+              const g = await ghGet();
+              if (!g || !Array.isArray(g.items)) return toast('GitHub 上找不到 data.json');
+              S = norm(g);
+              DIRTY = false;
+              try {
+                localStorage.removeItem('sv-dirty');
+                localStorage.setItem('sv-state', JSON.stringify(S));
+              } catch (x) {}
+              hpush(JSON.stringify(S));
+              R();
+              toast('已載入 GitHub 上的版本');
+            } catch (x) {
+              toast(x.message);
+            }
+          } else if (a === 'bkdl') {
             const t = new Date(),
               p2 = (n) => String(n).padStart(2, '0'),
               name = `網站備份-${t.getFullYear()}${p2(t.getMonth() + 1)}${p2(t.getDate())}-${p2(t.getHours())}${p2(t.getMinutes())}.json`,
@@ -6377,6 +6131,11 @@
             cached = localStorage.getItem('sv-state');
             DIRTY = !!localStorage.getItem('sv-dirty');
           } catch (e) {}
+          /* 沒登入的人（包含登出後的自己）一律看 data.json，不使用這台瀏覽器留下的舊草稿 */
+          if (!GHc) {
+            cached = null;
+            DIRTY = false;
+          }
           if (cached) {
             try {
               S = norm(JSON.parse(cached));
