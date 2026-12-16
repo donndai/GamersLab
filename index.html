@@ -2812,6 +2812,155 @@
           cursor: pointer;
         }
       }
+
+      /* 洽詢合作表單 */
+      .sh-p.inq-p {
+        width: min(520px, 100vw);
+      }
+      .inq-f {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .inq {
+        display: grid;
+        gap: 18px;
+        align-content: start;
+      }
+      .iq-q {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--ac);
+        border-radius: var(--r);
+        background: var(--card);
+        padding: 12px 14px;
+        font-size: var(--fs-sm);
+      }
+      .iq-qh {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--ac);
+      }
+      .iq-edit {
+        border: 0;
+        background: none;
+        color: var(--mut);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .iq-g {
+        margin-top: 8px;
+      }
+      .iq-l {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 2px 0;
+      }
+      .iq-g > b {
+        display: block;
+      }
+      .iq-t {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        font-size: var(--fs-md);
+        font-weight: 700;
+      }
+      .iq-s {
+        display: grid;
+        gap: 12px;
+      }
+      .iq-s h4 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: var(--fs-md);
+      }
+      .iq-s h4 i {
+        font-style: normal;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--ac);
+        color: var(--on-ac);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+      .inq label {
+        display: grid;
+        gap: 5px;
+        font-size: var(--fs-sm);
+        color: var(--mut);
+      }
+      .inq label em {
+        color: #d9534f;
+        font-style: normal;
+      }
+      .inq input:not([type='checkbox']),
+      .inq select,
+      .inq textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--ink);
+        font: 400 16px/1.5 var(--sans);
+      }
+      .inq input:focus,
+      .inq select:focus,
+      .inq textarea:focus {
+        outline: 2px solid var(--ac);
+        outline-offset: 1px;
+      }
+      .inq textarea {
+        resize: vertical;
+      }
+      .inq label.iq-ck {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: var(--ink);
+        font-size: var(--fs-md);
+        cursor: pointer;
+      }
+      .iq-ck input {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin-top: 3px;
+        accent-color: var(--ac);
+      }
+      .iq-ok {
+        text-align: center;
+        padding-top: 40px;
+      }
+      .iq-okm {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: var(--ac);
+        color: var(--on-ac);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+      }
+      @media (max-width: 640px) {
+        .sh-p.inq-p {
+          max-height: 92vh;
+        }
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -2920,6 +3069,8 @@
             msgTitle: '留言給我',
             formUrl: '',
             formKey: '',
+            inqTypes: ['RPG', '動作／冒險', '策略／模擬', '益智／休閒', '視覺小說／AVG', '音樂／節奏', '其他'],
+            inqStages: ['構想／企劃中', '前期製作（原型）', '製作中', '測試中／即將上市', '已上市（營運／更新）', '其他'],
             foot: {
               title: '遊人工作室',
               desc: "Gamer's Lab",
@@ -4735,7 +4886,7 @@
               .join(''),
             off = c.lines.length ? '' : 'disabled';
           $('#cartsheet .sh-p').innerHTML =
-            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row"><button type="button" class="btn pri" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
+            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${S.site.formUrl ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}<button type="button" class="btn ${S.site.formUrl ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
         }
         function openSheet() {
           ensureSheet();
@@ -4751,10 +4902,12 @@
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeSheet();
+            closeInq();
             closeMobileDrawer();
           }
         });
         addEventListener('hashchange', () => {
+          closeInq();
           closeSheet();
           closeMobileDrawer();
         });
@@ -4791,6 +4944,161 @@
             t.remove();
           }
         }
+        /* ---------- 洽詢合作表單（帶入報價單，送出後整理成 E-mail） ---------- */
+        const INQ = { name: '', email: '', company: '', game: '', gtype: '', stage: '', need: '', when: '', extra: '', agree: false };
+        function ensureInq() {
+          if ($('#inqsheet')) return;
+          const sh = document.createElement('div');
+          sh.id = 'inqsheet';
+          sh.className = 'sheet';
+          sh.hidden = true;
+          sh.innerHTML =
+            '<div class="sh-bg" data-act="inqclose"></div><aside class="sh-p inq-p" role="dialog" aria-modal="true" aria-label="洽詢合作"></aside>';
+          document.body.appendChild(sh);
+        }
+        function inqQuoteHtml() {
+          const c = calc(),
+            grp = {};
+          c.lines.forEach((l) => (grp[l.sid] = grp[l.sid] || []).push(l));
+          const rows = Object.keys(grp)
+            .map(
+              (sid) =>
+                `<div class="iq-g"><b>${esc(grp[sid][0].title)}</b>${grp[sid]
+                  .map(
+                    (l) =>
+                      `<div class="iq-l"><span>${esc(l.name)}${l.canQty ? ` ×${l.qty}` : ''}</span><b>${money(l.sub)}</b></div>`,
+                  )
+                  .join('')}</div>`,
+            )
+            .join('');
+          const dsc = c.discs
+            .filter((x) => x.amount)
+            .map((x) => `<div class="iq-l"><span>折扣：${esc(x.d.name)}</span><b>−${money(x.amount)}</b></div>`)
+            .join('');
+          return `<div class="iq-q"><div class="iq-qh"><span>你選擇的方案與報價</span><button type="button" class="iq-edit" data-act="inqback">修改項目</button></div>${rows}${dsc}<div class="iq-l iq-t"><span>預估總額</span><b>${money(c.total)}</b></div></div>`;
+        }
+        function renderInq() {
+          const s = S.site,
+            opts = (arr, cur) =>
+              `<option value="">請選擇（可不填）</option>${(arr || [])
+                .map((o) => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o)}</option>`)
+                .join('')}`,
+            brand = esc(s.brand || s.title || '本工作室');
+          $('#inqsheet .sh-p').innerHTML = `<div class="sh-h"><h3>洽詢合作</h3><button type="button" class="x" data-act="inqclose" aria-label="關閉">✕</button></div>
+<form id="inqf" class="inq-f" autocomplete="on">
+<div class="sh-b inq">
+${inqQuoteHtml()}
+<div class="iq-s"><h4><i>1</i>聯絡方式</h4>
+<label><span>姓名／稱呼 <em>*</em></span><input name="name" required maxlength="60" autocomplete="name" value="${esc(INQ.name)}"></label>
+<label><span>Email <em>*</em></span><input name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" value="${esc(INQ.email)}"></label>
+<label>公司／團隊名稱<input name="company" maxlength="80" autocomplete="organization" value="${esc(INQ.company)}"></label></div>
+<div class="iq-s"><h4><i>2</i>遊戲專案資訊</h4>
+<label>遊戲名稱<input name="game" maxlength="80" value="${esc(INQ.game)}"></label>
+<label>遊戲類型<select name="gtype">${opts(s.inqTypes, INQ.gtype)}</select></label>
+<label>目前開發階段<select name="stage">${opts(s.inqStages, INQ.stage)}</select></label></div>
+<div class="iq-s"><h4><i>3</i>委託需求</h4>
+<label>希望協助的內容<textarea name="need" rows="5" maxlength="3000" placeholder="請描述想委託的內容、風格或目標…">${esc(INQ.need)}</textarea></label>
+<label>預計希望完成的時間<input name="when" maxlength="120" placeholder="例如：2027 年 3 月前" value="${esc(INQ.when)}"></label>
+<label>補充資訊／參考網址<textarea name="extra" rows="3" maxlength="2000">${esc(INQ.extra)}</textarea></label></div>
+<input name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+<label class="iq-ck"><input type="checkbox" name="agree" required ${INQ.agree ? 'checked' : ''}><span>我確認以上資訊可供${brand}聯繫及評估本次委託。</span></label>
+</div>
+<div class="sh-f"><button type="submit" class="btn pri" style="width:100%">送出洽詢</button></div>
+</form>`;
+        }
+        function openInq() {
+          ensureInq();
+          renderInq();
+          $('#inqsheet').hidden = false;
+          document.body.classList.add('sheet-open');
+        }
+        function closeInq() {
+          const sh = $('#inqsheet');
+          if (sh) sh.hidden = true;
+          document.body.classList.remove('sheet-open');
+        }
+        function inqMessage(v) {
+          const s = S.site,
+            c = calc(),
+            brand = s.brand || s.title || '',
+            ln = [],
+            F = (k, x) => {
+              x = (x || '').trim();
+              if (x.includes('\n')) ln.push(`${k}：`, x);
+              else ln.push(`${k}：${x || '（未填）'}`);
+            };
+          ln.push(`【報價洽詢】${brand}`, '', '■ 聯絡方式');
+          F('姓名／稱呼', v.name);
+          F('Email', v.email);
+          F('公司／團隊名稱', v.company);
+          ln.push('', '■ 遊戲專案資訊');
+          F('遊戲名稱', v.game);
+          F('遊戲類型', v.gtype);
+          F('目前開發階段', v.stage);
+          ln.push('', '■ 委託需求');
+          F('希望協助的內容', v.need);
+          F('預計希望完成的時間', v.when);
+          F('補充資訊／參考網址', v.extra);
+          ln.push('', '■ 選擇的方案與報價');
+          let last = '';
+          c.lines.forEach((l) => {
+            if (l.sid !== last) ln.push(`【${l.title}】`);
+            last = l.sid;
+            ln.push(`  ${l.name}${l.canQty ? ` ×${l.qty}` : ''}　${money(l.sub)}`);
+          });
+          c.discs.filter((x) => x.amount).forEach((x) => ln.push(`折扣：${x.d.name}　−${money(x.amount)}`));
+          ln.push(`預估總額：${money(c.total)}`);
+          if (s.quoteNote) ln.push(s.quoteNote);
+          ln.push('', `☑ 我確認以上資訊可供${brand}聯繫及評估本次委託。`, '');
+          ln.push(`送出時間：${new Date().toLocaleString('zh-TW', { hour12: false })}`);
+          ln.push(`來源頁面：${location.href}`);
+          return ln.join('\n');
+        }
+        document.addEventListener('input', (e) => {
+          const t = e.target;
+          if (!t.form || t.form.id !== 'inqf' || !t.name || !(t.name in INQ)) return;
+          INQ[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+        });
+        document.addEventListener('change', (e) => {
+          const t = e.target;
+          if (t.form && t.form.id === 'inqf' && t.name in INQ) INQ[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+        });
+        document.addEventListener('submit', async (e) => {
+          if (e.target.id !== 'inqf') return;
+          e.preventDefault();
+          const f = e.target,
+            fd = new FormData(f);
+          if (fd.get('botcheck')) return;
+          if (!calc().lines.length) return toast('試算單是空的，請先選擇項目');
+          const v = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x])),
+            btn = $('button[type=submit]', f),
+            out = new FormData();
+          if (!v.name || !v.email) return toast('請填寫姓名與 Email');
+          const total = calc().total,
+            subject = `【報價洽詢】${v.game || v.name}｜預估 ${money(total)}`;
+          out.append('name', v.name);
+          out.append('email', v.email);
+          out.append('_subject', subject);
+          out.append('message', inqMessage(v));
+          if (S.site.formKey) {
+            out.append('access_key', S.site.formKey);
+            out.append('subject', subject);
+            out.append('from_name', v.name);
+          }
+          btn.disabled = true;
+          btn.textContent = '送出中…';
+          try {
+            const r = await fetch(S.site.formUrl, { method: 'POST', body: out, headers: { Accept: 'application/json' } });
+            if (!r.ok) throw new Error();
+            ev('inquiry-sent');
+            Object.keys(INQ).forEach((k) => (INQ[k] = k === 'agree' ? false : ''));
+            $('#inqsheet .sh-p').innerHTML = `<div class="sh-h"><h3>洽詢合作</h3><button type="button" class="x" data-act="inqclose" aria-label="關閉">✕</button></div><div class="sh-b inq iq-ok"><div class="iq-okm">✓</div><h3>已送出，謝謝你！</h3><p>我們收到你的洽詢與報價內容了，會盡快用 Email（${esc(v.email)}）與你聯繫。</p><button type="button" class="btn pri" data-act="inqclose">關閉</button></div>`;
+          } catch (x) {
+            toast('送出失敗，請稍後再試，或直接用 E-mail 聯絡');
+            btn.disabled = false;
+            btn.textContent = '送出洽詢';
+          }
+        });
         function discDlg() {
           let w = clone(S.site.discounts || []);
           const sel = (cur, opts) =>
@@ -5446,6 +5754,14 @@
               CART = { items: {}, discounts: [] };
               cartChanged();
             }
+          } else if (a === 'inquire') {
+            if (!calc().lines.length) return toast('請先選擇要報價的項目');
+            closeSheet();
+            openInq();
+          } else if (a === 'inqclose') closeInq();
+          else if (a === 'inqback') {
+            closeInq();
+            openSheet();
           } else if (a === 'cartopen') openSheet();
           else if (a === 'cartclose') closeSheet();
           else if (a === 'cpdf') printQuote('cart');
@@ -6023,7 +6339,7 @@
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('自訂 Google 字體名稱（例如：jf openhuninn、Cubic 11）', `<div class="row"><input id="cfn" placeholder="輸入字體名稱" style="flex:1"><button type="button" class="btn sm" id="cfa">加入</button></div><div id="cfl" class="hint" style="margin:6px 0 0"></div>`)}
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
  <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題區')}${zrow('msg', '留言區')}${zrow('foot', '頁尾')}</div>
- ${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
+ ${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
             (d) => {
@@ -6036,6 +6352,13 @@
               });
               s.formUrl = v('formUrl');
               s.formKey = v('formKey');
+              const lines = (n) =>
+                $(`[name=${n}]`, d)
+                  .value.split('\n')
+                  .map((x) => x.trim())
+                  .filter(Boolean);
+              s.inqTypes = lines('inqTypes');
+              s.inqStages = lines('inqStages');
               s.analytics = { type: v('antype'), id: v('anid') };
               touch();
               R();
