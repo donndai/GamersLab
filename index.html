@@ -3915,7 +3915,7 @@
             q = s.faq || (s.faq = []);
           if (!EDIT && !q.some((x) => x.q.trim())) return '';
           return `<div class="fm-col faqw" id="z-faq"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
- ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><button class="btn sm" data-act="qmv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="qmv" data-k="${k}" data-d="1">↓</button></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
+ ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><button class="btn sm" data-act="qmv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="qmv" data-k="${k}" data-d="1">↓</button></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq" name="faq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
  ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div>`;
         }
 
@@ -5107,6 +5107,20 @@
           lastFocus = null;
           if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true });
         }
+        /* 常見問題：展開一題時，其他題自動收起（舊瀏覽器不支援 name 手風琴時的備援） */
+        document.addEventListener(
+          'toggle',
+          (e) => {
+            const d = e.target;
+            if (!d.matches || !d.matches('details.fq') || !d.open) return;
+            $$('details.fq[open]').forEach((o) => o !== d && (o.open = false));
+            requestAnimationFrame(() => {
+              const top = d.getBoundingClientRect().top;
+              if (top < 70 || top > innerHeight * 0.8) d.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            });
+          },
+          true,
+        );
         function openSheet() {
           ensureSheet();
           renderSheet();
