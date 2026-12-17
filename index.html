@@ -19,6 +19,8 @@
       content="遊人工作室（Gamer's Lab）的遊戲開發陪跑計畫：遊戲測試、歌曲演唱、社群宣傳等服務與報價。"
     />
     <link rel="icon" href="favicon.png" />
+    <meta name="description" content="遊戲測試、歌曲演唱、社群宣傳等服務與報價。" />
+    <link rel="canonical" href="https://donndai.github.io/GamersLab/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="遊戲開發陪跑計畫｜遊人工作室" />
     <meta property="og:description" content="遊戲測試、歌曲演唱、社群宣傳等服務與報價。" />
@@ -3029,6 +3031,39 @@
       body.fx-fade {
         animation: siteFadeIn var(--fx-ms, 800ms) ease-out both;
       }
+
+      /* 手機：加大點擊區域（至少約 44px） */
+      .sh-p:focus,
+      .md-p:focus {
+        outline: none;
+      }
+      @media (max-width: 999px) {
+        body:not(.is-edit) .back {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+        }
+        body:not(.is-edit) .btn {
+          min-height: 44px;
+        }
+        body:not(.is-edit) button.ock {
+          min-height: 44px;
+        }
+        body:not(.is-edit) button[data-act='view'] {
+          min-height: 40px;
+          padding-inline: 16px;
+        }
+        body:not(.is-edit) .bd-fold {
+          min-height: 44px;
+        }
+        body:not(.is-edit) .foot button {
+          min-height: 44px;
+          padding: 0 12px;
+        }
+        .mb-title {
+          height: 44px;
+        }
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3081,6 +3116,9 @@
             title: '遊戲開發陪跑計畫1.0（施工中）',
             lead: '本專案尚未正式啟動，內容僅供參考，有任何問題可以E-Mail詢問',
             btnFx: ['shine', 'press'],
+            seoTitle: '',
+            seoDesc: '',
+            seoImage: '',
             introFx: 'none',
             introMs: 800,
             listTitle: '服務項目',
@@ -3845,7 +3883,7 @@
                     : `<a class="fi gi${l.icon ? '' : ' tx'}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${esc(l.label)}" aria-label="${esc(l.label)}">${inner}</a>`;
                 })
                 .join('');
-              return `<article class="gc" style="${st}">${x.cover ? `<img class="gimg" src="${esc(x.cover)}" alt="" loading="lazy" decoding="async">` : ''}<div class="gt" ${E('gt', '遊戲名稱')} data-k="${gi}">${esc(x.title)}</div><div class="gd" ${E('gd', '遊戲簡介')} data-k="${gi}">${esc(x.text)}</div><div class="gl">${ls}${EDIT ? `<button class="fi gi" data-act="gladd" data-g="${gi}" title="新增連結">＋</button>` : ''}</div>
+              return `<article class="gc" style="${st}">${x.cover ? `<img class="gimg" src="${esc(x.cover)}" alt="${esc(x.title)}" loading="lazy" decoding="async">` : ''}<div class="gt" ${E('gt', '遊戲名稱')} data-k="${gi}">${esc(x.title)}</div><div class="gd" ${E('gd', '遊戲簡介')} data-k="${gi}">${esc(x.text)}</div><div class="gl">${ls}${EDIT ? `<button class="fi gi" data-act="gladd" data-g="${gi}" title="新增連結">＋</button>` : ''}</div>
   ${EDIT ? `<div class="gx"><button class="btn sm" data-act="gcover" data-g="${gi}">封面圖片</button>${x.cover ? `<button class="btn sm" data-act="gnocover" data-g="${gi}">移除封面</button>` : ''}<button class="btn sm" data-act="gcolor" data-g="${gi}">底色</button><button class="btn sm dg" data-act="gdel" data-g="${gi}">刪除</button></div>` : ''}</article>`;
             })
             .join('');
@@ -4059,11 +4097,13 @@
           renderMobileDrawer();
           $('#mdrawer').hidden = false;
           document.body.classList.add('drawer-open');
+          a11yOpen($('#mdrawer .md-p'));
         }
         function closeMobileDrawer() {
           const dr = $('#mdrawer');
           if (dr) dr.hidden = true;
           document.body.classList.remove('drawer-open');
+          a11yClose();
         }
 
         function renderThemeUI() {
@@ -4215,6 +4255,9 @@
           });
         }
 
+        function imgAlt(h, m, n) {
+          return esc((h || '圖片') + (n > 1 ? `（${m + 1}/${n}）` : ''));
+        }
         function footer() {
           const s = S.site,
             f = s.foot || (s.foot = { title: '', desc: '', copy: '', logo: '', links: [] }),
@@ -4238,7 +4281,7 @@
                   : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
             })
             .join('');
-          return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div>${f.info || EDIT ? `<div class="mid" ${E('f_info', '網站資訊（可填統一編號、地址、營業時間…，可多行）')}>${esc(f.info || '')}</div>` : ''}<div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
+          return `<footer class="zone ft" style="${zs(z, '')}"><div class="wrap"><div class="top"><div class="id">${f.logo ? `<img class="lg" src="${esc(f.logo)}" alt="${esc(f.title || S.site.brand || '')}">` : ''}<div>${f.title || EDIT ? `<h2 ${E('f_title', '頁尾標題')}>${esc(f.title)}</h2>` : ''}${f.desc || EDIT ? `<p class="ds" ${E('f_desc', '一句簡短說明')}>${esc(f.desc)}</p>` : ''}</div></div>${f.info || EDIT ? `<div class="mid" ${E('f_info', '網站資訊（可填統一編號、地址、營業時間…，可多行）')}>${esc(f.info || '')}</div>` : ''}<div class="ls">${lk}${EDIT ? '<button class="fi" data-act="fladd" title="新增連結">＋</button>' : ''}</div></div>
  ${EDIT ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-act="flogo">上傳標誌圖片</button>${f.logo ? '<button class="btn sm" data-act="nologo">移除標誌</button>' : ''}</div>` : ''}
  ${f.copy || EDIT ? `<hr><div class="cp" ${E('f_copy', '版權或補充文字')}>${esc(f.copy)}</div>` : ''}${login}</div></footer>`;
         }
@@ -4383,6 +4426,7 @@
         }
 
         function R() {
+          if (!S) return;
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
           applyBtnFx();
@@ -4392,7 +4436,10 @@
             it = id && itemOf(id),
             pid = !it && routePage(),
             pg = pid && pageOf(pid);
-          document.title = (it ? it.title + ' － ' : pg ? (pg.title || '分頁') + ' － ' : '') + S.site.title;
+          document.title =
+            it || pg
+              ? (it ? it.title : pg.title || '分頁') + ' － ' + S.site.title
+              : S.site.seoTitle || S.site.title;
           $('#app').innerHTML =
             (it
               ? dhead(it) + detail(it) + pnav(it) + footer()
@@ -4406,7 +4453,58 @@
           renderThemeUI();
           dock();
           updateMobileChrome();
+          applySeo();
           playIntro();
+        }
+        /* 把「網站與按鈕特效設定」裡的搜尋／分享資訊套用到 <head>（Google 看得到；LINE、Facebook 等只讀 index.html 內的靜態標籤） */
+        function applySeo() {
+          const st = S.site,
+            m = (key, val, prop) => {
+              if (!val) return;
+              let e = document.head.querySelector(`meta[${prop ? 'property' : 'name'}="${key}"]`);
+              if (!e) {
+                e = document.createElement('meta');
+                e.setAttribute(prop ? 'property' : 'name', key);
+                document.head.appendChild(e);
+              }
+              e.setAttribute('content', val);
+            },
+            base = location.origin + location.pathname,
+            sub = route() || routePage();
+          m('og:title', document.title, true);
+          m('twitter:title', document.title);
+          if (!sub) {
+            m('description', st.seoDesc);
+            m('og:description', st.seoDesc, true);
+            m('twitter:description', st.seoDesc);
+          }
+          if (st.seoImage) {
+            m('og:image', st.seoImage, true);
+            m('twitter:image', st.seoImage);
+          }
+          let cn = document.head.querySelector('link[rel="canonical"]');
+          if (!cn) {
+            cn = document.createElement('link');
+            cn.rel = 'canonical';
+            document.head.appendChild(cn);
+          }
+          cn.href = base;
+          m('og:url', base, true);
+          let ld = document.getElementById('ld-org');
+          if (!ld) {
+            ld = document.createElement('script');
+            ld.type = 'application/ld+json';
+            ld.id = 'ld-org';
+            document.head.appendChild(ld);
+          }
+          ld.textContent = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: st.brand || st.title,
+            url: base,
+            ...(st.seoDesc ? { description: st.seoDesc } : {}),
+            ...(st.seoImage ? { logo: st.seoImage } : {}),
+          });
         }
         let introDone = false;
         function playIntro() {
@@ -4538,7 +4636,7 @@
                 .map(
                   (x, k) =>
                     `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
-  ${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt=""><button data-act="pimgdel" data-pk="${at}" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
+  ${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="pimgdel" data-pk="${at}" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="pimgadd" data-pk="${at}" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除區塊</button></div></section>`,
                 )
@@ -4546,7 +4644,7 @@
             : visSecs
                 .map(
                   (x) =>
-                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}${
+                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u, m) => `<img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy">`).join('')}</div>` : ''}${
                       (x.links || []).some((l) => l.u)
                         ? `<ul class="slk">${x.links
                             .filter((l) => l.u)
@@ -4669,13 +4767,13 @@
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span>${esc(i.title)}</span></h1>
   <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${priceText(i) ? `<div><span>價格</span><span>${esc(priceText(i))}</span></div>` : ''}</div>
-  ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
+  ${i.cover ? `<img src="${esc(i.cover)}" alt="${esc(i.title)}" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
   ${
     secs.length
       ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
           .map(
             (x) =>
-              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${x.imgs.length ? `<div class="simg">${x.imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}${
+              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy">`).join('')}</div>` : ''}${
                 x.links.some((l) => l.u)
                   ? `<ul class="slk">${x.links
                       .filter((l) => l.u)
@@ -4696,7 +4794,7 @@
             x,
             k,
           ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
-  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt=""><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
+  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
           return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
@@ -4712,7 +4810,7 @@
  <div><span>方案介紹</span><div ${E('ii', '點這裡輸入方案介紹')}>${rich(i.intro)}</div></div>
  <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
  <div><span>價格</span><span ${E('ip', '留空＝自動顯示方案最低價')}>${esc(i.price)}</span></div></div>
- ${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
+ ${i.cover ? `<img src="${esc(i.cover)}" alt="${esc(i.title)}" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
  ${planEditor(i)}${selBlock(i)}
  ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
@@ -4992,16 +5090,35 @@
           $('#cartsheet .sh-p').innerHTML =
             `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${S.site.formUrl ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}<button type="button" class="btn ${S.site.formUrl ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
         }
+        /* 面板開啟時：背景設為 inert（鍵盤與讀屏軟體進不去）、焦點移進面板；關閉後還給原本的按鈕 */
+        let lastFocus = null;
+        const INERT_SEL = ['#app', '#mbar', '#mdock', '#cartfab'];
+        function a11yOpen(panel) {
+          if (!lastFocus) lastFocus = document.activeElement;
+          INERT_SEL.forEach((q) => $$(q).forEach((e) => e.setAttribute('inert', '')));
+          if (panel) {
+            panel.setAttribute('tabindex', '-1');
+            panel.focus({ preventScroll: true });
+          }
+        }
+        function a11yClose() {
+          INERT_SEL.forEach((q) => $$(q).forEach((e) => e.removeAttribute('inert')));
+          const f = lastFocus;
+          lastFocus = null;
+          if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true });
+        }
         function openSheet() {
           ensureSheet();
           renderSheet();
           $('#cartsheet').hidden = false;
           document.body.classList.add('sheet-open');
+          a11yOpen($('#cartsheet .sh-p'));
         }
         function closeSheet() {
           const sh = $('#cartsheet');
           if (sh) sh.hidden = true;
           document.body.classList.remove('sheet-open');
+          a11yClose();
         }
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
@@ -5202,11 +5319,13 @@ ${inqQuoteHtml()}
           renderInq();
           $('#inqsheet').hidden = false;
           document.body.classList.add('sheet-open');
+          a11yOpen($('#inqsheet .sh-p'));
         }
         function closeInq() {
           const sh = $('#inqsheet');
           if (sh) sh.hidden = true;
           document.body.classList.remove('sheet-open');
+          a11yClose();
         }
         function inqMessage(v) {
           const s = S.site,
@@ -5512,6 +5631,34 @@ ${inqQuoteHtml()}
           } else if (a === 'flt') {
             flt = b.dataset.id;
             R();
+          } else if (a === 'seocopy') {
+            const dlg = b.closest('dialog'),
+              g = (n) => $(`[name=${n}]`, dlg).value.trim(),
+              q = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'),
+              ti = g('seoTitle') || S.site.title || '',
+              ds = g('seoDesc'),
+              im = g('seoImage'),
+              out = [
+                `<title>${q(ti)}</title>`,
+                ds && `<meta name="description" content="${q(ds)}" />`,
+                `<meta property="og:title" content="${q(ti)}" />`,
+                ds && `<meta property="og:description" content="${q(ds)}" />`,
+                im && `<meta property="og:image" content="${q(im)}" />`,
+                im && `<meta name="twitter:image" content="${q(im)}" />`,
+              ]
+                .filter(Boolean)
+                .join('\n');
+            try {
+              await navigator.clipboard.writeText(out);
+            } catch (err) {
+              const ta = document.createElement('textarea');
+              ta.value = out;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            toast('已複製 SEO 標籤，請貼進 index.html 的 <head>，取代原本同名的標籤');
           } else if (a === 'copymail') {
             const mail = b.dataset.mail || '';
             try {
@@ -6537,7 +6684,8 @@ ${inqQuoteHtml()}
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('自訂 Google 字體名稱（例如：jf openhuninn、Cubic 11）', `<div class="row"><input id="cfn" placeholder="輸入字體名稱" style="flex:1"><button type="button" class="btn sm" id="cfa">加入</button></div><div id="cfl" class="hint" style="margin:6px 0 0"></div>`)}
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
  <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題＋留言區（整區底色）')}${zrow('msg', '留言欄卡片底色（可不選）')}${zrow('foot', '頁尾')}</div>
- ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${s.introFx === 'fade' ? '' : 'selected'}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">訪客每次打開網站時播放一次；儲存並上傳後，重新整理頁面就能看到。系統設為「減少動態效果」的裝置不會播放。</p>`)}${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
+ <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
+${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${s.introFx === 'fade' ? '' : 'selected'}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">訪客每次打開網站時播放一次；儲存並上傳後，重新整理頁面就能看到。系統設為「減少動態效果」的裝置不會播放。</p>`)}${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
             (d) => {
@@ -6548,6 +6696,9 @@ ${inqQuoteHtml()}
               ['page', 'top', 'list', 'games', 'rev', 'faq', 'msg', 'foot'].forEach((k) => {
                 z[k] = $(`[data-zon="${k}"]`, d).checked ? $(`[data-zc="${k}"]`, d).value : '';
               });
+              s.seoTitle = v('seoTitle');
+              s.seoDesc = v('seoDesc');
+              s.seoImage = v('seoImage');
               s.introFx = v('introFx') === 'fade' ? 'fade' : 'none';
               s.introMs = +v('introMs') || 800;
               s.formUrl = v('formUrl');
@@ -6665,11 +6816,24 @@ ${inqQuoteHtml()}
               S = norm(JSON.parse(cached));
             } catch (e) {}
           }
-          if (!S) {
+          let loadFail = false;
+          for (let n = 0; !S && n < 2; n++) {
             try {
               const r = await fetch('data.json', { cache: 'no-store' });
               if (r.ok) S = norm(await r.json());
-            } catch (e) {}
+              else if (r.status === 404) break;
+              else loadFail = true;
+            } catch (e) {
+              loadFail = true;
+            }
+            if (!S && loadFail && n < 1) await new Promise((ok) => setTimeout(ok, 1200));
+          }
+          /* 訪客遇到載入失敗：顯示提示與重試，而不是範例內容（本機 file:// 預覽與已登入的管理者除外） */
+          if (!S && loadFail && !GHc && location.protocol !== 'file:') {
+            $('#app').innerHTML =
+              '<div class="wrap" style="padding:96px 0;text-align:center"><h2 style="margin:0 0 12px">暫時無法載入內容</h2><p style="color:var(--mut);margin:0 0 24px;line-height:1.8">網站資料沒有成功載入，可能是網路不穩或服務暫時異常。<br>請稍後再試一次。</p><button type="button" class="btn pri" onclick="location.reload()">重新載入</button></div>';
+            addEventListener('online', () => location.reload(), { once: true });
+            return;
           }
           if (!S) S = norm(sample());
           const initJson = JSON.stringify(S);
