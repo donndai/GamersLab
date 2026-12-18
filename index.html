@@ -3243,6 +3243,45 @@
       .stopt input {
         margin-top: 4px;
       }
+
+      /* 封條：款式二（純色＋文字）與預覽 */
+      .seal {
+        background: repeating-linear-gradient(-45deg, var(--sealc, #f2c230) 0 12px, #1b1b1b 12px 24px);
+      }
+      .seal.solid {
+        background: var(--sealc, #f2c230);
+        border: 0;
+        padding: 11px 0;
+        box-shadow:
+          0 3px 12px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .seal.solid span {
+        background: none;
+        border: 0;
+        padding: 0 18px;
+        color: var(--sealt, #1b1b1b);
+        font: 900 19px/1 var(--sans);
+        letter-spacing: 0.26em;
+      }
+      .seal-chip {
+        background: var(--sealc, #f2c230);
+        color: var(--sealt, #1b1b1b);
+      }
+      .seal-pv {
+        margin-top: 8px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: #3b4650;
+        padding: 14px 0;
+      }
+      .seal-pv .seal {
+        position: relative;
+        left: 0;
+        right: 0;
+        top: 0;
+        transform: rotate(-4deg);
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3613,6 +3652,8 @@
             soonText: '',
             ...i,
             status: ['hidden', 'soon'].includes(i.status) ? i.status : '',
+            sealStyle: i.sealStyle === 'solid' ? 'solid' : 'stripe',
+            sealColor: /^#[0-9a-f]{6}$/i.test(i.sealColor || '') ? i.sealColor : '',
             plans: (i.plans || []).map(normOpt),
             addons: (i.addons || []).map(normOpt),
             sections: (i.sections || []).map(normSec),
@@ -4781,6 +4822,17 @@
         }
 
         /* 首頁服務卡片：小 ICON 顯示在上方顏色區塊左側 */
+        const SEAL_DEF = '#f2c230';
+        const sealInk = (h) => {
+          const m = /^#?([0-9a-f]{6})$/i.exec(h || '');
+          if (!m) return '#1b1b1b';
+          const n = parseInt(m[1], 16);
+          return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? '#1b1b1b' : '#ffffff';
+        };
+        const sealVars = (i) => {
+          const c = i.sealColor || SEAL_DEF;
+          return `--sealc:${c};--sealt:${sealInk(c)}`;
+        };
         function card(i) {
           const fallback = ['#3A5E7A', '#4E7A68', '#5B768C', '#334E63', '#6B7D8C'];
           const idx =
@@ -4789,7 +4841,7 @@
           const c = i.color || fallback[idx];
           const soon = i.status === 'soon',
             hid = i.status === 'hidden';
-          return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
+          return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal ${i.sealStyle === 'solid' ? 'solid' : ''}" style="${sealVars(i)}"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
   <div class="cov" style="${i.cover ? `background-image:url('${esc(i.cover)}')` : `background:linear-gradient(145deg,${esc(c)},color-mix(in srgb,${esc(c)} 72%,#1C242B))`}">${i.cover ? '' : `${i.icon ? `<span class="cov-ic">${ic(i.icon)}</span>` : ''}<span>${esc(i.title)}</span>`}</div>
   <div class="cb"><div class="sub">${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${priceText(i) ? `<span>${esc(priceText(i))}</span>` : ''}</div></div>
   ${EDIT ? `<div class="mv"><button data-act="istatus" data-id="${i.id}" title="顯示狀態（正常／尚未開始／隱藏）">狀態</button><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
@@ -4930,7 +4982,7 @@
           const body =
             view === 'card'
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
-              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr class="${i.status === 'soon' ? 'is-soon' : ''}"><td>${i.status === 'soon' && !EDIT ? `<span class="dim">${esc(i.title)}</span> <span class="seal-chip">${esc(i.soonText || '尚未開始')}</span>` : `<a href="#/s/${i.id}">${esc(i.title)}</a>${i.status === 'soon' ? ` <span class="seal-chip">${esc(i.soonText || '尚未開始')}</span>` : ''}${EDIT && i.status === 'hidden' ? ' <span class="seal-chip" style="background:#888;color:#fff">已隱藏</span>' : ''}`}</td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
+              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr class="${i.status === 'soon' ? 'is-soon' : ''}"><td>${i.status === 'soon' && !EDIT ? `<span class="dim">${esc(i.title)}</span> <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : `<a href="#/s/${i.id}">${esc(i.title)}</a>${i.status === 'soon' ? ` <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : ''}${EDIT && i.status === 'hidden' ? ' <span class="seal-chip" style="background:#888;color:#fff">已隱藏</span>' : ''}`}</td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
 
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
@@ -5494,19 +5546,39 @@
         }
         function statusDlg(i) {
           const st = i.status || '',
+            sst = i.sealStyle === 'solid' ? 'solid' : 'stripe',
+            col = i.sealColor || SEAL_DEF,
             opt = (v, t, sm) =>
-              `<label class="stopt"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span><b>${t}</b><small>${sm}</small></span></label>`;
-          modal(
+              `<label class="stopt"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span><b>${t}</b><small>${sm}</small></span></label>`,
+            sopt = (v, t, extra) =>
+              `<label class="stopt"><input type="radio" name="sst" value="${v}" ${sst === v ? 'checked' : ''}><span style="flex:1;min-width:0"><b>${t}</b><div class="seal-pv"><div class="seal ${extra}"><span>暫停服務</span></div></div></span></label>`;
+          const d = modal(
             '顯示狀態：' + (i.title || '服務'),
-            `<div class="stopts">${opt('', '正常顯示', '卡片與頁面都對訪客開放')}${opt('soon', '尚未開始', '卡片變暗灰並蓋上封條，無法點開；封條文字可自訂')}${opt('hidden', '隱藏服務', '訪客完全看不到卡片和頁面，只有後台看得到')}</div>${fl('封條文字（選「尚未開始」時顯示）', `<input name="soonText" list="soonopts" maxlength="12" value="${esc(i.soonText || '')}" placeholder="尚未開始"><datalist id="soonopts"><option value="尚未開始"><option value="暫停服務"><option value="售完"><option value="尚未開賣"><option value="即將推出"></datalist>`)}`,
+            `<div class="sealvars" style="${sealVars(i)}"><div class="stopts">${opt('', '正常顯示', '卡片與頁面都對訪客開放')}${opt('soon', '尚未開始', '卡片變暗灰並蓋上封條，無法點開；封條文字可自訂')}${opt('hidden', '隱藏服務', '訪客完全看不到卡片和頁面，只有後台看得到')}</div>${fl('封條文字（選「尚未開始」時顯示）', `<input name="soonText" list="soonopts" maxlength="12" value="${esc(i.soonText || '')}" placeholder="尚未開始"><datalist id="soonopts"><option value="尚未開始"><option value="暫停服務"><option value="售完"><option value="尚未開賣"><option value="即將推出"></datalist>`)}
+<div class="fl">封條款式</div><div class="stopts">${sopt('stripe', '款式一：黃黑斜紋', '')}${sopt('solid', '款式二：純色封條＋文字', 'solid')}</div>
+${fl('封條顏色', `<div class="row"><input type="color" name="sealColor" value="${esc(col)}" style="width:56px;height:38px;padding:2px"><button type="button" class="btn sm" id="sealreset">恢復預設黃色</button></div>`)}</div>`,
             '儲存',
-            (d) => {
-              i.status = $('[name=ist]:checked', d).value;
-              i.soonText = $('[name=soonText]', d).value.trim();
+            (dd) => {
+              i.status = $('[name=ist]:checked', dd).value;
+              i.soonText = $('[name=soonText]', dd).value.trim();
+              i.sealStyle = $('[name=sst]:checked', dd).value;
+              const c = $('[name=sealColor]', dd).value;
+              i.sealColor = c.toLowerCase() === SEAL_DEF ? '' : c;
               touch();
               R();
             },
           );
+          const box = $('.sealvars', d),
+            ci = $('[name=sealColor]', d),
+            paint = () => {
+              box.style.setProperty('--sealc', ci.value);
+              box.style.setProperty('--sealt', sealInk(ci.value));
+            };
+          ci.addEventListener('input', paint);
+          $('#sealreset', d).addEventListener('click', () => {
+            ci.value = SEAL_DEF;
+            paint();
+          });
         }
         /* 快速洽詢：行動按鈕直接帶入指定項目（不動訪客的試算單） */
         let INQ_PRE = null;
