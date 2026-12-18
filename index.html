@@ -1303,10 +1303,8 @@
         flex: none;
         margin: 0;
         padding: 0 10px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-        flex-wrap: nowrap;
+        overflow: visible;
+        flex-wrap: wrap;
         background: color-mix(in srgb, var(--ac) 7%, var(--soft));
       }
       .board .ntabs::-webkit-scrollbar {
@@ -3064,6 +3062,187 @@
           height: 44px;
         }
       }
+
+      /* 試算單：三顆按鈕同一排 */
+      .sh-acts {
+        display: grid;
+        grid-template-columns: 1.5fr 1.2fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .sh-acts .btn {
+        padding-inline: 6px;
+        justify-content: center;
+        white-space: nowrap;
+        font-size: var(--fs-sm);
+      }
+      /* 圖片放大 */
+      body:not(.is-edit) .simg > img {
+        cursor: zoom-in;
+      }
+      #lb {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(0, 0, 0, 0.92);
+      }
+      #lb[hidden] {
+        display: none;
+      }
+      .lb-box {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        outline: none;
+      }
+      .lb-box img {
+        max-width: 96vw;
+        max-height: 82vh;
+        object-fit: contain;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      .lb-b {
+        position: absolute;
+        width: 46px;
+        height: 46px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .lb-x {
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 12px;
+      }
+      .lb-p,
+      .lb-n {
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 30px;
+      }
+      .lb-p {
+        left: 8px;
+      }
+      .lb-n {
+        right: 8px;
+      }
+      .lb-c {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+        color: #fff;
+        font-size: var(--fs-sm);
+        padding: 0 16px;
+      }
+      body.lb-open {
+        overflow: hidden;
+      }
+
+      /* 服務狀態：尚未開始（封條）／隱藏 */
+      .card.is-soon .cov,
+      .card.is-soon .cb {
+        filter: grayscale(1) brightness(0.62) contrast(0.9);
+        opacity: 0.6;
+      }
+      .card.is-soon {
+        border-bottom-color: var(--line);
+      }
+      body:not(.is-edit) .card.is-soon {
+        pointer-events: none;
+        cursor: not-allowed;
+      }
+      body:not(.is-edit) .card.is-soon:hover {
+        transform: none;
+        box-shadow: var(--sh1);
+        border-bottom-color: var(--line);
+      }
+      .seal {
+        position: absolute;
+        left: -6%;
+        right: -6%;
+        top: 40%;
+        transform: rotate(-7deg);
+        z-index: 3;
+        display: flex;
+        justify-content: center;
+        padding: 7px 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(-45deg, #f2c230 0 12px, #1b1b1b 12px 24px);
+        border-top: 2px solid #1b1b1b;
+        border-bottom: 2px solid #1b1b1b;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      }
+      .seal span {
+        background: #f6f1e3;
+        color: #1b1b1b;
+        font: 800 16px/1 var(--sans);
+        letter-spacing: 0.18em;
+        padding: 7px 18px;
+        border: 2px solid #1b1b1b;
+      }
+      .card.is-hidden {
+        opacity: 0.6;
+        outline: 2px dashed var(--mut);
+        outline-offset: -2px;
+      }
+      .st-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 4;
+        background: #1b1b1b;
+        color: #fff;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        pointer-events: none;
+      }
+      tr.is-soon td:not(:first-child),
+      tr.is-soon .dim {
+        opacity: 0.45;
+        filter: grayscale(1);
+      }
+      .seal-chip {
+        display: inline-block;
+        margin-left: 6px;
+        background: #f2c230;
+        color: #1b1b1b;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border: 1.5px solid #1b1b1b;
+        transform: rotate(-3deg);
+      }
+      .stopts {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .stopt {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        cursor: pointer;
+      }
+      .stopt small {
+        display: block;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .stopt input {
+        margin-top: 4px;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3431,7 +3610,9 @@
             price: '',
             cover: '',
             color: '',
+            soonText: '',
             ...i,
+            status: ['hidden', 'soon'].includes(i.status) ? i.status : '',
             plans: (i.plans || []).map(normOpt),
             addons: (i.addons || []).map(normOpt),
             sections: (i.sections || []).map(normSec),
@@ -3566,7 +3747,10 @@
 
         /* ---------- 小工具 ---------- */
         const tagOf = (id) => S.tags.find((t) => t.id === id),
-          itemOf = (id) => S.items.find((i) => i.id === id);
+          itemOf = (id) => {
+          const i = S.items.find((x) => x.id === id);
+          return i && (EDIT || !i.status) ? i : undefined;
+        };
         const E = (k, ph) =>
           EDIT ? `contenteditable="true" spellcheck="false" class="ed" data-ed="${k}" data-ph="${ph}"` : '';
         const ICON_PFX = /^(data:|mono:|keep:|duo:)/;
@@ -4436,6 +4620,7 @@
             it = id && itemOf(id),
             pid = !it && routePage(),
             pg = pid && pageOf(pid);
+          if (id && !it) history.replaceState(null, '', location.pathname + location.search + '#/');
           document.title =
             it || pg
               ? (it ? it.title : pg.title || '分頁') + ' － ' + S.site.title
@@ -4602,10 +4787,12 @@
             Math.abs([...String(i.id || i.title || '')].reduce((a, c) => a + c.charCodeAt(0), 0)) %
             fallback.length;
           const c = i.color || fallback[idx];
-          return `<article class="card" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}
+          const soon = i.status === 'soon',
+            hid = i.status === 'hidden';
+          return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
   <div class="cov" style="${i.cover ? `background-image:url('${esc(i.cover)}')` : `background:linear-gradient(145deg,${esc(c)},color-mix(in srgb,${esc(c)} 72%,#1C242B))`}">${i.cover ? '' : `${i.icon ? `<span class="cov-ic">${ic(i.icon)}</span>` : ''}<span>${esc(i.title)}</span>`}</div>
   <div class="cb"><div class="sub">${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${priceText(i) ? `<span>${esc(priceText(i))}</span>` : ''}</div></div>
-  ${EDIT ? `<div class="mv"><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
+  ${EDIT ? `<div class="mv"><button data-act="istatus" data-id="${i.id}" title="顯示狀態（正常／尚未開始／隱藏）">狀態</button><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
         }
 
         const isMailLink = (l) => {
@@ -4677,7 +4864,7 @@
             at = Math.min(ntab, Math.max(ns.length - 1, 0)),
             cur = ns[at],
             nb = s.noticeBox || {},
-            list = S.items.filter((i) => !flt || i.tags.includes(flt));
+            list = S.items.filter((i) => (EDIT || i.status !== 'hidden') && (!flt || i.tags.includes(flt)));
           const cl = (cur && cur.links) || [],
             hb = s.heroBtns || (s.heroBtns = []),
             boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || (x.sections && x.sections.length) || x.links.length),
@@ -4743,7 +4930,7 @@
           const body =
             view === 'card'
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
-              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr><td><a href="#/s/${i.id}">${esc(i.title)}</a></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
+              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr class="${i.status === 'soon' ? 'is-soon' : ''}"><td>${i.status === 'soon' && !EDIT ? `<span class="dim">${esc(i.title)}</span> <span class="seal-chip">${esc(i.soonText || '尚未開始')}</span>` : `<a href="#/s/${i.id}">${esc(i.title)}</a>${i.status === 'soon' ? ` <span class="seal-chip">${esc(i.soonText || '尚未開始')}</span>` : ''}${EDIT && i.status === 'hidden' ? ' <span class="seal-chip" style="background:#888;color:#fff">已隱藏</span>' : ''}`}</td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
 
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
@@ -4814,7 +5001,7 @@
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
  ${planEditor(i)}${selBlock(i)}
  ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
- <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
+ <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn" data-act="istatus" data-id="${i.id}">顯示狀態：${i.status === 'hidden' ? '隱藏中' : i.status === 'soon' ? '尚未開始' : '正常'}</button><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
         }
 
         async function histDlg() {
@@ -4923,7 +5110,7 @@
             subBy = {};
           S.items.forEach((i) => {
             const c = CART.items[i.id];
-            if (!c) return;
+            if (!c || i.status) return;
             [
               ['plans', 'plan'],
               ['addons', 'addon'],
@@ -5037,7 +5224,7 @@
         }
         function renderFab() {
           let f = $('#cartfab');
-          const has = S.items.some((i) => (i.plans || []).length || (i.addons || []).length);
+          const has = S.items.some((i) => !i.status && ((i.plans || []).length || (i.addons || []).length));
           document.body.classList.toggle('has-cart', has);
           if (!has) return f && f.remove();
           if (!f) {
@@ -5088,7 +5275,7 @@
               .join(''),
             off = c.lines.length ? '' : 'disabled';
           $('#cartsheet .sh-p').innerHTML =
-            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${S.site.formUrl ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}<button type="button" class="btn ${S.site.formUrl ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單（PDF）</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
+            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${S.site.formUrl ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}</div><div class="sh-acts"><button type="button" class="btn ${S.site.formUrl ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
         }
         /* 面板開啟時：背景設為 inert（鍵盤與讀屏軟體進不去）、焦點移進面板；關閉後還給原本的按鈕 */
         let lastFocus = null;
@@ -5121,6 +5308,76 @@
           },
           true,
         );
+        /* 圖片放大（只在瀏覽模式；同一區塊的圖片可左右切換） */
+        const LB = { list: [], i: 0 };
+        function ensureLb() {
+          let lb = $('#lb');
+          if (lb) return lb;
+          lb = document.createElement('div');
+          lb.id = 'lb';
+          lb.hidden = true;
+          lb.innerHTML =
+            '<div class="lb-box" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><img alt=""><button type="button" class="lb-b lb-x" aria-label="關閉">✕</button><button type="button" class="lb-b lb-p" aria-label="上一張">‹</button><button type="button" class="lb-b lb-n" aria-label="下一張">›</button><div class="lb-c"></div></div>';
+          document.body.appendChild(lb);
+          lb.addEventListener('click', (e) => {
+            if (e.target.closest('.lb-p')) lbStep(-1);
+            else if (e.target.closest('.lb-n')) lbStep(1);
+            else closeLb();
+          });
+          let sx = 0;
+          lb.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+          lb.addEventListener(
+            'touchend',
+            (e) => {
+              const dx = e.changedTouches[0].clientX - sx;
+              if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+            },
+            { passive: true },
+          );
+          return lb;
+        }
+        function lbShow() {
+          const lb = $('#lb'),
+            it = LB.list[LB.i];
+          $('img', lb).src = it.src;
+          $('img', lb).alt = it.alt;
+          $('.lb-c', lb).textContent = (it.alt || '') + (LB.list.length > 1 ? `　${LB.i + 1} / ${LB.list.length}` : '');
+          $('.lb-p', lb).style.display = $('.lb-n', lb).style.display = LB.list.length > 1 ? '' : 'none';
+        }
+        function lbStep(d) {
+          if (LB.list.length < 2) return;
+          LB.i = (LB.i + d + LB.list.length) % LB.list.length;
+          lbShow();
+        }
+        function openLb() {
+          const lb = ensureLb();
+          lbShow();
+          lb.hidden = false;
+          document.body.classList.add('lb-open');
+          a11yOpen($('.lb-box', lb));
+        }
+        function closeLb() {
+          const lb = $('#lb');
+          if (!lb || lb.hidden) return;
+          lb.hidden = true;
+          document.body.classList.remove('lb-open');
+          a11yClose();
+        }
+        document.addEventListener('click', (e) => {
+          const im = e.target.closest && e.target.closest('.simg > img');
+          if (!im || EDIT) return;
+          const imgs = [...im.parentElement.children].filter((x) => x.tagName === 'IMG');
+          LB.list = imgs.map((x) => ({ src: x.currentSrc || x.src, alt: x.alt }));
+          LB.i = imgs.indexOf(im);
+          openLb();
+        });
+        document.addEventListener('keydown', (e) => {
+          const lb = $('#lb');
+          if (!lb || lb.hidden) return;
+          if (e.key === 'ArrowLeft') lbStep(-1);
+          else if (e.key === 'ArrowRight') lbStep(1);
+          else if (e.key === 'Escape') closeLb();
+        });
         function openSheet() {
           ensureSheet();
           renderSheet();
@@ -5139,9 +5396,11 @@
             closeSheet();
             closeInq();
             closeMobileDrawer();
+            closeLb();
           }
         });
         addEventListener('hashchange', () => {
+          closeLb();
           closeInq();
           closeSheet();
           closeMobileDrawer();
@@ -5199,7 +5458,7 @@
                     })
                     .join('');
                 const body = o('plans', '') + o('addons', '加購：');
-                return body ? `<optgroup label="${esc(i.title)}">${body}</optgroup>` : '';
+                return body ? `<optgroup label="${esc(i.title)}${i.status === 'hidden' ? '（隱藏）' : i.status === 'soon' ? '（尚未開始）' : ''}">${body}</optgroup>` : '';
               })
               .join('');
           const d = modal(
@@ -5233,6 +5492,22 @@
           $('[name=hmode]', d).addEventListener('change', sync);
           sync();
         }
+        function statusDlg(i) {
+          const st = i.status || '',
+            opt = (v, t, sm) =>
+              `<label class="stopt"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span><b>${t}</b><small>${sm}</small></span></label>`;
+          modal(
+            '顯示狀態：' + (i.title || '服務'),
+            `<div class="stopts">${opt('', '正常顯示', '卡片與頁面都對訪客開放')}${opt('soon', '尚未開始', '卡片變暗灰並蓋上封條，無法點開；封條文字可自訂')}${opt('hidden', '隱藏服務', '訪客完全看不到卡片和頁面，只有後台看得到')}</div>${fl('封條文字（選「尚未開始」時顯示）', `<input name="soonText" list="soonopts" maxlength="12" value="${esc(i.soonText || '')}" placeholder="尚未開始"><datalist id="soonopts"><option value="尚未開始"><option value="暫停服務"><option value="售完"><option value="尚未開賣"><option value="即將推出"></datalist>`)}`,
+            '儲存',
+            (d) => {
+              i.status = $('[name=ist]:checked', d).value;
+              i.soonText = $('[name=soonText]', d).value.trim();
+              touch();
+              R();
+            },
+          );
+        }
         /* 快速洽詢：行動按鈕直接帶入指定項目（不動訪客的試算單） */
         let INQ_PRE = null;
         function quickCalc(p) {
@@ -5262,12 +5537,71 @@
             total: price,
           };
         }
-        const inqQuick = () => (INQ_PRE && INQ_PRE.sid ? quickCalc(INQ_PRE) : null);
-        const inqC = () => inqQuick() || calc();
+        /* 只有指定項目、試算單是空的 → 單純洽詢；試算單有內容 → 指定項目 + 試算單一起帶入 */
+        const inqQuick = () => (INQ_PRE && INQ_PRE.sid && !calc().lines.length ? quickCalc(INQ_PRE) : null);
+        const inqC = () => {
+          const base = calc(),
+            q = INQ_PRE && INQ_PRE.sid ? quickCalc(INQ_PRE) : null;
+          if (!q || base.lines.some((l) => l.sid === q.lines[0].sid && l.kind === q.lines[0].kind && l.id === q.lines[0].id)) return base;
+          const lines = [...q.lines, ...base.lines],
+            order = [];
+          lines.forEach((l) => order.includes(l.sid) || order.push(l.sid));
+          lines.sort((a, b) => order.indexOf(a.sid) - order.indexOf(b.sid));
+          return { lines, subtotal: base.subtotal + q.subtotal, discs: base.discs, off: base.off, total: base.total + q.total };
+        };
+        async function copyText(t) {
+          try {
+            await navigator.clipboard.writeText(t);
+          } catch (err) {
+            const ta = document.createElement('textarea');
+            ta.value = t;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+        }
+        /* 防濫用：送出太快（機器人）或短時間重複送出都會擋下 */
+        function spamBlock(t0) {
+          if (t0 && Date.now() - t0 < 2500) return '請稍候幾秒再送出';
+          let a = [];
+          try {
+            a = JSON.parse(localStorage.getItem('sv-sent') || '[]');
+          } catch (e) {}
+          const now = Date.now();
+          return a.filter((x) => now - x < 600000).length >= 3 ? '送出次數過多，請 10 分鐘後再試' : '';
+        }
+        function spamMark() {
+          try {
+            const now = Date.now(),
+              a = JSON.parse(localStorage.getItem('sv-sent') || '[]').filter((x) => now - x < 600000);
+            a.push(now);
+            localStorage.setItem('sv-sent', JSON.stringify(a));
+          } catch (e) {}
+        }
+        let INQ_T0 = 0,
+          LAST_INQ = '';
         const m0 = (n) => (n ? money(n) : '免費');
 
         /* ---------- 洽詢合作表單（帶入報價單，送出後整理成 E-mail） ---------- */
         const INQ = { name: '', email: '', company: '', game: '', gtype: '', stage: '', need: '', when: '', extra: '', agree: false };
+        try {
+          const dr = JSON.parse(localStorage.getItem('sv-inq') || '{}');
+          ['name', 'email', 'company', 'game', 'gtype', 'stage', 'need', 'when', 'extra'].forEach((k) => {
+            if (typeof dr[k] === 'string') INQ[k] = dr[k];
+          });
+        } catch (e) {}
+        let inqSaveT = 0;
+        function saveInq() {
+          clearTimeout(inqSaveT);
+          inqSaveT = setTimeout(() => {
+            try {
+              const o = { ...INQ };
+              delete o.agree;
+              localStorage.setItem('sv-inq', JSON.stringify(o));
+            } catch (e) {}
+          }, 400);
+        }
         function ensureInq() {
           if ($('#inqsheet')) return;
           const sh = document.createElement('div');
@@ -5324,6 +5658,7 @@ ${inqQuoteHtml()}
 <label>補充資訊／參考網址<textarea name="extra" rows="3" maxlength="2000">${esc(INQ.extra)}</textarea></label></div>
 <input name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
 <label class="iq-ck"><input type="checkbox" name="agree" required ${INQ.agree ? 'checked' : ''}><span>我確認以上資訊可供${brand}聯繫及評估本次委託。</span></label>
+<p class="hint" style="margin:0">填寫內容會暫存在這個瀏覽器，送出後會自動清除。</p>
 </div>
 <div class="sh-f"><button type="submit" class="btn pri" style="width:100%">送出洽詢</button></div>
 </form>`;
@@ -5332,6 +5667,7 @@ ${inqQuoteHtml()}
           ensureInq();
           renderInq();
           $('#inqsheet').hidden = false;
+          INQ_T0 = Date.now();
           document.body.classList.add('sheet-open');
           a11yOpen($('#inqsheet .sh-p'));
         }
@@ -5382,10 +5718,14 @@ ${inqQuoteHtml()}
           const t = e.target;
           if (!t.form || t.form.id !== 'inqf' || !t.name || !(t.name in INQ)) return;
           INQ[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+          saveInq();
         });
         document.addEventListener('change', (e) => {
           const t = e.target;
-          if (t.form && t.form.id === 'inqf' && t.name in INQ) INQ[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+          if (t.form && t.form.id === 'inqf' && t.name in INQ) {
+            INQ[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+            saveInq();
+          }
         });
         document.addEventListener('submit', async (e) => {
           if (e.target.id !== 'inqf') return;
@@ -5394,6 +5734,8 @@ ${inqQuoteHtml()}
             fd = new FormData(f);
           if (fd.get('botcheck')) return;
           if (!inqC().lines.length) return toast('試算單是空的，請先選擇項目');
+          const blk = spamBlock(INQ_T0);
+          if (blk) return toast(blk);
           const v = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x])),
             btn = $('button[type=submit]', f),
             out = new FormData();
@@ -5415,8 +5757,13 @@ ${inqQuoteHtml()}
             const r = await fetch(S.site.formUrl, { method: 'POST', body: out, headers: { Accept: 'application/json' } });
             if (!r.ok) throw new Error();
             ev('inquiry-sent');
+            spamMark();
+            LAST_INQ = out.get('message');
+            try {
+              localStorage.removeItem('sv-inq');
+            } catch (e) {}
             Object.keys(INQ).forEach((k) => (INQ[k] = k === 'agree' ? false : ''));
-            $('#inqsheet .sh-p').innerHTML = `<div class="sh-h"><h3>洽詢合作</h3><button type="button" class="x" data-act="inqclose" aria-label="關閉">✕</button></div><div class="sh-b inq iq-ok"><div class="iq-okm">✓</div><h3>已送出，謝謝你！</h3><p>我們收到你的洽詢與報價內容了，會盡快用 Email（${esc(v.email)}）與你聯繫。</p><button type="button" class="btn pri" data-act="inqclose">關閉</button></div>`;
+            $('#inqsheet .sh-p').innerHTML = `<div class="sh-h"><h3>洽詢合作</h3><button type="button" class="x" data-act="inqclose" aria-label="關閉">✕</button></div><div class="sh-b inq iq-ok"><div class="iq-okm">✓</div><h3>已送出，謝謝你！</h3><p>我們收到你的洽詢與報價內容了，會盡快用 Email（${esc(v.email)}）與你聯繫。</p><div class="row" style="justify-content:center"><button type="button" class="btn" data-act="inqcopy">複製洽詢內容</button><button type="button" class="btn pri" data-act="inqclose">關閉</button></div></div>`;
           } catch (x) {
             toast('送出失敗，請稍後再試，或直接用 E-mail 聯絡');
             btn.disabled = false;
@@ -5593,7 +5940,7 @@ ${inqQuoteHtml()}
         const dhead = (i, kind) =>
           `<header class="dhead"><div class="dh-in"><a class="dh-brand" href="#/">${esc(S.site.brand || S.site.title)}</a><nav class="dh-nav" aria-label="目前位置"><a href="#/">首頁</a><span>›</span><a href="#/">${esc(kind === 'page' ? S.site.boardTitle || '布告欄' : S.site.listTitle || '服務項目')}</a><span>›</span><b>${esc(i.title || '分頁')}</b></nav></div></header>`;
         const pnav = (i) => {
-          const a = S.items,
+          const a = S.items.filter((x) => EDIT || !x.status),
             k = a.findIndex((x) => x.id === i.id),
             mk = (x, dir) => {
               const lb = dir === 'p' ? '← 上一個' : '下一個 →';
@@ -5704,6 +6051,9 @@ ${inqQuoteHtml()}
             S.items.push(n);
             touch();
             location.hash = '#/s/' + n.id;
+          } else if (a === 'istatus') {
+            const it = S.items.find((x) => x.id === b.dataset.id);
+            if (it) statusDlg(it);
           } else if (a === 'mv') {
             const k = S.items.findIndex((x) => x.id === b.dataset.id);
             if (mvList(S.items, k, +b.dataset.d)) {
@@ -6126,6 +6476,9 @@ ${inqQuoteHtml()}
             INQ_PRE = null;
             closeSheet();
             openInq();
+          } else if (a === 'inqcopy') {
+            await copyText(LAST_INQ);
+            toast('已複製洽詢內容，可以貼到 Email 或訊息補充');
           } else if (a === 'inqclose') closeInq();
           else if (a === 'inqback') {
             closeInq();
@@ -6479,6 +6832,8 @@ ${inqQuoteHtml()}
             btn = $('button', f),
             d = new FormData(f);
           if (d.get('botcheck')) return;
+          const blk = spamBlock(performance.timeOrigin || 0);
+          if (blk) return toast(blk);
           if (S.site.formKey) d.append('access_key', S.site.formKey);
           btn.disabled = true;
           btn.textContent = '寄出中…';
@@ -6490,6 +6845,7 @@ ${inqQuoteHtml()}
             });
             if (!r.ok) throw new Error();
             f.reset();
+            spamMark();
             toast(S.site.msgOk || '留言已送出，謝謝你！');
             ev('message-sent');
           } catch (x) {
