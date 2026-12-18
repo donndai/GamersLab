@@ -2786,8 +2786,18 @@
           max-height: none;
         }
         .board.bd-open .bp {
-          max-height: none;
-          overflow: visible;
+          max-height: 300px;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
+          scrollbar-color: var(--ac) transparent;
+        }
+        .board.bd-open .bp::-webkit-scrollbar {
+          width: 6px;
+        }
+        .board.bd-open .bp::-webkit-scrollbar-thumb {
+          background: var(--ac);
+          border-radius: 3px;
         }
         .bd-col .bd-hint {
           display: block;
@@ -3282,6 +3292,133 @@
         top: 0;
         transform: rotate(-4deg);
       }
+
+      /* 狀態視窗與按鈕修正 */
+      input[type='radio'] {
+        width: auto;
+      }
+      .mv button[data-act='istatus'] {
+        width: auto;
+        padding: 0 9px;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .seg-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .seg,
+      .sty {
+        position: relative;
+        display: block;
+        cursor: pointer;
+      }
+      .seg input,
+      .sty input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+      }
+      .seg > span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 8px 6px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--r);
+        background: var(--card);
+        font-weight: 700;
+        font-size: var(--fs-sm);
+        text-align: center;
+      }
+      .seg input:checked + span,
+      .sty input:checked + .sty-b {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 12%, var(--card));
+      }
+      .seg input:checked + span {
+        color: var(--ac);
+      }
+      .seg input:focus-visible + span,
+      .sty input:focus-visible + .sty-b {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .st-desc {
+        margin: 8px 0 14px;
+        color: var(--mut);
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        min-height: 3.2em;
+      }
+      .st-soon {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font: inherit;
+        font-size: var(--fs-sm);
+        cursor: pointer;
+      }
+      .chip:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+      .sty-grid {
+        display: grid;
+        gap: 8px;
+      }
+      .sty-b {
+        display: block;
+        border: 1.5px solid var(--line);
+        border-radius: var(--r);
+        padding: 8px 10px;
+        background: var(--card);
+        font-size: var(--fs-sm);
+      }
+      .sty-b .seal-pv {
+        display: block;
+      }
+      .sw {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        cursor: pointer;
+      }
+      .sw:hover {
+        border-color: var(--ac);
+      }
+      /* 封條款式三：純色＋底部斜紋 */
+      .seal.under {
+        padding: 10px 0 25px;
+      }
+      .seal.under::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 7px;
+        height: 9px;
+        background: repeating-linear-gradient(115deg, var(--sealt, #1b1b1b) 0 8px, transparent 8px 14px);
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3652,7 +3789,7 @@
             soonText: '',
             ...i,
             status: ['hidden', 'soon'].includes(i.status) ? i.status : '',
-            sealStyle: i.sealStyle === 'solid' ? 'solid' : 'stripe',
+            sealStyle: ['solid', 'under'].includes(i.sealStyle) ? i.sealStyle : 'stripe',
             sealColor: /^#[0-9a-f]{6}$/i.test(i.sealColor || '') ? i.sealColor : '',
             plans: (i.plans || []).map(normOpt),
             addons: (i.addons || []).map(normOpt),
@@ -4841,7 +4978,7 @@
           const c = i.color || fallback[idx];
           const soon = i.status === 'soon',
             hid = i.status === 'hidden';
-          return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal ${i.sealStyle === 'solid' ? 'solid' : ''}" style="${sealVars(i)}"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
+          return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal ${i.sealStyle === 'solid' || i.sealStyle === 'under' ? 'solid' : ''} ${i.sealStyle === 'under' ? 'under' : ''}" style="${sealVars(i)}"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
   <div class="cov" style="${i.cover ? `background-image:url('${esc(i.cover)}')` : `background:linear-gradient(145deg,${esc(c)},color-mix(in srgb,${esc(c)} 72%,#1C242B))`}">${i.cover ? '' : `${i.icon ? `<span class="cov-ic">${ic(i.icon)}</span>` : ''}<span>${esc(i.title)}</span>`}</div>
   <div class="cb"><div class="sub">${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${priceText(i) ? `<span>${esc(priceText(i))}</span>` : ''}</div></div>
   ${EDIT ? `<div class="mv"><button data-act="istatus" data-id="${i.id}" title="顯示狀態（正常／尚未開始／隱藏）">狀態</button><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
@@ -5546,17 +5683,27 @@
         }
         function statusDlg(i) {
           const st = i.status || '',
-            sst = i.sealStyle === 'solid' ? 'solid' : 'stripe',
+            sst = ['solid', 'under'].includes(i.sealStyle) ? i.sealStyle : 'stripe',
             col = i.sealColor || SEAL_DEF,
-            opt = (v, t, sm) =>
-              `<label class="stopt"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span><b>${t}</b><small>${sm}</small></span></label>`,
-            sopt = (v, t, extra) =>
-              `<label class="stopt"><input type="radio" name="sst" value="${v}" ${sst === v ? 'checked' : ''}><span style="flex:1;min-width:0"><b>${t}</b><div class="seal-pv"><div class="seal ${extra}"><span>暫停服務</span></div></div></span></label>`;
+            seg = (v, t) =>
+              `<label class="seg"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span>${t}</span></label>`,
+            sty = (v, t, cls) =>
+              `<label class="sty"><input type="radio" name="sst" value="${v}" ${sst === v ? 'checked' : ''}><span class="sty-b"><b>${t}</b><span class="seal-pv"><span class="seal ${cls}"><span>暫停服務</span></span></span></span></label>`,
+            presets = ['尚未開始', '暫停服務', '售完', '尚未開賣', '即將推出'],
+            swatches = ['#f2c230', '#f97316', '#e11d48', '#f5f5f5', '#9ca3af', '#1b1b1b'];
           const d = modal(
             '顯示狀態：' + (i.title || '服務'),
-            `<div class="sealvars" style="${sealVars(i)}"><div class="stopts">${opt('', '正常顯示', '卡片與頁面都對訪客開放')}${opt('soon', '尚未開始', '卡片變暗灰並蓋上封條，無法點開；封條文字可自訂')}${opt('hidden', '隱藏服務', '訪客完全看不到卡片和頁面，只有後台看得到')}</div>${fl('封條文字（選「尚未開始」時顯示）', `<input name="soonText" list="soonopts" maxlength="12" value="${esc(i.soonText || '')}" placeholder="尚未開始"><datalist id="soonopts"><option value="尚未開始"><option value="暫停服務"><option value="售完"><option value="尚未開賣"><option value="即將推出"></datalist>`)}
-<div class="fl">封條款式</div><div class="stopts">${sopt('stripe', '款式一：黃黑斜紋', '')}${sopt('solid', '款式二：純色封條＋文字', 'solid')}</div>
-${fl('封條顏色', `<div class="row"><input type="color" name="sealColor" value="${esc(col)}" style="width:56px;height:38px;padding:2px"><button type="button" class="btn sm" id="sealreset">恢復預設黃色</button></div>`)}</div>`,
+            `<div class="stdlg sealvars" style="${sealVars(i)}">
+<div class="seg-row">${seg('', '正常顯示')}${seg('soon', '尚未開始')}${seg('hidden', '隱藏')}</div>
+<p class="st-desc" id="stdesc"></p>
+<div class="st-soon" id="stsoon">
+<div class="fl">封條文字<input name="soonText" maxlength="12" value="${esc(i.soonText || '')}" placeholder="尚未開始"></div>
+<div class="chips" id="stchips">${presets.map((p) => `<button type="button" class="chip" data-t="${p}">${p}</button>`).join('')}</div>
+<div class="fl" style="margin:16px 0 6px">封條款式</div>
+<div class="sty-grid">${sty('stripe', '款式一：黃黑斜紋＋文字牌', '')}${sty('solid', '款式二：純色封條＋文字', 'solid')}${sty('under', '款式三：純色封條＋底部斜紋', 'solid under')}</div>
+<div class="fl" style="margin:16px 0 6px">封條顏色</div>
+<div class="row" id="stsw">${swatches.map((c) => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" name="sealColor" value="${esc(col)}" aria-label="自訂顏色"><button type="button" class="btn sm" id="sealreset">恢復預設</button></div>
+</div></div>`,
             '儲存',
             (dd) => {
               i.status = $('[name=ist]:checked', dd).value;
@@ -5570,15 +5717,33 @@ ${fl('封條顏色', `<div class="row"><input type="color" name="sealColor" valu
           );
           const box = $('.sealvars', d),
             ci = $('[name=sealColor]', d),
-            paint = () => {
-              box.style.setProperty('--sealc', ci.value);
-              box.style.setProperty('--sealt', sealInk(ci.value));
+            desc = {
+              '': '卡片與頁面對訪客正常開放。',
+              soon: '卡片變暗灰並蓋上封條，訪客看得到但無法點開。',
+              hidden: '訪客完全看不到這張卡片和頁面，只有後台看得到。',
+            },
+            sync = () => {
+              const v = $('[name=ist]:checked', d).value;
+              $('#stdesc', d).textContent = desc[v];
+              $('#stsoon', d).style.display = v === 'soon' ? '' : 'none';
+            },
+            paint = (c) => {
+              ci.value = c;
+              box.style.setProperty('--sealc', c);
+              box.style.setProperty('--sealt', sealInk(c));
             };
-          ci.addEventListener('input', paint);
-          $('#sealreset', d).addEventListener('click', () => {
-            ci.value = SEAL_DEF;
-            paint();
+          d.addEventListener('change', (e) => e.target.name === 'ist' && sync());
+          ci.addEventListener('input', () => paint(ci.value));
+          $('#stchips', d).addEventListener('click', (e) => {
+            const c = e.target.closest('.chip');
+            if (c) $('[name=soonText]', d).value = c.dataset.t;
           });
+          $('#stsw', d).addEventListener('click', (e) => {
+            const c = e.target.closest('.sw');
+            if (c) paint(c.dataset.c);
+          });
+          $('#sealreset', d).addEventListener('click', () => paint(SEAL_DEF));
+          sync();
         }
         /* 快速洽詢：行動按鈕直接帶入指定項目（不動訪客的試算單） */
         let INQ_PRE = null;
