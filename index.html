@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2E4C66" />
     <script>
-      /* 在畫面出現前先套用上次使用的主題（第一次進站預設深色） */
+      /* 在畫面出現前先套用主題：本次瀏覽中訪客選的主題 → 網站預設主題；完全沒有快取時才先用深色 */
       try {
-        var c = JSON.parse(localStorage.getItem('sv-tcache')),
+        var c = JSON.parse(sessionStorage.getItem('sv-tcache') || localStorage.getItem('sv-tcache')),
           r = document.documentElement;
         r.style.colorScheme = c ? c.mode : 'dark';
         r.dataset.scheme = c ? c.mode : 'dark';
@@ -3419,6 +3419,164 @@
         height: 9px;
         background: repeating-linear-gradient(115deg, var(--sealt, #1b1b1b) 0 8px, transparent 8px 14px);
       }
+
+      /* 系統功能編輯區 */
+      .sysbar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 84px;
+        z-index: 40;
+        pointer-events: none;
+      }
+      .sysbar > * {
+        pointer-events: auto;
+      }
+      .sb-tab {
+        position: absolute;
+        left: 0;
+        top: 96px;
+        padding: 14px 8px;
+        border: 0;
+        border-radius: 0 var(--r) var(--r) 0;
+        background: var(--navy);
+        color: var(--sand);
+        font: 700 13px/1 var(--sans);
+        letter-spacing: 0.1em;
+        writing-mode: vertical-rl;
+        cursor: pointer;
+        box-shadow: var(--sh2);
+      }
+      body.sb-open .sb-tab {
+        display: none;
+      }
+      .sb-bg {
+        display: none;
+      }
+      .sb-p {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 240px;
+        overflow: auto;
+        padding: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 0;
+        border-radius: 0 var(--r-lg) var(--r-lg) 0;
+        box-shadow: var(--sh2);
+      }
+      body.sb-open .sb-p {
+        display: block;
+      }
+      .sb-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .sb-x {
+        border: 0;
+        background: none;
+        color: var(--mut);
+        font: inherit;
+        font-size: var(--fs-sm);
+        cursor: pointer;
+      }
+      .sb-list {
+        display: grid;
+        gap: 8px;
+      }
+      .sb-i {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--ac);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      .sb-i:hover {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 8%, var(--card));
+      }
+      .sb-i b {
+        display: block;
+      }
+      .sb-i small {
+        color: var(--mut);
+      }
+      .mb-gear {
+        display: none;
+      }
+      .sb-xm {
+        display: none;
+      }
+      @media (max-width: 999px) {
+        .sb-xd {
+          display: none;
+        }
+        .sb-xm {
+          display: inline;
+        }
+      }
+      @media (min-width: 1000px) {
+        body.is-edit.sb-open {
+          padding-left: 252px;
+        }
+      }
+      @media (max-width: 999px) {
+        .sb-tab {
+          display: none !important;
+        }
+        .sysbar {
+          inset: 0;
+          pointer-events: none;
+        }
+        body.sb-open .sysbar {
+          pointer-events: auto;
+          z-index: 60;
+        }
+        body.sb-open .sb-bg {
+          display: block;
+          position: absolute;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.45);
+        }
+        .sb-p {
+          top: auto;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          width: auto;
+          max-height: 70vh;
+          border: 1px solid var(--line);
+          border-radius: var(--r-lg) var(--r-lg) 0 0;
+          padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        }
+        .mb-gear {
+          display: inline-flex;
+          align-items: center;
+          flex: none;
+          height: 36px;
+          padding: 0 12px;
+          border: 1px solid rgba(255, 255, 255, 0.35);
+          border-radius: var(--r);
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          font-size: var(--fs-sm);
+          white-space: nowrap;
+          cursor: pointer;
+        }
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -4375,9 +4533,13 @@
           if (t.mode === 'light' && dk) bg = mixc(t.ac, '#ffffff', 0.92);
           return { ...t, bg, fixed: bg.toLowerCase() !== String(t.bg).toLowerCase() };
         }
+        /* 訪客換主題只在這次瀏覽有效；每次重新進站都回到網站設定的「進站預設」主題 */
+        try {
+          localStorage.removeItem('sv-theme');
+        } catch (e) {}
         const vchoice = () => {
           try {
-            return localStorage.getItem('sv-theme') || '';
+            return sessionStorage.getItem('sv-theme') || '';
           } catch (e) {
             return '';
           }
@@ -4415,7 +4577,15 @@
           st.setProperty('color-scheme', t.mode);
           root.dataset.scheme = t.mode;
           try {
-            localStorage.setItem('sv-tcache', JSON.stringify({ mode: t.mode, vars }));
+            const cache = JSON.stringify({ mode: t.mode, vars }),
+              picked = !PREVIEW && (S.site.themes || []).some((x) => x.id === vchoice());
+            if (!PREVIEW) {
+              if (picked) sessionStorage.setItem('sv-tcache', cache);
+              else {
+                sessionStorage.removeItem('sv-tcache');
+                localStorage.setItem('sv-tcache', cache);
+              }
+            }
           } catch (e) {}
         }
         const thChips = () => {
@@ -4499,7 +4669,7 @@
           return /^#[0-9a-f]{6}$/i.test(t) ? t.toLowerCase() : null;
         };
 
-        /* 主題配色管理：點擊顏色直接進入自由選色，選好即儲存 */
+        /* 主題配色管理：調整時即時預覽，按「完成並關閉」才儲存（可用「復原」回到修改前）；按「取消」全部放棄 */
         function themesDlg() {
           let w = clone(S.site.themes || []),
             def = S.site.defaultTheme;
@@ -4509,11 +4679,11 @@
               return `文字對比 ${crat(r.ink, r.bg).toFixed(1)}:1 主色對比 ${crat(r.acc, r.bg).toFixed(1)}:1${f.fixed ? ' （底色與模式不符，已自動調整）' : ''}`;
             },
             row = (t, k) =>
-              `<div class="trow2" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 預設</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
+              `<div class="trow2" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 進站預設</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
             draw = (d) => {
               $('#tl', d).innerHTML = w.map(row).join('');
             },
-            saveNow = () => {
+            commit = () => {
               S.site.themes = w.map((t) => ({
                 ...t,
                 name: (t.name || '').trim() || '未命名',
@@ -4527,12 +4697,12 @@
               touch();
             };
           const d = modal(
-            '主題配色管理（選色即儲存）',
-            `<p class="hint">點擊「底色／主色／強調色」色塊會直接開啟自由選色器，選好後會自動儲存並套用；也可以隨時按「完成並關閉」。</p><div id="tl"></div><button type="button" class="btn sm" data-tadd>＋ 新增主題</button>`,
+            '主題配色管理',
+            `<p class="hint">調整顏色時，畫面會即時預覽。按「完成並關閉」才會儲存，儲存後如果不滿意，可以用「復原」回到修改前；按「取消」則全部放棄。</p><div id="tl"></div><button type="button" class="btn sm" data-tadd>＋ 新增主題</button>`,
             '完成並關閉',
             () => {
-              saveNow();
               PREVIEW = null;
+              commit();
               R();
             },
           );
@@ -4556,7 +4726,6 @@
               $('.tr-r', r).textContent = rep(w[k]);
               if (tf !== 'name') {
                 prev(k);
-                saveNow();
               }
             }
           });
@@ -4566,18 +4735,14 @@
             const k = +r.dataset.k;
             if (e.target.name === 'deft') {
               def = w[k].id;
-              saveNow();
             } else if (e.target.dataset.tf === 'mode') {
               w[k].mode = e.target.value;
               $('.tr-r', r).textContent = rep(w[k]);
               prev(k);
-              saveNow();
             } else if (e.target.type === 'color' && e.target.dataset.tf) {
               w[k][e.target.dataset.tf] = e.target.value;
               $('.tr-r', r).textContent = rep(w[k]);
               prev(k);
-              saveNow();
-              toast('已儲存顏色');
             }
           });
           d.addEventListener('click', (e) => {
@@ -4594,24 +4759,20 @@
                 cta: '#d9ac5b',
               });
               draw(d);
-              saveNow();
             } else if (t.dataset.tprev !== undefined) prev(k);
             else if (t.dataset.tdup !== undefined) {
               w.splice(k + 1, 0, { ...clone(w[k]), id: uid(), name: w[k].name + ' 副本' });
               draw(d);
-              saveNow();
             } else if (t.dataset.tdel !== undefined) {
               if (w.length < 2) return toast('至少要保留一個主題');
               const gone = w.splice(k, 1)[0];
               if (def === gone.id) def = w[0].id;
               draw(d);
-              saveNow();
             } else if (t.dataset.tmv !== undefined) {
               const n = k + +t.dataset.tmv;
               if (n >= 0 && n < w.length) {
                 [w[k], w[n]] = [w[n], w[k]];
                 draw(d);
-                saveNow();
               }
             }
           });
@@ -4815,6 +4976,7 @@
           renderFab();
           renderThemeUI();
           dock();
+          renderSysbar();
           updateMobileChrome();
           applySeo();
           playIntro();
@@ -5125,11 +5287,11 @@
  ${hero}
  ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
  ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
- ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。可在「網站與按鈕特效設定」調整按鈕特效。</p>' : ''}
+ ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
- ${EDIT ? `<button class="btn sm" data-act="tags">管理標籤</button><button class="btn sm" data-act="disc">折扣方案</button><button class="btn sm" data-act="theme">主題配色管理</button><button class="btn sm pri" data-act="site">網站與按鈕特效設定</button>` : ''}</div>
+ </div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
  ${qbar}
@@ -5689,7 +5851,7 @@
               `<label class="seg"><input type="radio" name="ist" value="${v}" ${st === v ? 'checked' : ''}><span>${t}</span></label>`,
             sty = (v, t, cls) =>
               `<label class="sty"><input type="radio" name="sst" value="${v}" ${sst === v ? 'checked' : ''}><span class="sty-b"><b>${t}</b><span class="seal-pv"><span class="seal ${cls}"><span>暫停服務</span></span></span></span></label>`,
-            presets = ['尚未開始', '暫停服務', '售完', '即將推出'],
+            presets = ['尚未開始', '暫停服務', '售完', '尚未開賣', '即將推出'],
             swatches = ['#f2c230', '#f97316', '#e11d48', '#f5f5f5', '#9ca3af', '#1b1b1b'];
           const d = modal(
             '顯示狀態：' + (i.title || '服務'),
@@ -6401,7 +6563,7 @@ ${inqQuoteHtml()}
           else if (a === 'theme') themesDlg();
           else if (a === 'vtheme') {
             try {
-              localStorage.setItem('sv-theme', b.dataset.id);
+              sessionStorage.setItem('sv-theme', b.dataset.id);
             } catch (x) {}
             applyTheme();
             renderThemeUI();
@@ -6713,6 +6875,13 @@ ${inqQuoteHtml()}
             INQ_PRE = null;
             closeSheet();
             openInq();
+          } else if (a === 'sbtoggle') {
+            const on = document.body.classList.toggle('sb-open');
+            if (matchMedia('(min-width: 1000px)').matches) {
+              try {
+                localStorage.setItem('sv-sb', on ? '1' : '0');
+              } catch (x) {}
+            }
           } else if (a === 'inqcopy') {
             await copyText(LAST_INQ);
             toast('已複製洽詢內容，可以貼到 Email 或訊息補充');
@@ -7102,6 +7271,38 @@ ${inqQuoteHtml()}
         });
 
         /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
+        /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
+        const SYS_TOOLS = [
+          ['tags', '管理標籤', '服務分類與篩選標籤'],
+          ['disc', '折扣方案', '設定可套用的優惠'],
+          ['theme', '主題配色管理', '新增、調整與預覽配色'],
+          ['site', '網站與按鈕特效設定', '字體、特效、SEO、表單、統計'],
+        ];
+        function renderSysbar() {
+          let sb = $('#sysbar');
+          if (!EDIT) {
+            if (sb) sb.remove();
+            document.body.classList.remove('sb-open');
+            return;
+          }
+          if (!sb) {
+            sb = document.createElement('aside');
+            sb.id = 'sysbar';
+            sb.className = 'sysbar';
+            sb.setAttribute('aria-label', '系統功能編輯區');
+            document.body.appendChild(sb);
+            let on = true;
+            try {
+              on = localStorage.getItem('sv-sb') !== '0';
+            } catch (e) {}
+            document.body.classList.toggle('sb-open', on && matchMedia('(min-width: 1000px)').matches);
+          }
+          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
+        }
+        document.addEventListener('click', (e) => {
+          const i = e.target.closest('.sb-i');
+          if (i && matchMedia('(max-width: 999px)').matches) document.body.classList.remove('sb-open');
+        });
         function updateMobileChrome() {
           if (!S) return;
           let bar = $('#mbar'),
@@ -7121,7 +7322,7 @@ ${inqQuoteHtml()}
             bindScrollPad($('.md-scroll', dock));
           }
           const inSub = !!(route() || routePage());
-          bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}`;
+          bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
           const acts = EDIT
             ? []
             : heroVis().slice(0, 2);
@@ -7273,7 +7474,6 @@ ${inqQuoteHtml()}
         }
         function siteDlg() {
           const s = S.site,
-            z = s.zones || (s.zones = {}),
             fx = s.btnFx || [],
             an = s.analytics || {};
           const fopt = (cur) =>
@@ -7284,14 +7484,11 @@ ${inqQuoteHtml()}
                 (f) => `<option value="${esc(f.name)}" ${cur === f.name ? 'selected' : ''}>${esc(f.name)}（自訂）</option>`,
               ),
             ].join('');
-          const zrow = (k, l) =>
-            `<label class="row" style="margin-bottom:8px"><input type="checkbox" data-zon="${k}" ${z[k] ? 'checked' : ''}><span style="flex:1">${l}</span><input type="color" data-zc="${k}" value="${esc(z[k] || (k === 'page' ? '#F8F4EB' : '#FFFFFF'))}"></label>`;
           const d = modal(
             '網站與按鈕特效設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('自訂 Google 字體名稱（例如：jf openhuninn、Cubic 11）', `<div class="row"><input id="cfn" placeholder="輸入字體名稱" style="flex:1"><button type="button" class="btn sm" id="cfa">加入</button></div><div id="cfl" class="hint" style="margin:6px 0 0"></div>`)}
+            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
- <div class="fl">各區底色（勾選才套用；整頁底色會自動算發光光暈）${zrow('page', '整頁底色')}${zrow('top', '上方簡介與布告欄')}${zrow('list', '服務項目區')}${zrow('games', '合作遊戲區')}${zrow('rev', '回饋心得區')}${zrow('faq', '常見問題＋留言區（整區底色）')}${zrow('msg', '留言欄卡片底色（可不選）')}${zrow('foot', '頁尾')}</div>
- <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
+  <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
 ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${s.introFx === 'fade' ? '' : 'selected'}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">訪客每次打開網站時播放一次；儲存並上傳後，重新整理頁面就能看到。系統設為「減少動態效果」的裝置不會播放。</p>`)}${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
@@ -7300,9 +7497,6 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
               s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
-              ['page', 'top', 'list', 'games', 'rev', 'faq', 'msg', 'foot'].forEach((k) => {
-                z[k] = $(`[data-zon="${k}"]`, d).checked ? $(`[data-zc="${k}"]`, d).value : '';
-              });
               s.seoTitle = v('seoTitle');
               s.seoDesc = v('seoDesc');
               s.seoImage = v('seoImage');
@@ -7323,33 +7517,12 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               R();
             },
           );
-          const drawF = () => {
-            $('#cfl', d).innerHTML = (S.customFonts || [])
-              .map(
-                (f, k) =>
-                  `<span style="margin-right:10px">${esc(f.name)} <button type="button" class="btn sm dg" data-cfrm="${k}">×</button></span>`,
-              )
-              .join('');
-          };
-          drawF();
-          $('#cfa', d).addEventListener('click', () => {
-            const name = $('#cfn', d).value.trim();
-            if (!name) return;
-            S.customFonts = S.customFonts || [];
-            if (!S.customFonts.some((x) => x.name === name)) S.customFonts.push({ name });
-            $('#cfn', d).value = '';
-            touch();
-            drawF();
-            $('[name=fontBody]', d).innerHTML = fopt(s.fontBody);
-            $('[name=fontHead]', d).innerHTML = fopt(s.fontHead);
-          });
-          d.addEventListener('click', (e) => {
-            if (e.target.dataset.cfrm !== undefined) {
-              S.customFonts.splice(+e.target.dataset.cfrm, 1);
-              touch();
-              drawF();
-            }
-          });
+          const fb = $('[name=fontBody]', d),
+            fh = $('[name=fontHead]', d),
+            pv = () => applyFonts(fb.value || '', fh.value || '');
+          fb.addEventListener('change', pv);
+          fh.addEventListener('change', pv);
+          d.addEventListener('close', () => applyFonts());
         }
         function loginDlg() {
           let sv = {};
