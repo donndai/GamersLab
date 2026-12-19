@@ -3577,6 +3577,193 @@
           cursor: pointer;
         }
       }
+
+      /* 影片與圖片輪播 */
+      .car {
+        margin: 14px 0;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        overflow: hidden;
+        background: var(--card);
+        outline-offset: 2px;
+      }
+      .car-st {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: #000;
+      }
+      .car-s {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .car-s.on {
+        display: flex;
+      }
+      .car-s > img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+      }
+      body:not(.is-edit) .car-s:not(.vid) > img {
+        cursor: zoom-in;
+      }
+      .car-s iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .yt-play {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: #111;
+        cursor: pointer;
+      }
+      .yt-play img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.85;
+        border-radius: 0;
+      }
+      .yt-ico {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 68px;
+        height: 48px;
+        transform: translate(-50%, -50%);
+        border-radius: 12px;
+        background: #e11d1d;
+      }
+      .yt-ico::after {
+        content: '';
+        position: absolute;
+        left: 27px;
+        top: 14px;
+        border-left: 18px solid #fff;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+      }
+      .yt-play:hover .yt-ico {
+        background: #ff0000;
+      }
+      .car-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 8px 10px;
+      }
+      .car-b {
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .car-b:hover {
+        border-color: var(--ac);
+        color: var(--ac);
+      }
+      .car-d {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .car-dot {
+        width: 12px;
+        height: 12px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--line);
+        cursor: pointer;
+      }
+      .car-dot.on {
+        background: var(--ac);
+        transform: scale(1.2);
+      }
+      .car-c {
+        color: var(--mut);
+        font-size: var(--fs-sm);
+        min-width: 3.2em;
+        text-align: center;
+      }
+      /* 編輯：影片列、圖片排序、拖曳提示 */
+      .vrow {
+        margin-top: 8px;
+        align-items: center;
+      }
+      .vth {
+        width: 60px;
+        height: 34px;
+        flex: none;
+        border-radius: 4px;
+        background: var(--soft);
+        overflow: hidden;
+      }
+      .vth img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .vst {
+        font-size: var(--fs-sm);
+        white-space: nowrap;
+      }
+      .vst.ok {
+        color: #2e9d5b;
+      }
+      .vst.bad {
+        color: var(--danger);
+      }
+      .simg .im button.mvb {
+        top: auto;
+        bottom: 6px;
+        right: auto;
+        background: rgba(0, 0, 0, 0.6);
+      }
+      .simg .im button.mvb.l {
+        left: 6px;
+      }
+      .simg .im button.mvb.r {
+        left: 38px;
+      }
+      .dz {
+        margin: 10px 0;
+        padding: 12px;
+        border: 2px dashed var(--line);
+        border-radius: var(--r);
+        color: var(--mut);
+        font-size: var(--fs-sm);
+        text-align: center;
+        line-height: 1.6;
+      }
+      .sec.drop-on {
+        outline: 3px dashed var(--ac);
+        outline-offset: 4px;
+      }
+      .sec.drop-on .dz {
+        border-color: var(--ac);
+        color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 8%, transparent);
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3818,13 +4005,14 @@
           ],
         });
 
-        const sec0 = (h = '', body = '- ') => ({ h, body, color: '', imgs: [], links: [] }),
+        const sec0 = (h = '', body = '- ') => ({ h, body, color: '', imgs: [], vids: [], links: [] }),
           clone = (o) => JSON.parse(JSON.stringify(o));
         const normSec = (x) => ({
           ...sec0(),
           ...x,
           color: x.color || (x.accent ? '#40739E' : ''),
           imgs: x.imgs || [],
+          vids: (x.vids || []).filter((v) => typeof v === 'string'),
           links: x.links || [],
         });
         const normOpt = (x) => ({
@@ -5298,10 +5486,99 @@
  </div></section>${games()}${reviews()}${faqMsg()}${footer()}`;
         }
 
+        /* ---------- 影片（YouTube）與圖片輪播 ---------- */
+        function ytParse(u) {
+          u = String(u || '').trim();
+          if (!u) return null;
+          if (/^[\w-]{11}$/.test(u)) return { id: u, start: 0 };
+          try {
+            const x = new URL(/^[a-z]+:\/\//i.test(u) ? u : 'https://' + u),
+              h = x.hostname.replace(/^(www|m)\./, '');
+            let id = '';
+            if (h === 'youtu.be') id = x.pathname.slice(1).split('/')[0];
+            else if (h === 'youtube.com' || h === 'youtube-nocookie.com' || h === 'music.youtube.com') {
+              if (x.pathname === '/watch') id = x.searchParams.get('v') || '';
+              else {
+                const m = /^\/(embed|shorts|live|v)\/([\w-]{11})/.exec(x.pathname);
+                if (m) id = m[2];
+              }
+            }
+            if (!/^[\w-]{11}$/.test(id)) return null;
+            const t = x.searchParams.get('t') || x.searchParams.get('start') || '',
+              m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);
+            return { id, start: m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0 };
+          } catch (e) {
+            return null;
+          }
+        }
+        const ytFacade = (id) =>
+          `<button type="button" class="yt-play" data-act="ytplay" aria-label="播放影片"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-ico" aria-hidden="true"></span></button>`;
+        function carHtml(slides, label) {
+          const n = slides.length;
+          return `<div class="car" data-i="0" tabindex="0" role="region" aria-roledescription="輪播" aria-label="${esc(label)}"><div class="car-st">${slides.join('')}</div>${n > 1 ? `<div class="car-bar"><button type="button" class="car-b" data-act="carprev" aria-label="上一個">‹</button><div class="car-d">${slides.map((_, k) => `<button type="button" class="car-dot ${k ? '' : 'on'}" data-act="cardot" data-i="${k}" aria-label="第 ${k + 1} 個"></button>`).join('')}</div><span class="car-c">1 / ${n}</span><button type="button" class="car-b" data-act="carnext" aria-label="下一個">›</button></div>` : ''}</div>`;
+        }
+        function vidCar(x) {
+          const v = (x.vids || []).map(ytParse).filter(Boolean);
+          return v.length
+            ? carHtml(
+                v.map((y, k) => `<div class="car-s vid ${k ? '' : 'on'}" data-yt="${y.id}" data-st="${y.start}">${ytFacade(y.id)}</div>`),
+                (x.h || '影片') + '影片輪播',
+              )
+            : '';
+        }
+        function carGo(car, i) {
+          const ss = $$('.car-s', car),
+            n = ss.length;
+          if (!n) return;
+          i = (i + n) % n;
+          ss.forEach((el, k) => {
+            el.classList.toggle('on', k === i);
+            if (el.dataset.yt && k !== i) el.innerHTML = ytFacade(el.dataset.yt);
+          });
+          $$('.car-dot', car).forEach((d, k) => d.classList.toggle('on', k === i));
+          const c = $('.car-c', car);
+          if (c) c.textContent = `${i + 1} / ${n}`;
+          car.dataset.i = i;
+        }
+        document.addEventListener('keydown', (e) => {
+          const car = e.target.closest && e.target.closest('.car');
+          if (car && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) carGo(car, +car.dataset.i + (e.key === 'ArrowRight' ? 1 : -1));
+        });
+        let carX = 0;
+        document.addEventListener('touchstart', (e) => (carX = e.target.closest && e.target.closest('.car-st') ? e.touches[0].clientX : 0), { passive: true });
+        document.addEventListener(
+          'touchend',
+          (e) => {
+            const st = e.target.closest && e.target.closest('.car-st');
+            if (!st || !carX) return;
+            const dx = e.changedTouches[0].clientX - carX;
+            carX = 0;
+            if (Math.abs(dx) > 50) carGo(st.parentElement, +st.parentElement.dataset.i + (dx < 0 ? 1 : -1));
+          },
+          { passive: true },
+        );
+        function pickMany(max, cb) {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          inp.multiple = true;
+          inp.onchange = async () => {
+            const out = [];
+            for (const f of [...inp.files].slice(0, 12)) {
+              try {
+                out.push(await readImg(f, max));
+              } catch (e) {
+                toast(`「${f.name}」無法讀取`);
+              }
+            }
+            if (out.length) cb(out);
+          };
+          inp.click();
+        }
         function detail(i) {
           if (!EDIT) {
             const secs = i.sections.filter(
-              (x) => x.h || x.body.replace(/[-\s]/g, '') || x.imgs.length || x.links.length,
+              (x) => x.h || x.body.replace(/[-\s]/g, '') || x.imgs.length || (x.vids || []).length || x.links.length,
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span>${esc(i.title)}</span></h1>
   <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${priceText(i) ? `<div><span>價格</span><span>${esc(priceText(i))}</span></div>` : ''}</div>
@@ -5311,7 +5588,19 @@
       ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
           .map(
             (x) =>
-              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy">`).join('')}</div>` : ''}${
+              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${vidCar(x)}${
+                x.imgs.length > 1
+                  ? carHtml(
+                      x.imgs.map(
+                        (u, m) =>
+                          `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy" decoding="async"></div>`,
+                      ),
+                      (x.h || '圖片') + '圖片輪播',
+                    )
+                  : x.imgs.length
+                    ? `<div class="simg"><img src="${esc(x.imgs[0])}" alt="${imgAlt(x.h, 0, 1)}" loading="lazy"></div>`
+                    : ''
+              }${
                 x.links.some((l) => l.u)
                   ? `<ul class="slk">${x.links
                       .filter((l) => l.u)
@@ -5331,10 +5620,15 @@
           const secEdit = (
             x,
             k,
-          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
-  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
+          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+  ${(x.vids || []).map((v, m) => {
+    const p = ytParse(v);
+    return `<div class="row vrow"><span class="vth">${p ? `<img src="https://i.ytimg.com/vi/${p.id}/default.jpg" alt="">` : ''}</span><input data-s="${k}" data-vid="${m}" value="${esc(v)}" placeholder="貼上 YouTube 連結（youtube.com／youtu.be）" style="flex:1"><span class="vst ${p ? 'ok' : 'bad'}">${v ? (p ? '✓' : '無法辨識') : ''}</span><button class="btn sm" data-act="vidmv" data-k="${k}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="vidmv" data-k="${k}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="viddel" data-k="${k}" data-m="${m}" title="移除影片">×</button></div>`;
+  }).join('')}
+  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button><button class="mvb l" data-act="imgmv" data-k="${k}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="mvb r" data-act="imgmv" data-k="${k}" data-m="${m}" data-d="1" title="往後">›</button></span>`).join('')}</div>` : ''}
+  <div class="dz">把圖片拖曳到這個區塊就會自動加入（可一次多張）；也可以把 YouTube 連結拖進來。多張圖片、多支影片，訪客都是一次看一個，按箭頭切換。</div>
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
+  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm" data-act="imgurl" data-k="${k}">＋ 圖片路徑</button><button class="btn sm" data-act="vidadd" data-k="${k}">＋ 影片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
           return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
  <details class="eds dset"><summary>服務設定：圖示、封面、委託按鈕、內文底色、區塊範本</summary><div style="margin-top:12px">
  <div class="fl">圖示（顯示在卡片上方色塊左側與服務頁標題前）<div class="row"><button class="btn sm" data-act="icon" data-t="item">${i.icon ? ic(i.icon) + ' 更換圖示' : '＋ 選擇圖示'}</button></div></div>
@@ -5715,9 +6009,10 @@
           a11yClose();
         }
         document.addEventListener('click', (e) => {
-          const im = e.target.closest && e.target.closest('.simg > img');
+          const im = e.target.closest && e.target.closest('.simg > img, .car-s:not(.vid) img');
           if (!im || EDIT) return;
-          const imgs = [...im.parentElement.children].filter((x) => x.tagName === 'IMG');
+          const car = im.closest('.car'),
+            imgs = car ? $$('.car-s:not(.vid) img', car) : [...im.parentElement.children].filter((x) => x.tagName === 'IMG');
           LB.list = imgs.map((x) => ({ src: x.currentSrc || x.src, alt: x.alt }));
           LB.i = imgs.indexOf(im);
           openLb();
@@ -5728,6 +6023,56 @@
           if (e.key === 'ArrowLeft') lbStep(-1);
           else if (e.key === 'ArrowRight') lbStep(1);
           else if (e.key === 'Escape') closeLb();
+        });
+        /* 把圖片（或 YouTube 連結）拖進服務頁的內容區塊，就會自動加入 */
+        const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+        document.addEventListener('dragover', (e) => {
+          if (!EDIT || !hasFiles(e)) return;
+          e.preventDefault();
+          const sec = e.target.closest && e.target.closest('section.sec[data-sk]');
+          $$('.drop-on').forEach((x) => x !== sec && x.classList.remove('drop-on'));
+          if (sec) sec.classList.add('drop-on');
+        });
+        document.addEventListener('dragleave', (e) => {
+          if (!e.relatedTarget) $$('.drop-on').forEach((x) => x.classList.remove('drop-on'));
+        });
+        document.addEventListener('drop', async (e) => {
+          if (!EDIT || !e.dataTransfer) return;
+          $$('.drop-on').forEach((x) => x.classList.remove('drop-on'));
+          const sec = e.target.closest && e.target.closest('section.sec[data-sk]'),
+            files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')),
+            txt = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').trim();
+          if (hasFiles(e)) e.preventDefault();
+          const it = sec && I();
+          if (!it) return;
+          const sc = it.sections[+sec.dataset.sk];
+          if (files.length) {
+            e.preventDefault();
+            toast('圖片處理中…');
+            const out = [];
+            for (const f of files.slice(0, 12)) {
+              try {
+                out.push(await readImg(f, 900));
+              } catch (x) {
+                toast(`「${f.name}」無法讀取`);
+              }
+            }
+            if (out.length) {
+              sc.imgs.push(...out);
+              touch();
+              R();
+              toast(`已加入 ${out.length} 張圖片`);
+            }
+          } else if (ytParse(txt)) {
+            e.preventDefault();
+            sc.vids.push(txt);
+            touch();
+            R();
+            toast('已加入影片');
+          }
+        });
+        document.addEventListener('change', (e) => {
+          if (EDIT && e.target.dataset && e.target.dataset.vid !== undefined) R();
         });
         function openSheet() {
           ensureSheet();
@@ -6489,11 +6834,44 @@ ${inqQuoteHtml()}
             touch();
             R();
           } else if (a === 'imgadd' && i)
-            pick(900, (u) => {
-              i.sections[+b.dataset.k].imgs.push(u);
+            pickMany(900, (us) => {
+              i.sections[+b.dataset.k].imgs.push(...us);
               touch();
               R();
             });
+          else if (a === 'imgurl' && i) {
+            const u = (prompt('輸入圖片路徑或網址（例如：images/works/a.webp 或 https://…）') || '').trim();
+            if (u) {
+              i.sections[+b.dataset.k].imgs.push(u);
+              touch();
+              R();
+            }
+          } else if (a === 'imgmv' && i) {
+            if (mvList(i.sections[+b.dataset.k].imgs, +b.dataset.m, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'vidadd' && i) {
+            i.sections[+b.dataset.k].vids.push('');
+            touch();
+            R();
+          } else if (a === 'viddel' && i) {
+            i.sections[+b.dataset.k].vids.splice(+b.dataset.m, 1);
+            touch();
+            R();
+          } else if (a === 'vidmv' && i) {
+            if (mvList(i.sections[+b.dataset.k].vids, +b.dataset.m, +b.dataset.d)) {
+              touch();
+              R();
+            }
+          } else if (a === 'carprev' || a === 'carnext' || a === 'cardot') {
+            const car = b.closest('.car');
+            if (car) carGo(car, a === 'cardot' ? +b.dataset.i : +car.dataset.i + (a === 'carnext' ? 1 : -1));
+          } else if (a === 'ytplay') {
+            const sl = b.closest('.car-s');
+            if (sl)
+              sl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${sl.dataset.yt}?autoplay=1&rel=0${+sl.dataset.st ? '&start=' + sl.dataset.st : ''}" title="YouTube 影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+          }
           else if (a === 'imgdel' && i) {
             i.sections[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
             touch();
@@ -6984,6 +7362,9 @@ ${inqQuoteHtml()}
             touch();
           } else if (t.dataset.l !== undefined) {
             i.sections[+t.dataset.s].links[+t.dataset.l][t.dataset.lk] = t.value;
+            touch();
+          } else if (t.dataset.vid !== undefined) {
+            i.sections[+t.dataset.s].vids[+t.dataset.vid] = t.value;
             touch();
           } else if (t.dataset.s !== undefined) {
             i.sections[+t.dataset.s][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
