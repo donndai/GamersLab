@@ -3297,7 +3297,8 @@
       input[type='radio'] {
         width: auto;
       }
-      .mv button[data-act='istatus'] {
+      .mv button[data-act='istatus'],
+      .mv button[data-act='icon'] {
         width: auto;
         padding: 0 9px;
         white-space: nowrap;
@@ -3509,6 +3510,16 @@
       }
       .sb-i b {
         display: block;
+      }
+      .sb-i.on {
+        border-color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 12%, var(--card));
+      }
+      .sb-sec {
+        margin: 16px 0 6px;
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        color: var(--mut);
       }
       .sb-i small {
         color: var(--mut);
@@ -4679,6 +4690,32 @@
           return `<nav class="fnav" aria-label="頁面導覽">${it.map(([k, l]) => `<button data-act="go" data-t="z-${k}">${esc(l)}</button>`).join('')}<button data-act="go" data-t="">↑ TOP</button></nav>`;
         }
 
+        /* 瀏覽紀錄：從首頁進入服務／分頁後，「返回」等於瀏覽器的上一頁；服務之間切換不增加紀錄 */
+        const isSub = (h) => /^#\/(s|p)\//.test(h);
+        let lastHash = location.hash,
+          fromHome = isSub(location.hash) && !!(history.state && history.state.sv === 'sub');
+        const hashUrl = (h) => location.pathname + location.search + h;
+        function goHome() {
+          if (!isSub(location.hash)) return;
+          if (fromHome) history.back();
+          else location.replace(hashUrl('#/'));
+        }
+        function goSub(h) {
+          if (isSub(location.hash)) location.replace(hashUrl(h));
+          else location.hash = h;
+        }
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest && e.target.closest('a[href^="#/"]');
+          if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || !isSub(location.hash)) return;
+          const h = a.getAttribute('href');
+          if (h === '#/') {
+            e.preventDefault();
+            goHome();
+          } else if (isSub(h)) {
+            e.preventDefault();
+            goSub(h);
+          }
+        });
         function jumpToSection(targetId) {
           const run = () => {
             const el = targetId && document.getElementById(targetId);
@@ -4687,8 +4724,8 @@
               : scrollTo({ top: 0, behavior: 'smooth' });
           };
           if (route() || routePage()) {
-            location.hash = '#/';
-            setTimeout(run, 80);
+            goHome();
+            setTimeout(run, 250);
           } else {
             run();
           }
@@ -5464,7 +5501,7 @@
           return `<article class="card ${soon ? 'is-soon' : ''} ${hid ? 'is-hidden' : ''}" data-id="${i.id}" ${EDIT ? 'draggable="true"' : ''} ${soon && !EDIT ? 'aria-disabled="true"' : ''}>${EDIT ? `<div class="cl" role="link" tabindex="0" data-go="${i.id}" aria-label="${esc(i.title)}"></div>` : soon ? '' : `<a class="cl" href="#/s/${i.id}" aria-label="${esc(i.title)}"></a>`}${soon ? `<div class="seal ${i.sealStyle === 'solid' || i.sealStyle === 'under' ? 'solid' : ''} ${i.sealStyle === 'under' ? 'under' : ''}" style="${sealVars(i)}"><span>${esc(i.soonText || '尚未開始')}</span></div>` : ''}${EDIT && hid ? '<div class="st-badge">已隱藏・訪客看不到</div>' : ''}
   <div class="cov" style="${i.cover ? `background-image:url('${esc(i.cover)}')` : `background:linear-gradient(145deg,${esc(c)},color-mix(in srgb,${esc(c)} 72%,#1C242B))`}">${i.cover ? '' : `${i.icon ? `<span class="cov-ic">${ic(i.icon)}</span>` : ''}<span>${esc(i.title)}</span>`}</div>
   <div class="cb"><div class="sub">${esc(i.sub)}</div><div>${tagHTML(i.tags)}</div><div class="it">${esc(i.intro)}</div><div class="meta">${i.time ? `<span>${esc(i.time)}</span>` : ''}${priceText(i) ? `<span>${esc(priceText(i))}</span>` : ''}</div></div>
-  ${EDIT ? `<div class="mv"><button data-act="istatus" data-id="${i.id}" title="顯示狀態（正常／尚未開始／隱藏）">狀態</button><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
+  ${EDIT ? `<div class="mv"><button data-act="icon" data-t="item" data-id="${i.id}" title="更換服務圖示">${i.icon ? '圖示✓' : '圖示'}</button><button data-act="istatus" data-id="${i.id}" title="顯示狀態（正常／尚未開始／隱藏）">狀態</button><button data-act="mv" data-id="${i.id}" data-d="-1" title="往前移">◀</button><button data-act="mv" data-id="${i.id}" data-d="1" title="往後移">▶</button></div>` : ''}</article>`;
         }
 
         const isMailLink = (l) => {
@@ -5748,7 +5785,7 @@
           .join('')}</div>`
       : ''
   }${selBlock(i)}
- ${i.order ? `<a class="cta" data-ev="order-${i.id}" href="${esc(nh(i.order))}" target="_blank" rel="noopener">${esc(i.orderText || '立即委託')} <span class="ar">→</span></a>` : ''}</div>`;
+ </div>`;
           }
           const secEdit = (
             x,
@@ -5763,10 +5800,10 @@
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm" data-act="imgurl" data-k="${k}">＋ 圖片路徑</button><button class="btn sm" data-act="vidadd" data-k="${k}">＋ 影片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
           return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
- <details class="eds dset"><summary>服務設定：圖示、封面、委託按鈕、內文底色、區塊範本</summary><div style="margin-top:12px">
+ <details class="eds dset"><summary>服務設定：圖示、封面、內文底色、區塊範本</summary><div style="margin-top:12px">
  <div class="fl">圖示（顯示在卡片上方色塊左側與服務頁標題前）<div class="row"><button class="btn sm" data-act="icon" data-t="item">${i.icon ? ic(i.icon) + ' 更換圖示' : '＋ 選擇圖示'}</button></div></div>
  <div class="fl">封面圖片（不上傳則顯示色塊與標題）<div class="row"><button class="btn sm" data-act="cover">上傳圖片</button>${i.cover ? `<button class="btn sm" data-act="nocover">移除圖片</button>` : ''}<span>色塊顏色</span><input type="color" data-f="color" value="${esc(i.color || '#40739E')}"></div></div>
- ${fl('委託表單網址（頁面最底部會出現醒目的夕陽金黃委託按鈕；留空則不顯示）', `<input data-f="order" value="${esc(i.order || '')}" placeholder="https://forms.gle/…">`)}${fl('委託按鈕文字', `<input data-f="orderText" value="${esc(i.orderText || '')}" placeholder="立即委託">`)}
+ 
  <div class="fl">內文框底色（所有服務共用）<div class="row"><input type="color" data-sb="1" value="${esc(S.site.bodyBg || '#FFFFFF')}"><button class="btn sm" data-act="bbclr">恢復預設</button></div></div>
  <div class="fl">區塊範本<div class="row"><select id="tplsel" style="flex:1;min-width:140px"><option value="">選擇範本…</option>${S.templates.map((t) => `<option value="${t.id}">${esc(t.name)}${S.defTpl === t.id ? '（新服務預設）' : ''}</option>`).join('')}</select><button class="btn sm" data-act="tplapply">套用範本</button><button class="btn sm" data-act="tplsave">存成範本</button><button class="btn sm" data-act="tplmgr">管理範本</button></div></div></div></details>
  <p class="hint">直接點文字就能修改；點內文會顯示原始文字（「- 」開頭為項目符號），點到外面就會看到排版結果。</p>
@@ -5778,7 +5815,7 @@
  ${i.cover ? `<img src="${esc(i.cover)}" alt="${esc(i.title)}" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
  ${planEditor(i)}${selBlock(i)}
- ${i.order ? `<div class="cta">${esc(i.orderText || '立即委託')} <span class="ar">→</span></div>` : ''}
+ 
  <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn" data-act="istatus" data-id="${i.id}">顯示狀態：${i.status === 'hidden' ? '隱藏中' : i.status === 'soon' ? '尚未開始' : '正常'}</button><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
         }
 
@@ -6043,7 +6080,7 @@
                       )
                       .join(
                         '',
-                      )}${it.order ? `<a class="btn sm" href="${esc(nh(it.order))}" target="_blank" rel="noopener" data-ev="order-${sid}">前往「${esc(it.title)}」委託表單 →</a>` : ''}</div>`;
+                      )}</div>`;
                   })
                   .join('')
               : '<p class="hint">尚未選擇項目。到各服務頁勾選方案與加購，這裡會自動計算。</p>',
@@ -7068,7 +7105,7 @@ ${inqQuoteHtml()}
             const t = b.dataset.t,
               k = +b.dataset.k,
               st = S.site,
-              o = t === 'ntab' ? st.noticeSecs[k] : t === 'page' ? st.pages[k] : t === 'link' ? LK()[k] : t === 'item' ? i : null;
+              o = t === 'ntab' ? st.noticeSecs[k] : t === 'page' ? st.pages[k] : t === 'link' ? LK()[k] : t === 'item' ? (b.dataset.id ? S.items.find((x) => x.id === b.dataset.id) : i) : null;
             if (o) iconDlg(o.icon || '', (v) => (o.icon = v));
           } else if (a === 'nbox') boxDlg(S.site.noticeBox || (S.site.noticeBox = { bg: '', bd: '' }), R);
           else if (a === 'theme') themesDlg();
@@ -7124,14 +7161,14 @@ ${inqQuoteHtml()}
             R();
           } else if (a === 'lpage') {
             const l = LK()[+b.dataset.k];
-            if (l && l.page) location.hash = '#/p/' + l.page;
+            if (l && l.page) goSub('#/p/' + l.page);
           } else if (a === 'pgdel') {
             const p = S.site.pages[+b.dataset.k];
             if (p && confirm('確定刪除這個分頁？布告欄上指向它的按鈕會變回一般按鈕。')) {
               S.site.noticeSecs.forEach((n) => (n.links || []).forEach((l) => l.page === p.id && (l.page = '')));
               S.site.pages.splice(+b.dataset.k, 1);
               touch();
-              location.hash = '#/';
+              goHome();
             }
           }
           else if (a === 'psadd') {
@@ -7386,6 +7423,14 @@ ${inqQuoteHtml()}
             INQ_PRE = null;
             closeSheet();
             openInq();
+          } else if (a === 'gohome') goHome();
+          else if (a === 'gopage') goSub('#/p/' + b.dataset.id);
+          else if (a === 'pgnew') {
+            const p = { id: uid(), title: '新分頁', icon: '', sections: [sec0('', '- ')] };
+            S.site.pages.push(p);
+            touch();
+            toast('已建立分頁；到布告欄的資訊按鈕選「開啟內部分頁」，訪客才連得到它');
+            goSub('#/p/' + p.id);
           } else if (a === 'sbtoggle') {
             const on = document.body.classList.toggle('sb-open');
             if (matchMedia('(min-width: 1000px)').matches) {
@@ -7780,6 +7825,14 @@ ${inqQuoteHtml()}
           if (el) ev(el.dataset.ev);
         });
         addEventListener('hashchange', () => {
+          const cur = location.hash;
+          if (isSub(cur)) {
+            if (!isSub(lastHash)) fromHome = true;
+            try {
+              history.replaceState(fromHome ? { sv: 'sub' } : null, '');
+            } catch (x) {}
+          } else fromHome = false;
+          lastHash = cur;
           R();
           scrollTo(0, 0);
           track();
@@ -7812,7 +7865,11 @@ ${inqQuoteHtml()}
             } catch (e) {}
             document.body.classList.toggle('sb-open', on && matchMedia('(min-width: 1000px)').matches);
           }
-          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
+          const pgs = S.site.pages || [],
+            curP = routePage(),
+            linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)),
+            pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到布告欄的按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
+          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${pgHtml}</div>`;
         }
         document.addEventListener('click', (e) => {
           const i = e.target.closest('.sb-i');
