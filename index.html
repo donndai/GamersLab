@@ -3775,6 +3775,78 @@
         color: var(--ac);
         background: color-mix(in srgb, var(--ac) 8%, transparent);
       }
+
+      /* 開發日誌 */
+      .le {
+        position: relative;
+        margin: 12px 0;
+        padding: 16px 16px 14px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--ac);
+        border-radius: var(--r);
+        background: var(--card);
+      }
+      .le.drop-on {
+        outline: 3px dashed var(--ac);
+        outline-offset: 4px;
+      }
+      .le-d {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 4px 12px;
+        border-radius: 0 var(--r) 0 var(--r);
+        background: var(--ac);
+        color: var(--on-ac);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .le-m {
+        margin: 26px 0 4px;
+        font-weight: 700;
+        color: var(--mut);
+        font-size: var(--fs-sm);
+        letter-spacing: 0.08em;
+      }
+      .le summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-right: 104px;
+        min-height: 32px;
+      }
+      .le summary::-webkit-details-marker {
+        display: none;
+      }
+      .le summary::after {
+        content: '﹀';
+        margin-left: auto;
+        color: var(--mut);
+      }
+      .le details[open] summary::after {
+        content: '︿';
+      }
+      .le h3 {
+        margin: 0;
+        font-size: var(--fs-lg, 1.15rem);
+      }
+      .le-t {
+        padding: 1px 10px;
+        border: 1px solid var(--ac);
+        border-radius: 999px;
+        color: var(--ac);
+        font-size: var(--fs-sm);
+      }
+      .le-c {
+        margin-top: 10px;
+      }
+      .le .row input[type='date'] {
+        min-height: 38px;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -3801,7 +3873,11 @@
       (() => {
         const $ = (s, e = document) => e.querySelector(s),
           $$ = (s, e = document) => [...e.querySelectorAll(s)],
-          uid = () => Math.random().toString(36).slice(2, 9);
+          uid = () => Math.random().toString(36).slice(2, 9),
+          todayISO = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          };
         const esc = (s) =>
           String(s ?? '').replace(
             /[&<>"']/g,
@@ -4083,7 +4159,18 @@
             title: '新分頁',
             icon: '',
             ...p,
+            kind: p.kind === 'log' ? 'log' : 'page',
             sections: (p.sections || []).map(normSec),
+            entries: (Array.isArray(p.entries) ? p.entries : []).map((e) => ({
+              id: uid(),
+              date: todayISO(),
+              title: '',
+              body: '',
+              tag: '',
+              ...e,
+              date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : todayISO(),
+              imgs: (e.imgs || []).filter((x) => typeof x === 'string'),
+            })),
           }));
           d.site.noticeSecs = (d.site.noticeSecs || []).map((x, i) => ({
             tab: x.h || '分頁' + (i + 1),
@@ -4274,7 +4361,10 @@
           out.push([sv, 'banner']);
           if (sv.foot) out.push([sv.foot, 'logo']);
           (sv.games || []).forEach((g) => out.push([g, 'cover']));
-          (sv.pages || []).forEach((p) => secs(p.sections));
+          (sv.pages || []).forEach((p) => {
+            secs(p.sections);
+            (p.entries || []).forEach((e) => arr(e.imgs));
+          });
           (sv.noticeSecs || []).forEach((n) => secs(n.sections));
           return out;
         }
@@ -5519,8 +5609,50 @@
         const isWebLink = (l) => !isMailLink(l) && Boolean(String(l.href || '').trim());
 
         /* 獨立分頁（由布告欄按鈕開啟）：標題、文字、圖片、連結區塊 */
+        /* ---------- 開發日誌（分頁類型：log） ---------- */
+        const LOGN = {};
+        const fmtDay = (d) => (d || '').replace(/-/g, '/');
+        function logPage(p, at) {
+          const all = (p.entries || []).map((e, k) => ({ e, k })),
+            es = all
+              .filter(({ e }) => EDIT || e.title || e.body.replace(/[-\s]/g, '') || e.imgs.length)
+              .sort((a, b) => (b.e.date || '').localeCompare(a.e.date || '') || b.k - a.k),
+            shown = EDIT ? es.length : LOGN[p.id] || 10;
+          let last = null,
+            out = '';
+          es.slice(0, shown).forEach(({ e, k }, n) => {
+            const ym = (e.date || '').slice(0, 7);
+            if (ym !== last) {
+              last = ym;
+              out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
+            }
+            if (EDIT) {
+              out += `<article class="le" data-pk="${at}" data-k="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px"><input data-led="tag" data-pk="${at}" data-k="${k}" list="letags" value="${esc(e.tag || '')}" placeholder="分類（例如：更新、修正）" style="max-width:200px"><span class="hint" style="margin:0">日期會自動由新到舊排列</span></div><h3 ${E('let', '日誌標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="日誌內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${e.imgs.length ? `<div class="simg">${e.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(e.title, m, e.imgs.length)}"><button data-act="leimgdel" data-pk="${at}" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}<div class="dz">把圖片拖曳到這篇日誌就會自動加入</div><div class="stool"><button class="btn sm" data-act="leimgadd" data-pk="${at}" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇日誌</button></div></article>`;
+            } else {
+              const im =
+                e.imgs.length > 1
+                  ? carHtml(
+                      e.imgs.map((u, m) => `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(e.title, m, e.imgs.length)}" loading="lazy" decoding="async"></div>`),
+                      (e.title || '日誌') + '圖片輪播',
+                    )
+                  : e.imgs.length
+                    ? `<div class="simg"><img src="${esc(e.imgs[0])}" alt="${imgAlt(e.title, 0, 1)}" loading="lazy"></div>`
+                    : '';
+              out += `<article class="le" id="log-${esc(e.id)}"><div class="le-d">${esc(fmtDay(e.date))}</div><details ${n < 3 ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${e.tag ? `<span class="le-t">${esc(e.tag)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${im}</div></details></article>`;
+            }
+          });
+          const more =
+            !EDIT && es.length > shown
+              ? `<div class="row" style="justify-content:center;margin:18px 0"><button class="btn" data-act="logmore" data-id="${esc(p.id)}">顯示更多（還有 ${es.length - shown} 篇）</button></div>`
+              : '';
+          const tools = EDIT
+            ? `<div class="row" style="margin-bottom:14px;flex-wrap:wrap"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增日誌</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">開發日誌：每篇有日期、標題、內文與圖片，訪客看到由新到舊排列</span></div><datalist id="letags"><option value="更新"><option value="新功能"><option value="修正"><option value="公告"><option value="開發中"></datalist>`
+            : '';
+          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '開發日誌'))}</span></h1>${tools}${out || '<p class="hint">還沒有日誌。</p>'}${more}</div>`;
+        }
         function pageDetail(p) {
           const at = S.site.pages.indexOf(p);
+          if (p.kind === 'log') return logPage(p, at);
           const secs = p.sections || (p.sections = []);
           const visSecs = EDIT
             ? secs
@@ -6199,7 +6331,7 @@
         document.addEventListener('dragover', (e) => {
           if (!EDIT || !hasFiles(e)) return;
           e.preventDefault();
-          const sec = e.target.closest && e.target.closest('section.sec[data-sk]');
+          const sec = e.target.closest && e.target.closest('section.sec[data-sk], article.le[data-pk]');
           $$('.drop-on').forEach((x) => x !== sec && x.classList.remove('drop-on'));
           if (sec) sec.classList.add('drop-on');
         });
@@ -6210,12 +6342,13 @@
           if (!EDIT || !e.dataTransfer) return;
           $$('.drop-on').forEach((x) => x.classList.remove('drop-on'));
           const sec = e.target.closest && e.target.closest('section.sec[data-sk]'),
+            le = e.target.closest && e.target.closest('article.le[data-pk]'),
             files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')),
             txt = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').trim();
           if (hasFiles(e)) e.preventDefault();
-          const it = sec && I();
-          if (!it) return;
-          const sc = it.sections[+sec.dataset.sk];
+          const it = sec && I(),
+            sc = le && S.site.pages[+le.dataset.pk] ? S.site.pages[+le.dataset.pk].entries[+le.dataset.k] : it ? it.sections[+sec.dataset.sk] : null;
+          if (!sc) return;
           if (files.length) {
             e.preventDefault();
             toast('圖片處理中…');
@@ -6233,7 +6366,7 @@
               R();
               toast(`已加入 ${out.length} 張圖片`);
             }
-          } else if (ytParse(txt)) {
+          } else if (sc.vids && ytParse(txt)) {
             e.preventDefault();
             sc.vids.push(txt);
             touch();
@@ -6242,7 +6375,7 @@
           }
         });
         document.addEventListener('change', (e) => {
-          if (EDIT && e.target.dataset && e.target.dataset.vid !== undefined) R();
+          if (EDIT && e.target.dataset && (e.target.dataset.vid !== undefined || e.target.dataset.led === 'date')) R();
         });
         function openSheet() {
           ensureSheet();
@@ -7195,6 +7328,40 @@ ${inqQuoteHtml()}
               touch();
               R();
             }
+          } else if (a === 'leadd') {
+            const pg = S.site.pages[+b.dataset.pk];
+            if (pg) {
+              pg.entries.push({ id: uid(), date: todayISO(), title: '', body: '', tag: '', imgs: [] });
+              touch();
+              R();
+            }
+          } else if (a === 'ledel') {
+            const pg = S.site.pages[+b.dataset.pk];
+            if (pg && confirm('確定刪除這篇日誌？')) {
+              pg.entries.splice(+b.dataset.k, 1);
+              touch();
+              R();
+            }
+          } else if (a === 'leimgadd') {
+            const pg = S.site.pages[+b.dataset.pk];
+            if (pg)
+              pickMany(900, (us) => {
+                pg.entries[+b.dataset.k].imgs.push(...us);
+                touch();
+                R();
+              });
+          } else if (a === 'leimgdel') {
+            const pg = S.site.pages[+b.dataset.pk];
+            if (pg) {
+              pg.entries[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
+              touch();
+              R();
+            }
+          } else if (a === 'logmore') {
+            const y = scrollY;
+            LOGN[b.dataset.id] = (LOGN[b.dataset.id] || 10) + 10;
+            R();
+            scrollTo(0, y);
           } else if (a === 'pimgadd') {
             const tabObj = S.site.pages[+b.dataset.pk];
             if (tabObj)
@@ -7426,7 +7593,10 @@ ${inqQuoteHtml()}
           } else if (a === 'gohome') goHome();
           else if (a === 'gopage') goSub('#/p/' + b.dataset.id);
           else if (a === 'pgnew') {
-            const p = { id: uid(), title: '新分頁', icon: '', sections: [sec0('', '- ')] };
+            const lg = b.dataset.kind === 'log',
+              p = lg
+                ? { id: uid(), kind: 'log', title: '開發日誌', icon: '', sections: [], entries: [{ id: uid(), date: todayISO(), title: '', body: '', tag: '', imgs: [] }] }
+                : { id: uid(), title: '新分頁', icon: '', sections: [sec0('', '- ')] };
             S.site.pages.push(p);
             touch();
             toast('已建立分頁；到布告欄的資訊按鈕選「開啟內部分頁」，訪客才連得到它');
@@ -7518,6 +7688,14 @@ ${inqQuoteHtml()}
             }
             return;
           }
+          if (t.dataset.led !== undefined) {
+            const en = S.site.pages[+t.dataset.pk] && S.site.pages[+t.dataset.pk].entries[+t.dataset.k];
+            if (en) {
+              en[t.dataset.led] = t.value;
+              touch();
+            }
+            return;
+          }
           const i = itemOf(route());
           if (!i) return;
           if (t.dataset.ol !== undefined) {
@@ -7565,6 +7743,7 @@ ${inqQuoteHtml()}
         const RAW = {
           nb: (el) => S.site.noticeSecs[+el.dataset.k].body,
           psb: (el) => S.site.pages[+el.dataset.pk].sections[+el.dataset.k].body,
+          leb: (el) => S.site.pages[+el.dataset.pk].entries[+el.dataset.k].body,
           ii: () => I().intro,
           sb: (el) => I().sections[+el.dataset.k].body,
         };
@@ -7594,7 +7773,7 @@ ${inqQuoteHtml()}
           const el = edEl(e);
           if (!el) return;
           const k = el.dataset.ed,
-            v = ['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(k)
+            v = ['nb', 'psb', 'leb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(k)
               ? el.innerText.replace(/\n+$/, '')
               : el.textContent,
             st = S.site;
@@ -7608,6 +7787,8 @@ ${inqQuoteHtml()}
           else if (k === 'nb') st.noticeSecs[+el.dataset.k].body = v;
           else if (k === 'psh') st.pages[+el.dataset.pk].sections[+el.dataset.k].h = v;
           else if (k === 'psb') st.pages[+el.dataset.pk].sections[+el.dataset.k].body = v;
+          else if (k === 'let') st.pages[+el.dataset.pk].entries[+el.dataset.k].title = v;
+          else if (k === 'leb') st.pages[+el.dataset.pk].entries[+el.dataset.k].body = v;
           else if (k === 'gt') st.games[+el.dataset.k].title = v;
           else if (k === 'gd') st.games[+el.dataset.k].text = v;
           else if (k === 'rt') st.reviews[+el.dataset.k].text = v;
@@ -7629,7 +7810,7 @@ ${inqQuoteHtml()}
           if (
             el &&
             e.key === 'Enter' &&
-            !['nb', 'psb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(el.dataset.ed)
+            !['nb', 'psb', 'leb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(el.dataset.ed)
           ) {
             e.preventDefault();
             el.blur();
@@ -7868,7 +8049,7 @@ ${inqQuoteHtml()}
           const pgs = S.site.pages || [],
             curP = routePage(),
             linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)),
-            pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到布告欄的按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
+            pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到布告欄的按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增開發日誌</b><small>一篇一篇、有日期的更新紀錄</small></button><button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
           sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${pgHtml}</div>`;
         }
         document.addEventListener('click', (e) => {
