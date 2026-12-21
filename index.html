@@ -30,6 +30,8 @@
     <meta property="og:url" content="https://donndai.github.io/GamersLab/" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>遊戲開發陪跑計畫</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap"
@@ -3421,6 +3423,17 @@
         background: repeating-linear-gradient(115deg, var(--sealt, #1b1b1b) 0 8px, transparent 8px 14px);
       }
 
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
       /* 系統功能編輯區 */
       .sysbar {
         position: fixed;
@@ -3766,7 +3779,8 @@
         text-align: center;
         line-height: 1.6;
       }
-      .sec.drop-on {
+      .sec.drop-on,
+      [data-mown].drop-on {
         outline: 3px dashed var(--ac);
         outline-offset: 4px;
       }
@@ -4170,6 +4184,7 @@
               ...e,
               date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : todayISO(),
               imgs: (e.imgs || []).filter((x) => typeof x === 'string'),
+              vids: (e.vids || []).filter((x) => typeof x === 'string'),
             })),
           }));
           d.site.noticeSecs = (d.site.noticeSecs || []).map((x, i) => ({
@@ -4179,6 +4194,8 @@
             body: '',
             icon: '',
             ...x,
+            imgs: (x.imgs || []).filter((u) => typeof u === 'string'),
+            vids: (x.vids || []).filter((u) => typeof u === 'string'),
             sections: (x.sections || []).map(normSec),
             links: x.links || [],
           }));
@@ -4252,6 +4269,18 @@
           return btoa(o);
         };
         function toast(m) {
+          let lr = document.getElementById('sr-live');
+          if (!lr) {
+            lr = document.createElement('div');
+            lr.id = 'sr-live';
+            lr.className = 'sr-only';
+            lr.setAttribute('role', 'status');
+            lr.setAttribute('aria-live', 'polite');
+            lr.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(lr);
+          }
+          lr.textContent = '';
+          setTimeout(() => (lr.textContent = m), 60);
           const t = document.createElement('div');
           t.className = 'toast';
           t.textContent = m;
@@ -4348,6 +4377,61 @@
         /* ---------- 圖片存成檔案（images/ 資料夾） ---------- */
         const DATA_IMG = /^data:image\/(webp|jpeg|png|gif);base64,/;
         const IMGCACHE = {};
+        /* 找出 images/ 資料夾裡「目前網站與 GitHub 上的資料都沒用到」的圖片，讓你確認後一次刪除 */
+        async function imgCleanDlg() {
+          if (!GHc) return toast('請先登入 GitHub');
+          const enc = (x) => x.split('/').map(encodeURIComponent).join('/');
+          toast('正在檢查 images/ 資料夾…');
+          let tree, remote;
+          try {
+            const ref = await gh(`/git/ref/heads/${enc(GHc.branch)}`);
+            tree = await gh(`/git/trees/${ref.object.sha}?recursive=1`);
+            remote = await ghGet().catch(() => null);
+          } catch (e) {
+            return toast('檢查失敗：' + e.message);
+          }
+          const files = (tree.tree || []).filter((t) => t.type === 'blob' && t.path.startsWith('images/'));
+          const used = new Set(),
+            scan = (txt) => (String(txt).match(/images\/[\w.\-]+/g) || []).forEach((m) => used.add(m));
+          scan(JSON.stringify(S));
+          if (remote) scan(typeof remote === 'string' ? remote : JSON.stringify(remote));
+          const unused = files.filter((f) => !used.has(f.path));
+          if (tree.truncated) toast('檔案太多，只檢查了部分內容，請小心確認');
+          if (!files.length) return toast('images/ 資料夾裡還沒有圖片');
+          if (!unused.length) return toast(`檢查完成：${files.length} 個圖片檔都有在使用，不需要清理`);
+          const kb = Math.round(unused.reduce((n, f) => n + (f.size || 0), 0) / 1024);
+          modal(
+            '清理未使用的圖片',
+            `<p class="hint">共 ${files.length} 個圖片檔，其中 <b>${unused.length}</b> 個沒有被目前的網站內容、也沒有被 GitHub 上已發佈的內容使用（約 ${kb} KB）。勾選後按「刪除」，會一次提交刪除。${DIRTY ? '<br><b>你有尚未上傳的修改；這些修改裡還在用的圖片不會被刪。</b>' : ''}</p><div id="icl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:46vh;overflow:auto">${unused
+              .map(
+                (f, k) =>
+                  `<label style="display:grid;gap:4px;font-size:12px;color:var(--mut)"><img src="${esc(f.path)}" alt="" style="width:100%;height:72px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--soft)"><span><input type="checkbox" data-p="${esc(f.path)}" checked> ${Math.round((f.size || 0) / 1024)} KB</span></label>`,
+              )
+              .join('')}</div>`,
+            '刪除選取的檔案',
+            async (d) => {
+              const paths = $$('#icl input:checked', d).map((x) => x.dataset.p);
+              if (!paths.length) return;
+              if (!confirm(`確定刪除 ${paths.length} 個圖片檔？（刪除後仍可在 GitHub 的提交紀錄找回）`)) return;
+              try {
+                const ref = await gh(`/git/ref/heads/${enc(GHc.branch)}`),
+                  head = await gh(`/git/commits/${ref.object.sha}`),
+                  nt = await gh('/git/trees', {
+                    method: 'POST',
+                    body: JSON.stringify({ base_tree: head.tree.sha, tree: paths.map((p) => ({ path: p, mode: '100644', type: 'blob', sha: null })) }),
+                  }),
+                  nc = await gh('/git/commits', {
+                    method: 'POST',
+                    body: JSON.stringify({ message: `清理未使用的圖片（${paths.length} 個）`, tree: nt.sha, parents: [ref.object.sha] }),
+                  });
+                await gh(`/git/refs/heads/${enc(GHc.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
+                toast(`已刪除 ${paths.length} 個未使用的圖片檔`);
+              } catch (e) {
+                toast('刪除失敗：' + e.message);
+              }
+            },
+          );
+        }
         function imgSlots(st) {
           const out = [],
             arr = (a) => Array.isArray(a) && a.forEach((_, k) => out.push([a, k])),
@@ -4365,7 +4449,10 @@
             secs(p.sections);
             (p.entries || []).forEach((e) => arr(e.imgs));
           });
-          (sv.noticeSecs || []).forEach((n) => secs(n.sections));
+          (sv.noticeSecs || []).forEach((n) => {
+            secs(n.sections);
+            arr(n.imgs);
+          });
           return out;
         }
         function inlineImgStats() {
@@ -5425,6 +5512,11 @@
           renderThemeUI();
           dock();
           renderSysbar();
+          if (EDIT)
+            $$('[data-ed][data-ph]:not([aria-label])').forEach((el) => {
+              el.setAttribute('aria-label', el.dataset.ph);
+              if (el.tagName !== 'H1' && el.tagName !== 'H2' && el.tagName !== 'H3') el.setAttribute('role', 'textbox');
+            });
           updateMobileChrome();
           applySeo();
           playIntro();
@@ -5627,17 +5719,9 @@
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le" data-pk="${at}" data-k="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px"><input data-led="tag" data-pk="${at}" data-k="${k}" list="letags" value="${esc(e.tag || '')}" placeholder="分類（例如：更新、修正）" style="max-width:200px"><span class="hint" style="margin:0">日期會自動由新到舊排列</span></div><h3 ${E('let', '日誌標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="日誌內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${e.imgs.length ? `<div class="simg">${e.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(e.title, m, e.imgs.length)}"><button data-act="leimgdel" data-pk="${at}" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}<div class="dz">把圖片拖曳到這篇日誌就會自動加入</div><div class="stool"><button class="btn sm" data-act="leimgadd" data-pk="${at}" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇日誌</button></div></article>`;
+              out += `<article class="le" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px"><input data-led="tag" data-pk="${at}" data-k="${k}" list="letags" value="${esc(e.tag || '')}" placeholder="分類（例如：更新、修正）" style="max-width:200px"><span class="hint" style="margin:0">日期會自動由新到舊排列</span></div><h3 ${E('let', '日誌標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="日誌內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇日誌</button></div></article>`;
             } else {
-              const im =
-                e.imgs.length > 1
-                  ? carHtml(
-                      e.imgs.map((u, m) => `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(e.title, m, e.imgs.length)}" loading="lazy" decoding="async"></div>`),
-                      (e.title || '日誌') + '圖片輪播',
-                    )
-                  : e.imgs.length
-                    ? `<div class="simg"><img src="${esc(e.imgs[0])}" alt="${imgAlt(e.title, 0, 1)}" loading="lazy"></div>`
-                    : '';
+              const im = mediaView(e, e.title);
               out += `<article class="le" id="log-${esc(e.id)}"><div class="le-d">${esc(fmtDay(e.date))}</div><details ${n < 3 ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${e.tag ? `<span class="le-t">${esc(e.tag)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${im}</div></details></article>`;
             }
           });
@@ -5657,22 +5741,22 @@
           const visSecs = EDIT
             ? secs
             : secs.filter(
-                (x) => x.h || x.body.replace(/[-\s]/g, '') || (x.imgs && x.imgs.length) || (x.links && x.links.length),
+                (x) => x.h || x.body.replace(/[-\s]/g, '') || (x.imgs && x.imgs.length) || (x.vids && x.vids.length) || (x.links && x.links.length),
               );
           const secHtml = EDIT
             ? secs
                 .map(
                   (x, k) =>
-                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
-  ${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="pimgdel" data-pk="${at}" data-k="${k}" data-m="${m}" title="移除圖片">×</button></span>`).join('')}</div>` : ''}
+                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+  ${mediaEdit(x, 'p' + at, k, x.h)}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="pimgadd" data-pk="${at}" data-k="${k}">＋ 圖片</button><button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除區塊</button></div></section>`,
+  <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1">↓</button>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除區塊</button></div></section>`,
                 )
                 .join('')
             : visSecs
                 .map(
                   (x) =>
-                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${(x.imgs || []).length ? `<div class="simg">${x.imgs.map((u, m) => `<img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy">`).join('')}</div>` : ''}${
+                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${
                       (x.links || []).some((l) => l.u)
                         ? `<ul class="slk">${x.links
                             .filter((l) => l.u)
@@ -5765,8 +5849,8 @@
           const boardContent = !cur
             ? ''
             : EDIT
-                ? `<div class="ns"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div></div>`
-                : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}</div>`;
+                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div>${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
+                : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}${mediaView(cur, cur.h || cur.tab)}</div>`;
 
           const body =
             view === 'card'
@@ -5877,6 +5961,49 @@
           };
           inp.click();
         }
+        /* ---------- 統一的「影片＋圖片」區塊：服務區塊、分頁區塊、布告欄、日誌共用 ---------- */
+        function mediaObj(own, k) {
+          if (!own || own === 'i') {
+            const it = I();
+            return it && it.sections[k];
+          }
+          const t = own[0],
+            n = +own.slice(1);
+          if (t === 'p') return S.site.pages[n] && S.site.pages[n].sections[k];
+          if (t === 'n') return S.site.noticeSecs[n];
+          if (t === 'l') return S.site.pages[n] && S.site.pages[n].entries[k];
+          return null;
+        }
+        function mediaView(o, h) {
+          const imgs = o.imgs || [];
+          return (
+            vidCar({ vids: o.vids, h }) +
+            (imgs.length > 1
+              ? carHtml(
+                  imgs.map(
+                    (u, m) =>
+                      `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(h, m, imgs.length)}" loading="lazy" decoding="async"></div>`,
+                  ),
+                  (h || '圖片') + '圖片輪播',
+                )
+              : imgs.length
+                ? `<div class="simg"><img src="${esc(imgs[0])}" alt="${imgAlt(h, 0, 1)}" loading="lazy"></div>`
+                : '')
+          );
+        }
+        function mediaEdit(o, own, k, h) {
+          const at = `data-own="${own}" data-k="${k}"`,
+            imgs = o.imgs || [],
+            vids = (o.vids || [])
+              .map((v, m) => {
+                const p = ytParse(v);
+                return `<div class="row vrow"><span class="vth">${p ? `<img src="https://i.ytimg.com/vi/${p.id}/default.jpg" alt="">` : ''}</span><input data-vid="${m}" ${at} value="${esc(v)}" placeholder="貼上 YouTube 連結（youtube.com／youtu.be）" style="flex:1"><span class="vst ${p ? 'ok' : 'bad'}">${v ? (p ? '✓' : '無法辨識') : ''}</span><button class="btn sm" data-act="vidmv" ${at} data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="vidmv" ${at} data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="viddel" ${at} data-m="${m}" title="移除影片">×</button></div>`;
+              })
+              .join('');
+          return `${vids}${imgs.length ? `<div class="simg">${imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(h, m, imgs.length)}"><button data-act="imgdel" ${at} data-m="${m}" title="移除圖片">×</button><button class="mvb l" data-act="imgmv" ${at} data-m="${m}" data-d="-1" title="往前">‹</button><button class="mvb r" data-act="imgmv" ${at} data-m="${m}" data-d="1" title="往後">›</button></span>`).join('')}</div>` : ''}<div class="dz">把圖片拖曳到這個區塊就會自動加入（可一次多張）；也可以把 YouTube 連結拖進來。多張圖片、多支影片，訪客都是一次看一個，按箭頭切換。</div>`;
+        }
+        const mediaBtns = (own, k) =>
+          `<button class="btn sm" data-act="imgadd" data-own="${own}" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm" data-act="imgurl" data-own="${own}" data-k="${k}">＋ 圖片路徑</button><button class="btn sm" data-act="vidadd" data-own="${own}" data-k="${k}">＋ 影片</button>`;
         function detail(i) {
           if (!EDIT) {
             const secs = i.sections.filter(
@@ -5890,19 +6017,7 @@
       ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
           .map(
             (x) =>
-              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${vidCar(x)}${
-                x.imgs.length > 1
-                  ? carHtml(
-                      x.imgs.map(
-                        (u, m) =>
-                          `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}" loading="lazy" decoding="async"></div>`,
-                      ),
-                      (x.h || '圖片') + '圖片輪播',
-                    )
-                  : x.imgs.length
-                    ? `<div class="simg"><img src="${esc(x.imgs[0])}" alt="${imgAlt(x.h, 0, 1)}" loading="lazy"></div>`
-                    : ''
-              }${
+              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${
                 x.links.some((l) => l.u)
                   ? `<ul class="slk">${x.links
                       .filter((l) => l.u)
@@ -5922,15 +6037,10 @@
           const secEdit = (
             x,
             k,
-          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
-  ${(x.vids || []).map((v, m) => {
-    const p = ytParse(v);
-    return `<div class="row vrow"><span class="vth">${p ? `<img src="https://i.ytimg.com/vi/${p.id}/default.jpg" alt="">` : ''}</span><input data-s="${k}" data-vid="${m}" value="${esc(v)}" placeholder="貼上 YouTube 連結（youtube.com／youtu.be）" style="flex:1"><span class="vst ${p ? 'ok' : 'bad'}">${v ? (p ? '✓' : '無法辨識') : ''}</span><button class="btn sm" data-act="vidmv" data-k="${k}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="vidmv" data-k="${k}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="viddel" data-k="${k}" data-m="${m}" title="移除影片">×</button></div>`;
-  }).join('')}
-  ${x.imgs.length ? `<div class="simg">${x.imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(x.h, m, x.imgs.length)}"><button data-act="imgdel" data-k="${k}" data-m="${m}" title="移除圖片">×</button><button class="mvb l" data-act="imgmv" data-k="${k}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="mvb r" data-act="imgmv" data-k="${k}" data-m="${m}" data-d="1" title="往後">›</button></span>`).join('')}</div>` : ''}
-  <div class="dz">把圖片拖曳到這個區塊就會自動加入（可一次多張）；也可以把 YouTube 連結拖進來。多張圖片、多支影片，訪客都是一次看一個，按箭頭切換。</div>
+          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+  ${mediaEdit(x, 'i', k, x.h)}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button><button class="btn sm" data-act="imgadd" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm" data-act="imgurl" data-k="${k}">＋ 圖片路徑</button><button class="btn sm" data-act="vidadd" data-k="${k}">＋ 影片</button><button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
+  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
           return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
  <details class="eds dset"><summary>服務設定：圖示、封面、內文底色、區塊範本</summary><div style="margin-top:12px">
  <div class="fl">圖示（顯示在卡片上方色塊左側與服務頁標題前）<div class="row"><button class="btn sm" data-act="icon" data-t="item">${i.icon ? ic(i.icon) + ' 更換圖示' : '＋ 選擇圖示'}</button></div></div>
@@ -6331,7 +6441,7 @@
         document.addEventListener('dragover', (e) => {
           if (!EDIT || !hasFiles(e)) return;
           e.preventDefault();
-          const sec = e.target.closest && e.target.closest('section.sec[data-sk], article.le[data-pk]');
+          const sec = e.target.closest && e.target.closest('[data-mown]');
           $$('.drop-on').forEach((x) => x !== sec && x.classList.remove('drop-on'));
           if (sec) sec.classList.add('drop-on');
         });
@@ -6341,14 +6451,19 @@
         document.addEventListener('drop', async (e) => {
           if (!EDIT || !e.dataTransfer) return;
           $$('.drop-on').forEach((x) => x.classList.remove('drop-on'));
-          const sec = e.target.closest && e.target.closest('section.sec[data-sk]'),
-            le = e.target.closest && e.target.closest('article.le[data-pk]'),
+          const host = e.target.closest && e.target.closest('[data-mown]'),
             files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')),
             txt = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').trim();
           if (hasFiles(e)) e.preventDefault();
-          const it = sec && I(),
-            sc = le && S.site.pages[+le.dataset.pk] ? S.site.pages[+le.dataset.pk].entries[+le.dataset.k] : it ? it.sections[+sec.dataset.sk] : null;
+          const sc = host ? mediaObj(host.dataset.mown, +host.dataset.mk) : null;
           if (!sc) return;
+          sc.imgs = sc.imgs || [];
+          sc.vids = sc.vids || [];
+          const done = () => {
+            if (/^[pn]/.test(host.dataset.mown)) stampBoard();
+            touch();
+            R();
+          };
           if (files.length) {
             e.preventDefault();
             toast('圖片處理中…');
@@ -6362,15 +6477,13 @@
             }
             if (out.length) {
               sc.imgs.push(...out);
-              touch();
-              R();
+              done();
               toast(`已加入 ${out.length} 張圖片`);
             }
-          } else if (sc.vids && ytParse(txt)) {
+          } else if (ytParse(txt)) {
             e.preventDefault();
             sc.vids.push(txt);
-            touch();
-            R();
+            done();
             toast('已加入影片');
           }
         });
@@ -7136,36 +7249,41 @@ ${inqQuoteHtml()}
             i.cover = '';
             touch();
             R();
-          } else if (a === 'imgadd' && i)
-            pickMany(900, (us) => {
-              i.sections[+b.dataset.k].imgs.push(...us);
-              touch();
-              R();
-            });
-          else if (a === 'imgurl' && i) {
-            const u = (prompt('輸入圖片路徑或網址（例如：images/works/a.webp 或 https://…）') || '').trim();
-            if (u) {
-              i.sections[+b.dataset.k].imgs.push(u);
-              touch();
-              R();
-            }
-          } else if (a === 'imgmv' && i) {
-            if (mvList(i.sections[+b.dataset.k].imgs, +b.dataset.m, +b.dataset.d)) {
-              touch();
-              R();
-            }
-          } else if (a === 'vidadd' && i) {
-            i.sections[+b.dataset.k].vids.push('');
-            touch();
-            R();
-          } else if (a === 'viddel' && i) {
-            i.sections[+b.dataset.k].vids.splice(+b.dataset.m, 1);
-            touch();
-            R();
-          } else if (a === 'vidmv' && i) {
-            if (mvList(i.sections[+b.dataset.k].vids, +b.dataset.m, +b.dataset.d)) {
-              touch();
-              R();
+          } else if (['imgadd', 'imgurl', 'imgmv', 'imgdel', 'vidadd', 'viddel', 'vidmv'].includes(a)) {
+            const o = mediaObj(b.dataset.own, +b.dataset.k);
+            if (!o) return;
+            o.imgs = o.imgs || [];
+            o.vids = o.vids || [];
+            const m = +b.dataset.m,
+              done = () => {
+                if (/^[pn]/.test(b.dataset.own || '')) stampBoard();
+                touch();
+                R();
+              };
+            if (a === 'imgadd')
+              pickMany(900, (us) => {
+                o.imgs.push(...us);
+                done();
+              });
+            else if (a === 'imgurl') {
+              const u = (prompt('輸入圖片路徑或網址（例如：images/works/a.webp 或 https://…）') || '').trim();
+              if (u) {
+                o.imgs.push(u);
+                done();
+              }
+            } else if (a === 'imgmv') {
+              if (mvList(o.imgs, m, +b.dataset.d)) done();
+            } else if (a === 'imgdel') {
+              o.imgs.splice(m, 1);
+              done();
+            } else if (a === 'vidadd') {
+              o.vids.push('');
+              done();
+            } else if (a === 'viddel') {
+              o.vids.splice(m, 1);
+              done();
+            } else if (a === 'vidmv') {
+              if (mvList(o.vids, m, +b.dataset.d)) done();
             }
           } else if (a === 'carprev' || a === 'carnext' || a === 'cardot') {
             const car = b.closest('.car');
@@ -7175,11 +7293,7 @@ ${inqQuoteHtml()}
             if (sl)
               sl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${sl.dataset.yt}?autoplay=1&rel=0${+sl.dataset.st ? '&start=' + sl.dataset.st : ''}" title="YouTube 影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
           }
-          else if (a === 'imgdel' && i) {
-            i.sections[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
-            touch();
-            R();
-          } else if (a === 'ladd' && i) {
+          else if (a === 'ladd' && i) {
             i.sections[+b.dataset.k].links.push({ t: '', u: '' });
             touch();
             R();
@@ -7342,44 +7456,11 @@ ${inqQuoteHtml()}
               touch();
               R();
             }
-          } else if (a === 'leimgadd') {
-            const pg = S.site.pages[+b.dataset.pk];
-            if (pg)
-              pickMany(900, (us) => {
-                pg.entries[+b.dataset.k].imgs.push(...us);
-                touch();
-                R();
-              });
-          } else if (a === 'leimgdel') {
-            const pg = S.site.pages[+b.dataset.pk];
-            if (pg) {
-              pg.entries[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
-              touch();
-              R();
-            }
           } else if (a === 'logmore') {
             const y = scrollY;
             LOGN[b.dataset.id] = (LOGN[b.dataset.id] || 10) + 10;
             R();
             scrollTo(0, y);
-          } else if (a === 'pimgadd') {
-            const tabObj = S.site.pages[+b.dataset.pk];
-            if (tabObj)
-              pick(900, (u) => {
-                tabObj.sections[+b.dataset.k].imgs = tabObj.sections[+b.dataset.k].imgs || [];
-                tabObj.sections[+b.dataset.k].imgs.push(u);
-                stampBoard();
-                touch();
-                R();
-              });
-          } else if (a === 'pimgdel') {
-            const tabObj = S.site.pages[+b.dataset.pk];
-            if (tabObj) {
-              tabObj.sections[+b.dataset.k].imgs.splice(+b.dataset.m, 1);
-              stampBoard();
-              touch();
-              R();
-            }
           } else if (a === 'pladd') {
             const tabObj = S.site.pages[+b.dataset.pk];
             if (tabObj) {
@@ -7590,7 +7671,8 @@ ${inqQuoteHtml()}
             INQ_PRE = null;
             closeSheet();
             openInq();
-          } else if (a === 'gohome') goHome();
+          } else if (a === 'imgclean') imgCleanDlg();
+          else if (a === 'gohome') goHome();
           else if (a === 'gopage') goSub('#/p/' + b.dataset.id);
           else if (a === 'pgnew') {
             const lg = b.dataset.kind === 'log',
@@ -7688,6 +7770,14 @@ ${inqQuoteHtml()}
             }
             return;
           }
+          if (t.dataset.vid !== undefined) {
+            const mo = mediaObj(t.dataset.own, +t.dataset.k);
+            if (mo) {
+              mo.vids[+t.dataset.vid] = t.value;
+              touch();
+            }
+            return;
+          }
           if (t.dataset.led !== undefined) {
             const en = S.site.pages[+t.dataset.pk] && S.site.pages[+t.dataset.pk].entries[+t.dataset.k];
             if (en) {
@@ -7719,9 +7809,6 @@ ${inqQuoteHtml()}
             touch();
           } else if (t.dataset.l !== undefined) {
             i.sections[+t.dataset.s].links[+t.dataset.l][t.dataset.lk] = t.value;
-            touch();
-          } else if (t.dataset.vid !== undefined) {
-            i.sections[+t.dataset.s].vids[+t.dataset.vid] = t.value;
             touch();
           } else if (t.dataset.s !== undefined) {
             i.sections[+t.dataset.s][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
@@ -8026,6 +8113,7 @@ ${inqQuoteHtml()}
           ['disc', '折扣方案', '設定可套用的優惠'],
           ['theme', '主題配色管理', '新增、調整與預覽配色'],
           ['site', '網站與按鈕特效設定', '字體、特效、SEO、表單、統計'],
+          ['imgclean', '清理未使用的圖片', '刪除 images/ 裡沒被用到的檔案'],
         ];
         function renderSysbar() {
           let sb = $('#sysbar');
