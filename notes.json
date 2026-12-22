@@ -1,0 +1,53 @@
+{
+ "notes": [
+  {
+   "id": "seed0",
+   "title": "草稿支援圖片與影片",
+   "body": "目前草稿只支援文字。圖片需要跟著存到 site-drafts，發布時才搬到公開的 images/。",
+   "cat": "todo",
+   "t": 1
+  },
+  {
+   "id": "seed1",
+   "title": "備份包含草稿與筆記",
+   "body": "「下載備份」沒有改過，草稿和開發筆記應該不在裡面。",
+   "cat": "todo",
+   "t": 1
+  },
+  {
+   "id": "seed2",
+   "title": "實測雲端同步",
+   "body": "只用模擬的 GitHub 測過。要用真正的 site-drafts 同步草稿和筆記，並在第二台裝置確認。",
+   "cat": "doing",
+   "t": 1
+  },
+  {
+   "id": "seed3",
+   "title": "確認分類被取代的問題",
+   "body": "已修正打完名稱後「＋ 新增分類」第一下沒反應。原本回報的「直接被取代」沒有重現，需再觀察。",
+   "cat": "doing",
+   "t": 1
+  },
+  {
+   "id": "seed4",
+   "title": "文章顯示／隱藏",
+   "body": "隱藏只是訪客看不到，內容仍在公開的 data.json。",
+   "cat": "done",
+   "t": 1
+  },
+  {
+   "id": "seed5",
+   "title": "草稿功能",
+   "body": "瀏覽器暫存，並可手動同步到私人專案 site-drafts。",
+   "cat": "done",
+   "t": 1
+  },
+  {
+   "id": "seed6",
+   "title": "開發筆記",
+   "body": "編輯器左側工具列新增，存在 site-drafts 的 notes.json。",
+   "cat": "done",
+   "t": 1
+  }
+ ]
+}
