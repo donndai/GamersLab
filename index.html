@@ -6052,6 +6052,126 @@
             draftBusy = false;
           }
         }
+        /* ---------- 開發筆記（私人，存在 site-drafts 的 notes.json） ---------- */
+        const NOTE_STATE = [['todo', '待辦'], ['doing', '進行中'], ['done', '已完成'], ['note', '紀錄']];
+        const notesAll = () => {
+          try {
+            return JSON.parse(localStorage.getItem('sv-notes')) || [];
+          } catch (e) {
+            return [];
+          }
+        };
+        function notesSave(list) {
+          try {
+            localStorage.setItem('sv-notes', JSON.stringify(list));
+            return true;
+          } catch (e) {
+            toast('筆記儲存失敗：瀏覽器暫存空間已滿，請先複製備份');
+            return false;
+          }
+        }
+        let noteBusy = false;
+        async function notesSync() {
+          if (!GHc) return toast('請先登入 GitHub');
+          if (noteBusy) return;
+          noteBusy = true;
+          try {
+            const info = await gh('', {}, false, DRAFT_REPO);
+            if (info.private !== true) throw new Error(DRAFT_REPO + ' 不是私人專案，已停止同步');
+            let file = null;
+            try {
+              file = await gh('/contents/notes.json', {}, false, DRAFT_REPO);
+            } catch (e) {
+              if (e.status !== 404) throw e;
+            }
+            if (file && file.encoding !== 'base64') throw new Error('notes.json 太大，無法讀取');
+            const before = notesAll(),
+              out = draftMerge(before, file ? JSON.parse(undr64(file.content)).notes : []).map(({ s, ...n }) => ({ ...n, t: n.t || 1 }));
+            await gh(
+              '/contents/notes.json',
+              { method: 'PUT', body: JSON.stringify({ message: '同步開發筆記', content: dr64(JSON.stringify({ notes: out }, null, 1)), ...(file ? { sha: file.sha } : {}) }) },
+              false,
+              DRAFT_REPO,
+            );
+            const was = new Map(before.map((n) => [n.id, n])),
+              done = new Map(out.map((n) => [n.id, { ...n, s: n.t }]));
+            notesAll().forEach((n) => {
+              const old = was.get(n.id);
+              if (!old || old.t !== n.t) done.set(n.id, { ...n, s: (done.get(n.id) || {}).t });
+            });
+            if (notesSave([...done.values()])) return true;
+          } catch (e) {
+            toast(e.status === 409 || e.status === 422 ? '雲端筆記剛被更新，請再按一次同步' : '同步失敗：' + e.message);
+          } finally {
+            noteBusy = false;
+          }
+        }
+        function noteDlg() {
+          const d = modal(
+            '開發筆記',
+            '<p class="hint">只有編輯器看得到。打字會自動存在這台瀏覽器，按「同步」才會存到 site-drafts。</p><div class="row"><button type="button" class="btn sm pri" data-nt="add">＋ 新增筆記</button><button type="button" class="btn sm" data-nt="sync">同步筆記</button><span class="hint" data-nt="state"></span></div><div data-nt="list" style="max-height:55vh;overflow:auto"></div>',
+          );
+          $('button[value=x]', d).textContent = '關閉';
+          const list = $('[data-nt=list]', d),
+            state = () => {
+              $('[data-nt=state]', d).textContent = notesAll().some((n) => n.t !== n.s) ? '有修改尚未同步' : '';
+            },
+            draw = () => {
+              const rows = notesAll()
+                .filter((n) => !n.del)
+                .sort((a, b) => (a.cat === 'done') - (b.cat === 'done'));
+              list.innerHTML =
+                rows
+                  .map(
+                    (n) =>
+                      `<div data-id="${esc(n.id)}" style="border-top:1px solid;padding:10px 0;display:grid;gap:6px"><div class="row"><select data-f="cat" aria-label="狀態">${NOTE_STATE.map(([k, l]) => `<option value="${k}" ${n.cat === k ? 'selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="btn sm dg" data-nt="del">刪除</button></div><input type="text" data-f="title" value="${esc(n.title)}" placeholder="標題" aria-label="標題"><textarea data-f="body" rows="4" placeholder="內容" aria-label="內容">${esc(n.body)}</textarea></div>`,
+                  )
+                  .join('') || '<p class="hint">還沒有筆記。按「同步筆記」可讀取雲端內容。</p>';
+              state();
+            };
+          const edit = (e) => {
+            const row = e.target.closest('[data-id]');
+            if (!row || !e.target.dataset.f) return;
+            const all = notesAll(),
+              n = all.find((x) => x.id === row.dataset.id);
+            if (!n) return;
+            n[e.target.dataset.f] = e.target.value;
+            n.t = Date.now();
+            notesSave(all);
+            state();
+          };
+          d.addEventListener('input', edit);
+          d.addEventListener('change', edit);
+          d.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+          });
+          d.addEventListener('click', async (e) => {
+            const b = e.target.closest('button[data-nt]');
+            if (!b) return;
+            const act = b.dataset.nt;
+            if (act === 'add') {
+              notesSave([{ id: uid(), title: '', body: '', cat: 'todo', t: Date.now() }, ...notesAll()]);
+              draw();
+              $('input[data-f=title]', list).focus();
+            } else if (act === 'del') {
+              const id = b.closest('[data-id]').dataset.id;
+              if (!confirm('確定刪除這則筆記？')) return;
+              notesSave(notesAll().map((n) => (n.id === id ? gone(n) : n)));
+              draw();
+            } else if (act === 'sync') {
+              b.disabled = true;
+              b.textContent = '同步中…';
+              const ok = await notesSync();
+              b.disabled = false;
+              b.textContent = '同步筆記';
+              if (ok) {
+                draw();
+                $('[data-nt=state]', d).textContent = '已同步';
+              }
+            }
+          });
+          draw();
+        }
         function draftBox(p) {
           /* 已發布的草稿留作備份；若用「復原」撤銷發布，它會重新出現 */
           const posted = new Set((p.entries || []).map((e) => e.id)),
@@ -7832,6 +7952,8 @@ ${inqQuoteHtml()}
               R();
               toast(en.hidden ? '已隱藏這篇，上傳變更後訪客就看不到' : '已改為公開，上傳變更後訪客就看得到');
             }
+          } else if (a === 'devnote') {
+            noteDlg();
           } else if (a === 'drsync') {
             draftSync();
           } else if (a === 'dradd') {
@@ -8579,6 +8701,7 @@ ${inqQuoteHtml()}
           ['disc', '折扣方案', '設定可套用的優惠'],
           ['theme', '主題配色管理', '新增、調整與預覽配色'],
           ['site', '網站與按鈕特效設定', '字體、特效、SEO、表單、統計'],
+          ['devnote', '開發筆記', '私人進度與待辦清單'],
           ['imgclean', '清理未使用的圖片', '刪除 images/ 裡沒被用到的檔案'],
         ];
         function renderSysbar() {
