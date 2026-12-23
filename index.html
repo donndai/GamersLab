@@ -3840,6 +3840,28 @@
       }
 
       /* 開發日誌 */
+      .bulk {
+        position: sticky;
+        top: calc(var(--mb-h, 52px) + env(safe-area-inset-top, 0px));
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+      }
+      .bulk select {
+        width: auto;
+      }
+      .bulk-ck {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
       .le-draft {
         border: 2px dashed currentColor;
         padding: 12px;
@@ -5940,8 +5962,16 @@
                   cats.map((c) => tab(c.id, c.name || '未命名', byQ.filter(({ e }) => e.cat === c.id).length)).join('') +
                   (cats.length && (nNone || st.cat === '__none') ? tab('__none', '未分類', nNone) : '')
                 : '';
+          /* 批次選取只保留目前列得出來的文章，避免動到被篩掉的 */
+          const ids = new Set(res.map(({ e }) => e.id));
+          st.sel = new Set([...(st.sel || [])].filter((id) => ids.has(id)));
           let last = null,
             out = '';
+          if (EDIT && res.length) {
+            const n = st.sel.size,
+              off = n ? '' : 'disabled';
+            out += `<div class="bulk" data-id="${esc(p.id)}"><label><input type="checkbox" data-ball ${n === res.length ? 'checked' : ''}> 全選</label><span class="bulk-n">已選 ${n} 篇</span><button type="button" class="btn sm" data-act="bulk" data-op="hide" ${off}>隱藏</button><button type="button" class="btn sm" data-act="bulk" data-op="show" ${off}>公開</button><select class="bulk-cat" aria-label="移到分類" ${off}><option value="">移到分類…</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name || '未命名')}</option>`).join('')}<option value="__none">未分類</option></select><button type="button" class="btn sm dg" data-act="bulk" data-op="del" ${off}>刪除</button></div>`;
+          }
           res.slice(0, shown).forEach(({ e, k }, n) => {
             const ym = (e.date || '').slice(0, 7);
             if (ym !== last) {
@@ -5949,7 +5979,7 @@
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div></article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div></article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -5971,6 +6001,58 @@
               : '';
           return { tabs, list: out + more, cnt: words.length ? `找到 ${res.length} 篇` : `共 ${res.length} 篇` };
         }
+        function bulkPaint() {
+          const bar = $('.bulk');
+          if (!bar) return;
+          const st = LOGS[bar.dataset.id],
+            boxes = $$('input[data-bsel]'),
+            n = st.sel.size;
+          $('.bulk-n', bar).textContent = `已選 ${n} 篇`;
+          $('[data-ball]', bar).checked = !!n && n === boxes.length;
+          $$('button, select', bar).forEach((x) => (x.disabled = !n));
+        }
+        function bulkRun(op, cat) {
+          const bar = $('.bulk'),
+            pg = bar && pageOf(bar.dataset.id);
+          if (!pg) return;
+          const st = LOGS[pg.id],
+            picked = pg.entries.filter((e) => st.sel.has(e.id)),
+            n = picked.length;
+          if (!n) return;
+          if (op === 'del') {
+            if (!confirm(`確定刪除選取的 ${n} 篇文章？`)) return;
+            pg.entries = pg.entries.filter((e) => !st.sel.has(e.id));
+            picked.forEach((e) => draftDrop(e.id));
+          } else if (op === 'move') {
+            picked.forEach((e) => (e.cat = cat === '__none' ? '' : cat));
+          } else {
+            picked.forEach((e) => (e.hidden = op === 'hide'));
+          }
+          st.sel = new Set();
+          touch();
+          R();
+          toast(`已${{ del: '刪除', move: '移動', hide: '隱藏', show: '公開' }[op]} ${n} 篇，可按「復原」撤銷`);
+        }
+        document.addEventListener('change', (e) => {
+          const t = e.target;
+          if (!EDIT || !t.matches) return;
+          if (t.matches('input[data-bsel]')) {
+            const sel = LOGS[t.dataset.id].sel;
+            if (t.checked) sel.add(t.dataset.bsel);
+            else sel.delete(t.dataset.bsel);
+            bulkPaint();
+          } else if (t.matches('input[data-ball]')) {
+            const sel = LOGS[t.closest('.bulk').dataset.id].sel;
+            $$('input[data-bsel]').forEach((x) => {
+              x.checked = t.checked;
+              if (t.checked) sel.add(x.dataset.bsel);
+              else sel.delete(x.dataset.bsel);
+            });
+            bulkPaint();
+          } else if (t.matches('select.bulk-cat') && t.value) {
+            bulkRun('move', t.value);
+          }
+        });
         function logMark(p) {
           const st = LOGS[p.id],
             words = logWords(st && st.q),
@@ -8017,6 +8099,8 @@ ${inqQuoteHtml()}
             }
           } else if (a === 'devnote') {
             noteDlg();
+          } else if (a === 'bulk') {
+            bulkRun(b.dataset.op);
           } else if (a === 'drsync') {
             draftSync();
           } else if (a === 'dradd') {
