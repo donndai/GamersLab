@@ -2610,6 +2610,25 @@
           width: 24px;
           height: 24px;
         }
+      .mb-links {
+        display: flex;
+        gap: 6px;
+        max-width: 55%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .mb-link {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: var(--r);
+        font-size: var(--fs-sm);
+        text-decoration: none;
+        white-space: nowrap;
+      }
         .mb-title {
           flex: 1;
           min-width: 0;
@@ -2767,42 +2786,6 @@
         }
       }
 
-      /* 布告欄標題：電腦版像常見問題一樣點開 */
-      .bdh button {
-        all: unset;
-        display: flex;
-        width: 100%;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-      }
-      @media (min-width: 1000px) {
-        .bdh button {
-          cursor: pointer;
-          padding: 6px 0;
-          border-bottom: 1px solid var(--line);
-        }
-        .bdh button:focus-visible {
-          outline: 2px solid var(--ac);
-        }
-        .bdh button::after {
-          content: '';
-          width: 10px;
-          height: 10px;
-          flex: none;
-          border-right: 2px solid var(--ac);
-          border-bottom: 2px solid var(--ac);
-          transform: rotate(45deg);
-          transition: transform 0.2s;
-        }
-        .bdh.on button::after {
-          transform: rotate(225deg);
-        }
-        .bdh:not(.on) + .board {
-          display: none;
-        }
-      }
-
       /* 開發筆記：整頁模式 */
       dialog.full {
         width: 100vw;
@@ -2841,8 +2824,7 @@
       .bd-fold {
         display: none;
       }
-      @media (max-width: 999px) {
-        .board.bd-col {
+      .board.bd-col {
           max-height: none;
         }
         .board.bd-col .bp {
@@ -2891,7 +2873,6 @@
           font: 700 var(--fs-sm) var(--sans);
           cursor: pointer;
         }
-      }
 
       /* 洽詢合作表單 */
       .sh-p.inq-p {
@@ -4095,8 +4076,7 @@
             (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
           );
 
-        let bdOpen = false,
-          bdShow = false; /* 電腦版布告欄：進站預設收合 */
+        let bdOpen = false;
         let ntab = 0,
           S,
           GHc = null,
@@ -6341,8 +6321,8 @@
                     .map(
                       ({ x, i }, k) =>
                         x.inq && s.formUrl
-                          ? `<a class="btn hero-btn ${k ? '' : 'pri'}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`
-                          : `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)} <span class="ar">→</span></a>`,
+                          ? `<a class="btn hero-btn ${k ? '' : 'pri'}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}${isInq(x) ? ' <span class="ar">→</span>' : ''}</a>`
+                          : `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}${isInq(x) ? ' <span class="ar">→</span>' : ''}</a>`,
                     )
                     .join('')}</div>`
                 : '',
@@ -6400,7 +6380,7 @@
 
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
- ${boardOn ? (EDIT ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || '')}</span></h2>` : `<h2 class="rvh bdh ${bdShow ? 'on' : ''}"><button type="button" data-act="bdshow" aria-expanded="${bdShow}">${esc(s.boardTitle || '布告欄')}</button></h2>`) : ''}
+ ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
  ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
@@ -7114,6 +7094,8 @@
           }
         }
         /* 行動按鈕：可見清單（連結或洽詢表單） */
+        /* 洽詢類按鈕：保留箭頭，手機固定在底部 */
+        const isInq = (x) => !!x.inq || /洽詢/.test(x.text || '');
         function heroVis() {
           const s = S.site;
           return (s.heroBtns || [])
@@ -8139,13 +8121,8 @@ ${inqQuoteHtml()}
               touch();
               R();
             }
-          } else if (a === 'bdshow') {
-            if (!matchMedia('(min-width: 1000px)').matches) return;
-            bdShow = !bdShow;
-            b.closest('.bdh').classList.toggle('on', bdShow);
-            b.setAttribute('aria-expanded', bdShow);
           } else if (a === 'bdopen') {
-            if (!matchMedia('(max-width: 999px)').matches || e.target.closest('a')) return;
+            if (e.target.closest('a')) return;
             bdOpen = true;
             R();
           } else if (a === 'bdfold') {
@@ -8839,16 +8816,16 @@ ${inqQuoteHtml()}
           }
           const inSub = !!(route() || routePage());
           bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
-          const acts = EDIT
-            ? []
-            : heroVis().slice(0, 2);
-          $('.md-acts', dock).innerHTML = acts
-            .map(({ x, i }, k) =>
+          const all = EDIT ? [] : heroVis().map((h, k) => ({ ...h, k })),
+              main = all.filter(({ x }) => isInq(x)),
+              acts = (main.length ? main : all.slice(0, 1)).slice(0, 2),
+              rest = all.filter((h) => !acts.includes(h));
+            const actHtml = (cls) => ({ x, i, k }) =>
               x.inq && S.site.formUrl
-                ? `<a class="md-act" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
-                : `<a class="md-act" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
-            )
-            .join('');
+                ? `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
+                : `<a class="${cls}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`;
+            $('.md-acts', dock).innerHTML = acts.map(actHtml('md-act')).join('');
+            if (rest.length) bar.insertAdjacentHTML('beforeend', `<nav class="mb-links" aria-label="快速連結">${rest.map(actHtml('mb-link')).join('')}</nav>`);
           dock.classList.toggle('has-acts', acts.length > 0);
         }
         function bindScrollPad(pad) {
