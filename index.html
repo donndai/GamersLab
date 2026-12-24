@@ -3996,6 +3996,34 @@
         }
       }
       .le { scroll-margin-top: 70px; }
+      .btn.ib {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 36px;
+        min-height: 32px;
+      }
+      /* 讓點擊一律落在按鈕本身 */
+      .btn.ib > * {
+        pointer-events: none;
+      }
+      .le-share {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--mut);
+        cursor: pointer;
+      }
+      .le-share:hover,
+      .le-share:focus-visible {
+        color: var(--ac);
+      }
       .bulk-ck {
         display: inline-flex;
         align-items: center;
@@ -6127,7 +6155,7 @@
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><div class="le-d">${esc(fmtDay(e.date))}　${wc(plainTxt(e.body))}</div><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}<button type="button" class="btn sm" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}">複製連結</button></div></details></article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><div class="le-d">${esc(fmtDay(e.date))}　${wc(plainTxt(e.body))}</div><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button></div></details></article>`;
             }
           });
           if (!out)
@@ -6527,6 +6555,28 @@
           if (!list.length) return '';
           return `<h2 class="rvh">最新文章</h2><div class="latest">${list.map(({ p, e }) => `<a href="#/p/${esc(p.id)}/${esc(e.id)}"><small>${esc(fmtDay(e.date))}　${esc(p.title || '')}</small><b>${esc(e.title || '（未命名）')}</b><span>${esc(plainTxt(e.body).slice(0, 80))}</span></a>`).join('')}</div>`;
         }
+        /* 後台按鈕圖示化：[原本的文字]: [圖示, 保留的短字] */
+        const BI_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5L20.5 6.5"/><path d="M6 6.5L6.4501 19.5517A1.5 1.5 0 0 0 7.9492 21L16.0508 21A1.5 1.5 0 0 0 17.5499 19.5517L18 6.5"/><path d="M9 6.5L9 4A1 1 0 0 1 10 3L14 3A1 1 0 0 1 15 4L15 6.5"/><path d="M10 10.5L10 17"/><path d="M14 10.5L14 17"/></svg>',
+          BI_IMG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H4.5A1.5 1.5 0 0 0 3 5.5v13A1.5 1.5 0 0 0 4.5 20h15a1.5 1.5 0 0 0 1.5-1.5V11"/><path d="M7 20l7.86-8.84a.2.2 0 0 1 .29-.01L21 17"/><circle cx="7.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"/><path d="M16 5h6M19 2v6"/></svg>',
+          BTN_ICONS = {
+            刪除: [BI_TRASH], 刪除這篇: [BI_TRASH], 刪除草稿: [BI_TRASH], 刪除此分頁: [BI_TRASH], 刪除分頁: [BI_TRASH],
+            刪除區塊: [BI_TRASH], 刪除這個服務: [BI_TRASH], 刪除此連結: [BI_TRASH], 刪除這個按鈕: [BI_TRASH],
+            移除圖片: [BI_TRASH, '圖片'], 移除封面: [BI_TRASH, '封面'], 移除圖示: [BI_TRASH, '圖示'], 移除標誌: [BI_TRASH, '標誌'],
+            '＋ 圖片（可多選）': [BI_IMG], 上傳圖片: [BI_IMG], '＋ 圖片路徑': [BI_IMG, '路徑'], 封面圖片: [BI_IMG, '封面'],
+            更換橫幅圖片: [BI_IMG, '橫幅'], 上傳標誌圖片: [BI_IMG, '標誌'], 或上傳圖示圖片: [BI_IMG, '圖示'],
+          };
+        function iconizeButtons() {
+          document.querySelectorAll('button.btn:not([value]):not(.ib)').forEach((b) => {
+            const text = b.textContent.trim(),
+              hit = Object.prototype.hasOwnProperty.call(BTN_ICONS, text) && BTN_ICONS[text];
+            if (!hit) return;
+            b.classList.add('ib');
+            b.title = b.title || text;
+            b.setAttribute('aria-label', text);
+            b.innerHTML = hit[0] + (hit[1] ? `<span>${hit[1]}</span>` : '');
+          });
+        }
+        new MutationObserver(iconizeButtons).observe(document.documentElement, { childList: true, subtree: true });
         function logPage(p, at) {
           deepShow(p);
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
