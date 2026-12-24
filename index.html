@@ -4226,6 +4226,156 @@
       .le details[open] .le-x {
         display: none;
       }
+    
+      /* 無外框按鈕：平常只有圖示或文字，滑過、聚焦、按下時出現淡底色 */
+      .ft .ls .fi,
+      .board .bl .link.lk,
+      .board .bd-fold,
+      .le-ic,
+      .le-share {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent;
+        border-radius: var(--r);
+        transition: background-color 0.15s;
+      }
+      .board .bl .link.lk::before,
+      .board .bl .link.lk::after {
+        display: none;
+      }
+      .ft .ls .fi:hover,
+      .ft .ls .fi:focus-visible,
+      .board .bl a.link.lk:hover,
+      .board .bl button.link.lk:hover,
+      .board .bl .link.lk:focus-visible,
+      .board .bd-fold:hover,
+      .le-ic:hover,
+      .le-ic:focus-visible,
+      .le-ic:active,
+      .le-ic.on,
+      .le-share:hover,
+      .le-share:active {
+        background: color-mix(in srgb, currentColor 14%, transparent) !important;
+      }
+      .le-ic {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+        color: var(--mut);
+        font: inherit;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .le-ic.tx {
+        padding: 0 8px;
+        font-size: var(--fs-sm);
+      }
+      .le-ic.on {
+        color: var(--ac);
+      }
+      .le-ic .ic {
+        margin: 0;
+      }
+      .le-f {
+        column-gap: 12px;
+      }
+      .le-acts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+      .lg-head h1 {
+        margin-right: auto;
+      }
+      .lg-view {
+        display: inline-flex;
+        gap: 2px;
+      }
+      /* 縮圖清單 */
+      .lv {
+        display: grid;
+        grid-template-columns: 1fr;
+        column-gap: 40px;
+      }
+      @media (min-width: 900px) {
+        .detail:has(.lv),
+        .wrap:has(> #logl .lv) {
+          max-width: 1100px;
+        }
+        .lv {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .lv-i {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+        color: inherit;
+        text-decoration: none;
+      }
+      .lv-i.dim .lv-th,
+      .lv-i.dim .lv-tx {
+        opacity: 0.45;
+      }
+      .lv-th {
+        flex: none;
+        width: 104px;
+        height: 104px;
+        border: 0;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: color-mix(in srgb, currentColor 8%, transparent);
+      }
+      .lv-th img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .lv-th.add {
+        color: var(--mut);
+        font-size: 24px;
+        cursor: pointer;
+      }
+      .lv-tx {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .lv-cat {
+        color: var(--ac);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+      }
+      .lv-cat::before {
+        content: '● ';
+      }
+      .lv-tx small {
+        color: var(--mut);
+      }
+      a.lv-i:hover b,
+      .lv-open:hover {
+        color: var(--ac);
+      }
+      .lv-open {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -4833,7 +4983,10 @@
           (sv.games || []).forEach((g) => out.push([g, 'cover']));
           (sv.pages || []).forEach((p) => {
             secs(p.sections);
-            (p.entries || []).forEach((e) => arr(e.imgs));
+            (p.entries || []).forEach((e) => {
+            arr(e.imgs);
+            (e.links || []).forEach((l) => out.push([l, 'icon']));
+          });
           });
           (sv.noticeSecs || []).forEach((n) => {
             secs(n.sections);
@@ -5175,11 +5328,11 @@
           return `background:${c};color:${k};--ink:${k};--mut:color-mix(in srgb,${k} 62%,transparent);--line:color-mix(in srgb,${k} 22%,transparent);--soft:color-mix(in srgb,${k} 10%,transparent);--card:${k === '#F8F4EB' ? `color-mix(in srgb,#fff 9%,${c})` : '#FFFFFF'}`;
         };
 
-        function flDlg(arr, k) {
+        function flDlg(arr, k, heading) {
           const l = arr[k];
           let up = l.icon && ICON_PFX.test(l.icon) ? l.icon : '';
           const d = modal(
-            '頁尾連結',
+            heading || '頁尾連結',
             `${fl('圖示（輸入文字符號或上傳圖片；留空則只顯示文字）', inp('icon', up ? '' : l.icon || '', '例如：◆'))}<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="ip">或上傳圖示圖片</button><button type="button" class="btn sm" id="ir">移除圖示</button>${up ? '<span class="hint" style="margin:0">目前使用上傳的圖片</span>' : ''}</div>${fl('名稱（滑鼠移上去顯示；沒有圖示時就當作連結文字）', inp('label', l.label))}${fl('連結網址', inp('href', l.href, 'https://… 或 信箱'))}<button type="button" class="btn sm dg" id="fd">刪除此連結</button>`,
             '儲存',
             (d) => {
@@ -6137,14 +6290,20 @@
               off = n ? '' : 'disabled';
             out += `<div class="bulk" data-id="${esc(p.id)}"><label><input type="checkbox" data-ball ${n === res.length ? 'checked' : ''}> 全選</label><span class="bulk-n">已選 ${n} 篇</span><button type="button" class="btn sm" data-act="bulk" data-op="hide" ${off}>隱藏</button><button type="button" class="btn sm" data-act="bulk" data-op="show" ${off}>公開</button><select class="bulk-cat" aria-label="移到分類" ${off}><option value="">移到分類…</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name || '未命名')}</option>`).join('')}<option value="__none">未分類</option></select><button type="button" class="btn sm dg" data-act="bulk" data-op="del" ${off}>刪除</button></div>`;
           }
+          const lv = [],
+            asList = logView() === 'list';
           res.slice(0, shown).forEach(({ e, k }, n) => {
+            if (asList) {
+              lv.push(listItem(p, e, at, k, st.sel.has(e.id)));
+              return;
+            }
             const ym = (e.date || '').slice(0, 7);
             if (ym !== last) {
               last = ym;
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(e.body))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div></article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(e.body))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -6153,9 +6312,10 @@
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}</div></details><div class="le-f"><span class="le-d">${esc(fmtDay(e.date))}　${wc(plainTxt(e.body))}</span><button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button></div></article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
             }
           });
+          if (lv.length) out += `<div class="lv">${lv.join('')}</div>`;
           if (!out)
             out = words.length
               ? `<p class="hint">找不到包含「${esc(st.q)}」的文章。${st.cat ? '<button type="button" class="btn sm" data-act="logcat" data-id="' + esc(p.id) + '" data-c="">改在全部分類中搜尋</button>' : ''}</p>`
@@ -6575,14 +6735,51 @@
           });
         }
         new MutationObserver(iconizeButtons).observe(document.documentElement, { childList: true, subtree: true });
+        /* 檢視模式：full＝原本的文章；list＝縮圖清單。訪客的選擇存在自己的瀏覽器 */
+        let logViewPref = 'full';
+        try {
+          logViewPref = localStorage.getItem('sv-logview') || 'full';
+        } catch (e) {}
+        const logView = () => (deepId() ? 'full' : logViewPref);
+        const authorName = () => S.site.author || S.site.brand || '撰稿者';
+        /* 文章底部的連結：越新的排越左邊，分享固定在最右 */
+        function artLinks(e, at, k) {
+          const list = (e.links || []).map((l, n) => ({ l, n })).reverse();
+          return list
+            .map(({ l, n }) => {
+              const lab = esc(l.label || '連結'),
+                inner = l.icon ? ic(l.icon) : lab,
+                cls = 'le-ic' + (l.icon ? '' : ' tx');
+              if (EDIT) return `<button type="button" class="${cls}" data-act="alink" data-pk="${at}" data-k="${k}" data-l="${n}" title="編輯連結" aria-label="編輯連結 ${lab}">${inner}</button>`;
+              if (!l.href) return '';
+              return isMailLink(l)
+                ? `<button type="button" class="${cls}" data-act="copymail" data-mail="${esc(getMailAddr(l))}" title="複製 E-mail" aria-label="複製 E-mail">${inner}</button>`
+                : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
+            })
+            .join('');
+        }
+        const artFoot = (e, at, k, share) =>
+          `<div class="le-f"><span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>${EDIT ? '' : `<span class="le-d">${wc(plainTxt(e.body))}</span>`}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${share || ''}</span></div>`;
+        function listItem(p, e, at, k, checked) {
+          const u = (e.imgs || [])[0],
+            cn = catName(p, e.cat),
+            title = esc(e.title || '（未命名）'),
+            img = u ? `<img src="${esc(IMGCACHE[u] || u)}" alt="" loading="lazy">` : '',
+            text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<small>${esc(fmtDay(e.date))}</small></span>`;
+          if (!EDIT) return `<a class="lv-i" href="#/p/${esc(p.id)}/${esc(e.id)}"><span class="lv-th">${img}</span>${text(`<b>${title}</b>`)}</a>`;
+          const th = u
+            ? `<span class="lv-th">${img}</span>`
+            : `<button type="button" class="lv-th add" data-act="lethumb" data-pk="${at}" data-k="${k}" aria-label="上傳圖片" title="上傳圖片">＋</button>`;
+          return `<div class="lv-i ${e.hidden ? 'dim' : ''}"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${checked ? 'checked' : ''} aria-label="選取 ${title}">${th}${text(`<button type="button" class="lv-open" data-act="leopen" data-pk="${at}" data-k="${k}">${title}</button>`)}</div>`;
+        }
         function logPage(p, at) {
           deepShow(p);
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             r = logParts(p, at),
             tools = EDIT
-              ? `<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
+              ? `<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
               : '';
-          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a><div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1><button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? draftBox(p) : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
+          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a><div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1><span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span><button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? draftBox(p) : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
         }
         function pageDetail(p) {
           const at = S.site.pages.indexOf(p);
@@ -8356,6 +8553,42 @@ ${inqQuoteHtml()}
             if (navigator.clipboard && navigator.clipboard.writeText)
               navigator.clipboard.writeText(url).then(() => toast('已複製文章連結'), fail);
             else fail();
+          } else if (a === 'logview') {
+            logViewPref = b.dataset.v;
+            try {
+              localStorage.setItem('sv-logview', logViewPref);
+            } catch (e) {}
+            if (deepId()) history.replaceState(null, '', '#/p/' + b.dataset.id);
+            R();
+          } else if (a === 'author') {
+            const n = prompt('撰稿者名稱（顯示在每篇文章下方）', authorName());
+            if (n !== null) {
+              S.site.author = n.trim();
+              touch();
+              R();
+            }
+          } else if (a === 'aladd' || a === 'alink' || a === 'lethumb' || a === 'leopen') {
+            const pg = S.site.pages[+b.dataset.pk],
+              en = pg && pg.entries[+b.dataset.k];
+            if (!en) return;
+            if (a === 'aladd') {
+              (en.links = en.links || []).push({ icon: '', label: '', href: '' });
+              touch();
+              R();
+              flDlg(en.links, en.links.length - 1, '文章連結');
+            } else if (a === 'alink') flDlg(en.links, +b.dataset.l, '文章連結');
+            else if (a === 'lethumb')
+              pickMany(900, (us) => {
+                (en.imgs = en.imgs || []).unshift(...us);
+                touch();
+                R();
+              });
+            else {
+              logViewPref = 'full';
+              R();
+              const el = document.querySelector(`article[data-k="${b.dataset.k}"][data-pk="${b.dataset.pk}"]`);
+              if (el) el.scrollIntoView({ block: 'start' });
+            }
           } else if (a === 'bulk') {
             bulkRun(b.dataset.op);
           } else if (a === 'drsync') {
