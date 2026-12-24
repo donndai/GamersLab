@@ -4050,17 +4050,16 @@
         outline: 3px dashed var(--ac);
         outline-offset: 4px;
       }
+      .le-f {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
       .le-d {
-        position: absolute;
-        top: 0;
-        right: 0;
-        padding: 4px 12px;
-        border-radius: 0 var(--r) 0 var(--r);
-        background: var(--ac);
-        color: var(--on-ac);
+        color: var(--mut);
         font-size: var(--fs-sm);
-        font-weight: 700;
-        letter-spacing: 0.04em;
       }
       .le-m {
         margin: 26px 0 4px;
@@ -4076,7 +4075,6 @@
         align-items: center;
         gap: 10px;
         flex-wrap: wrap;
-        padding-right: 104px;
         min-height: 32px;
       }
       .le summary::-webkit-details-marker {
@@ -6155,7 +6153,7 @@
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><div class="le-d">${esc(fmtDay(e.date))}　${wc(plainTxt(e.body))}</div><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button></div></details></article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}</div></details><div class="le-f"><span class="le-d">${esc(fmtDay(e.date))}　${wc(plainTxt(e.body))}</span><button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button></div></article>`;
             }
           });
           if (!out)
