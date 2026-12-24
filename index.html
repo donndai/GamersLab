@@ -4425,7 +4425,6 @@
       }
       .btn:not(.pri):not(dialog .btn):hover,
       .btn:not(.pri):not(dialog .btn):focus-visible,
-      .lg-cat input:hover,
       #app .add:hover,
       #z-games button:hover,
       #z-games .fi:hover {
@@ -4444,6 +4443,32 @@
       }
       #tip[hidden] {
         display: none;
+      }
+    
+      .vsw {
+        display: inline-flex;
+        gap: 2px;
+      }
+      /* 服務篩選：未選取的不加外框 */
+      .fchips button:not(.on) {
+        border-color: transparent !important;
+        box-shadow: none !important;
+        background: transparent;
+      }
+      .fchips button:not(.on):hover,
+      .fchips button:not(.on):focus-visible {
+        background: color-mix(in srgb, currentColor 14%, transparent) !important;
+      }
+    
+      /* 服務卡片上的工具鈕：去掉外框，保留半透明底讓圖片上看得清楚 */
+      #z-list .mv button {
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      #z-list .mv button:hover,
+      #z-list .mv button:focus-visible {
+        background: var(--ac) !important;
+        color: var(--on-ac) !important;
       }
     </style>
   </head>
@@ -6800,6 +6825,21 @@
           set: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3217 5.6993L10.3424 3.6592A0.5 0.5 0 0 1 10.7895 3.3829L13.2105 3.3829A0.5 0.5 0 0 1 13.6576 3.6592L14.6783 5.6993A0.5 0.5 0 0 0 14.8755 5.9086L15.8376 6.4641A0.5 0.5 0 0 0 16.1174 6.5302L18.3945 6.394A0.5 0.5 0 0 1 18.8574 6.6432L20.0678 8.7398A0.5 0.5 0 0 1 20.0522 9.2652L18.7957 11.1691A0.5 0.5 0 0 0 18.713 11.4445L18.713 12.5555A0.5 0.5 0 0 0 18.7957 12.8309L20.0522 14.7348A0.5 0.5 0 0 1 20.0678 15.2602L18.8574 17.3568A0.5 0.5 0 0 1 18.3945 17.606L16.1174 17.4698A0.5 0.5 0 0 0 15.8376 17.5359L14.8755 18.0914A0.5 0.5 0 0 0 14.6783 18.3007L13.6576 20.3408A0.5 0.5 0 0 1 13.2105 20.6171L10.7895 20.6171A0.5 0.5 0 0 1 10.3424 20.3408L9.3217 18.3007A0.5 0.5 0 0 0 9.1245 18.0914L8.1624 17.5359A0.5 0.5 0 0 0 7.8826 17.4698L5.6055 17.606A0.5 0.5 0 0 1 5.1426 17.3568L3.9322 15.2602A0.5 0.5 0 0 1 3.9478 14.7348L5.2043 12.8309A0.5 0.5 0 0 0 5.287 12.5555L5.287 11.4445A0.5 0.5 0 0 0 5.2043 11.1691L3.9478 9.2652A0.5 0.5 0 0 1 3.9322 8.7398L5.1426 6.6432A0.5 0.5 0 0 1 5.6055 6.394L7.8826 6.5302A0.5 0.5 0 0 0 8.1624 6.4641L9.1245 5.9086A0.5 0.5 0 0 0 9.3217 5.6993Z"/><circle cx="12" cy="12" r="2.75"/></svg>',
           yt: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor" stroke="none" transform="translate(1 1) scale(0.91666667)"/></svg>',
         };
+        const LINK_ICO = '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 6.5L15 5C16.5188 3.4812 18.9812 3.4812 20.5 5C22.0188 6.5188 22.0188 8.9812 20.5 10.5L17.5 13.5C15.9812 15.0188 13.5188 15.0188 12 13.5"/><path d="M13.5 6.5L15 5C16.5188 3.4812 18.9812 3.4812 20.5 5C22.0188 6.5188 22.0188 8.9812 20.5 10.5L17.5 13.5C15.9812 15.0188 13.5188 15.0188 12 13.5" transform="rotate(180 12 12)"/></svg>';
+        function linkIcons() {
+          document.querySelectorAll('button[data-act="gladd"], button[data-act="fladd"], button[data-act="aladd"], button[data-act="pladd"], button[data-act="ladd"], button').forEach((b) => {
+            if (b.dataset.linkIco) return;
+            const act = b.dataset.act || '',
+              text = b.textContent.trim();
+            if (!/^(gladd|fladd|aladd|pladd|ladd)$/.test(act) && !/^＋\s*(新增)?連結$/.test(text)) return;
+            b.dataset.linkIco = '1';
+            b.classList.add('ib');
+            b.setAttribute('aria-label', '新增連結');
+            b.removeAttribute('title');
+            if (!b.closest('#z-games')) b.dataset.tip = '新增連結';
+            b.innerHTML = LINK_ICO;
+          });
+        }
         const GLYPH = { '‹': 'left', '←': 'left', '◀': 'left', '›': 'right', '→': 'right', '▶': 'right', '▴': 'up', '▲': 'up', '↑': 'up', '▾': 'down', '▼': 'down', '↓': 'down', '⚙': 'set' };
         const GLYPH_RE = /[‹←◀›→▶▴▲↑▾▼↓⚙]/;
         function unifyIcons() {
@@ -6828,6 +6868,10 @@
             });
           });
           /* 只有圖示的按鈕：原生 title 改成滑過即時顯示的文字提示 */
+          document.querySelectorAll('#z-games .fi[title]').forEach((el) => {
+            el.setAttribute('aria-label', el.title);
+            el.removeAttribute('title');
+          });
           document.querySelectorAll('#app button[title], #app a.fi[title]').forEach((el) => {
             if (!el.matches('.ib, .fi, .le-ic, .lg-btn') && el.textContent.trim().length > 1) return;
             el.dataset.tip = el.title;
@@ -6868,6 +6912,7 @@
         new MutationObserver(() => {
           iconizeButtons();
           unifyIcons();
+          linkIcons();
         }).observe(document.documentElement, { childList: true, subtree: true });
         /* 檢視模式：full＝原本的文章；list＝縮圖清單。訪客的選擇存在自己的瀏覽器 */
         let logViewPref = 'list';
@@ -7046,7 +7091,7 @@
           ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
-<div class="bar"><div class="seg"><button data-act="view" data-v="card" class="${view === 'card' ? 'on' : ''}">卡片</button><button data-act="view" data-v="table" class="${view === 'table' ? 'on' : ''}">表格</button></div><span class="sp"></span>
+<div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
  </div>
  ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
  ${body}
@@ -8303,11 +8348,27 @@ ${inqQuoteHtml()}
           (S.site.analytics || {}).type === 'goatcounter' &&
           window.goatcounter &&
           window.goatcounter.count;
+        /* GoatCounter 頁面清單顯示的名稱 */
+        function trackTitle() {
+          const [, type, id, sub] = location.hash.split('/');
+          if (type === 'p') {
+            const pg = pageOf(id);
+            if (pg) {
+              const en = sub && (pg.entries || []).find((e) => e.id === sub);
+              return (en ? (en.title || '未命名文章') + '｜' : '') + (pg.title || '分頁');
+            }
+          }
+          if (type === 's') {
+            const it = S.items.find((i) => i.id === id);
+            if (it) return (it.title || it.name || '服務') + '｜服務項目';
+          }
+          return type ? document.title : '首頁';
+        }
         function track() {
           if (gcOK())
             window.goatcounter.count({
               path: '/' + location.hash.replace(/^#\/?/, ''),
-              title: document.title,
+              title: trackTitle(),
             });
         }
         function ev(name) {
