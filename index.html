@@ -4376,6 +4376,75 @@
         text-align: left;
         cursor: pointer;
       }
+    
+      .gi-svg {
+        width: 1.15em;
+        height: 1.15em;
+        vertical-align: -0.2em;
+        flex: none;
+        pointer-events: none;
+      }
+      .gi-t {
+        pointer-events: none;
+      }
+      .le summary::after,
+      .le details[open] summary::after {
+        content: '';
+        width: 18px;
+        height: 18px;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%2890%2012%2012%29%22/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%2890%2012%2012%29%22/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+      .le details[open] summary::after {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%28-90%2012%2012%29%22/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%28-90%2012%2012%29%22/%3E%3C/svg%3E");
+      }
+      /* 標籤與分類：和首頁一樣的方角 */
+      .le-t,
+      .le summary .le-t,
+      .lg-tab,
+      .lg-head .lg-s input {
+        border-radius: var(--r) !important;
+      }
+      /* 分類編輯：只留外框 */
+      .lg-cat input,
+      .lg-cat .btn {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent;
+      }
+      /* 頁面上的次要按鈕一律無外框（主要按鈕與對話框維持原樣） */
+      .btn:not(.pri):not(dialog .btn),
+      #app .add,
+      #z-games button,
+      #z-games .fi {
+        border-color: transparent !important;
+        box-shadow: none !important;
+        background: transparent;
+      }
+      .btn:not(.pri):not(dialog .btn):hover,
+      .btn:not(.pri):not(dialog .btn):focus-visible,
+      .lg-cat input:hover,
+      #app .add:hover,
+      #z-games button:hover,
+      #z-games .fi:hover {
+        background: color-mix(in srgb, currentColor 14%, transparent) !important;
+      }
+      #tip {
+        position: fixed;
+        z-index: 9999;
+        padding: 4px 10px;
+        border-radius: var(--r);
+        background: #222;
+        color: #fff;
+        font-size: 13px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      #tip[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -6312,7 +6381,7 @@
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || n < 3 || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
             }
           });
           if (lv.length) out += `<div class="lv">${lv.join('')}</div>`;
@@ -6723,22 +6792,87 @@
             '＋ 圖片（可多選）': [BI_IMG], 上傳圖片: [BI_IMG], '＋ 圖片路徑': [BI_IMG, '路徑'], 封面圖片: [BI_IMG, '封面'],
             更換橫幅圖片: [BI_IMG, '橫幅'], 上傳標誌圖片: [BI_IMG, '標誌'], 或上傳圖示圖片: [BI_IMG, '圖示'],
           };
+        const GI = {
+          down: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5L15.3586 11.8586A0.2 0.2 0 0 1 15.3586 12.1414L9 18.5" transform="rotate(90 12 12)"/></svg>',
+          left: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5L15.3586 11.8586A0.2 0.2 0 0 1 15.3586 12.1414L9 18.5" transform="rotate(180 12 12)"/></svg>',
+          right: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5L15.3586 11.8586A0.2 0.2 0 0 1 15.3586 12.1414L9 18.5"/></svg>',
+          up: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5L15.3586 11.8586A0.2 0.2 0 0 1 15.3586 12.1414L9 18.5" transform="rotate(-90 12 12)"/></svg>',
+          set: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3217 5.6993L10.3424 3.6592A0.5 0.5 0 0 1 10.7895 3.3829L13.2105 3.3829A0.5 0.5 0 0 1 13.6576 3.6592L14.6783 5.6993A0.5 0.5 0 0 0 14.8755 5.9086L15.8376 6.4641A0.5 0.5 0 0 0 16.1174 6.5302L18.3945 6.394A0.5 0.5 0 0 1 18.8574 6.6432L20.0678 8.7398A0.5 0.5 0 0 1 20.0522 9.2652L18.7957 11.1691A0.5 0.5 0 0 0 18.713 11.4445L18.713 12.5555A0.5 0.5 0 0 0 18.7957 12.8309L20.0522 14.7348A0.5 0.5 0 0 1 20.0678 15.2602L18.8574 17.3568A0.5 0.5 0 0 1 18.3945 17.606L16.1174 17.4698A0.5 0.5 0 0 0 15.8376 17.5359L14.8755 18.0914A0.5 0.5 0 0 0 14.6783 18.3007L13.6576 20.3408A0.5 0.5 0 0 1 13.2105 20.6171L10.7895 20.6171A0.5 0.5 0 0 1 10.3424 20.3408L9.3217 18.3007A0.5 0.5 0 0 0 9.1245 18.0914L8.1624 17.5359A0.5 0.5 0 0 0 7.8826 17.4698L5.6055 17.606A0.5 0.5 0 0 1 5.1426 17.3568L3.9322 15.2602A0.5 0.5 0 0 1 3.9478 14.7348L5.2043 12.8309A0.5 0.5 0 0 0 5.287 12.5555L5.287 11.4445A0.5 0.5 0 0 0 5.2043 11.1691L3.9478 9.2652A0.5 0.5 0 0 1 3.9322 8.7398L5.1426 6.6432A0.5 0.5 0 0 1 5.6055 6.394L7.8826 6.5302A0.5 0.5 0 0 0 8.1624 6.4641L9.1245 5.9086A0.5 0.5 0 0 0 9.3217 5.6993Z"/><circle cx="12" cy="12" r="2.75"/></svg>',
+          yt: '<svg class="gi-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor" stroke="none" transform="translate(1 1) scale(0.91666667)"/></svg>',
+        };
+        const GLYPH = { '‹': 'left', '←': 'left', '◀': 'left', '›': 'right', '→': 'right', '▶': 'right', '▴': 'up', '▲': 'up', '↑': 'up', '▾': 'down', '▼': 'down', '↓': 'down', '⚙': 'set' };
+        const GLYPH_RE = /[‹←◀›→▶▴▲↑▾▼↓⚙]/;
+        function unifyIcons() {
+          document.querySelectorAll('button, a.back, a.mb-back, .bd-hint, a .ar').forEach((el) => {
+            if (el.closest('[contenteditable="true"]')) return;
+            if (el.matches('button') && /^＋\s*(新增)?影片$/.test(el.textContent.trim())) {
+              el.dataset.tip = '加入 YouTube 影片';
+              el.setAttribute('aria-label', el.dataset.tip);
+              el.classList.add('ib');
+              el.innerHTML = GI.yt;
+              return;
+            }
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+              hits = [];
+            while (walker.nextNode()) if (GLYPH_RE.test(walker.currentNode.nodeValue)) hits.push(walker.currentNode);
+            hits.forEach((node) => {
+              const box = document.createElement('span');
+              box.className = 'gi-t';
+              node.nodeValue.split(/([‹←◀›→▶▴▲↑▾▼↓⚙])/).forEach((part) => {
+                if (!part) return;
+                if (GLYPH[part]) box.insertAdjacentHTML('beforeend', GI[GLYPH[part]]);
+                else box.append(part);
+              });
+              if (!el.textContent.replace(GLYPH_RE, '').trim()) el.setAttribute('aria-label', el.getAttribute('aria-label') || el.title || { left: '往左', right: '往右', up: '往上', down: '往下', set: '設定' }[GLYPH[el.textContent.trim()]] || '');
+              node.replaceWith(box);
+            });
+          });
+          /* 只有圖示的按鈕：原生 title 改成滑過即時顯示的文字提示 */
+          document.querySelectorAll('#app button[title], #app a.fi[title]').forEach((el) => {
+            if (!el.matches('.ib, .fi, .le-ic, .lg-btn') && el.textContent.trim().length > 1) return;
+            el.dataset.tip = el.title;
+            if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.title);
+            el.removeAttribute('title');
+          });
+        }
+        const tipBox = document.createElement('div');
+        tipBox.id = 'tip';
+        tipBox.setAttribute('aria-hidden', 'true');
+        const tipShow = (e) => {
+          const el = e.target.closest && e.target.closest('[data-tip]');
+          if (!el) return (tipBox.hidden = true);
+          if (!tipBox.isConnected) document.body.appendChild(tipBox);
+          tipBox.textContent = el.dataset.tip;
+          tipBox.hidden = false;
+          const r = el.getBoundingClientRect(),
+            w = tipBox.offsetWidth;
+          tipBox.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
+          tipBox.style.top = (r.top > 40 ? r.top - tipBox.offsetHeight - 6 : r.bottom + 6) + 'px';
+        };
+        document.addEventListener('mouseover', tipShow);
+        document.addEventListener('focusin', tipShow);
+        document.addEventListener('click', () => (tipBox.hidden = true));
+        addEventListener('scroll', () => (tipBox.hidden = true), true);
         function iconizeButtons() {
           document.querySelectorAll('button.btn:not([value]):not(.ib)').forEach((b) => {
             const text = b.textContent.trim(),
               hit = Object.prototype.hasOwnProperty.call(BTN_ICONS, text) && BTN_ICONS[text];
             if (!hit) return;
             b.classList.add('ib');
-            b.title = b.title || text;
+            b.dataset.tip = b.title || text;
+            b.removeAttribute('title');
             b.setAttribute('aria-label', text);
             b.innerHTML = hit[0] + (hit[1] ? `<span>${hit[1]}</span>` : '');
           });
         }
-        new MutationObserver(iconizeButtons).observe(document.documentElement, { childList: true, subtree: true });
+        new MutationObserver(() => {
+          iconizeButtons();
+          unifyIcons();
+        }).observe(document.documentElement, { childList: true, subtree: true });
         /* 檢視模式：full＝原本的文章；list＝縮圖清單。訪客的選擇存在自己的瀏覽器 */
-        let logViewPref = 'full';
+        let logViewPref = 'list';
         try {
-          logViewPref = localStorage.getItem('sv-logview') || 'full';
+          logViewPref = localStorage.getItem('sv-logview') || 'list';
         } catch (e) {}
         const logView = () => (deepId() ? 'full' : logViewPref);
         const authorName = () => S.site.author || S.site.brand || '撰稿者';
