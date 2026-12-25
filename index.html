@@ -4545,6 +4545,50 @@
         vertical-align: middle;
         white-space: nowrap;
       }
+    
+      /* 手機編輯：文章預設收合 */
+      .le-fold {
+        display: none;
+      }
+      @media (max-width: 999px) {
+        body.is-edit article.le > .le-fold {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          min-height: 48px;
+          padding: 8px 4px;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          text-align: left;
+          cursor: pointer;
+          scroll-margin-top: 110px;
+        }
+        .le-fold b {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .le-fold small {
+          flex: none;
+          color: var(--mut);
+        }
+        body.is-edit article.le.open > .le-fold {
+          border-bottom: 1px solid var(--line);
+          margin-bottom: 10px;
+          color: var(--ac);
+        }
+        /* 收合時只留標題列與勾選框（批次操作仍可用） */
+        body.is-edit article.le:has(> .le-fold):not(.open) > :not(.le-fold):not(.row),
+        body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck) {
+          display: none !important;
+        }
+        body.is-edit article.le:has(> .le-fold):not(.open) > .row {
+          margin-bottom: 0 !important;
+        }
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -6550,7 +6594,7 @@
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}${blocksEdit(e, at, k)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}${blocksEdit(e, at, k)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -6920,7 +6964,8 @@
         );
         /* 文章專屬連結：#/p/分頁/文章 */
         const deepId = () => (/^#\/p\/[\w-]+\/([\w-]+)/.exec(location.hash) || [])[1] || '';
-        let deepDone = '';
+        let deepDone = '',
+          leOpen = ''; /* 手機編輯時目前展開的文章 */
         addEventListener('hashchange', () => (deepDone = ''));
         function deepShow(p) {
           const id = deepId();
@@ -8960,10 +9005,22 @@ ${inqQuoteHtml()}
             const pg = S.site.pages[+b.dataset.pk];
             if (pg) {
               const cur = LOGS[pg.id] && LOGS[pg.id].cat;
-              pg.entries.push({ id: uid(), date: todayISO(), title: '', body: '', tag: '', cat: cur && cur !== '__none' ? cur : '', imgs: [], vids: [] });
+              const id = uid();
+              leOpen = id; /* 新增的文章直接展開 */
+              pg.entries.push({ id, date: todayISO(), title: '', body: '', tag: '', cat: cur && cur !== '__none' ? cur : '', imgs: [], vids: [] });
               touch();
               R();
             }
+          } else if (a === 'lefold') {
+            /* 手機編輯：一次只展開一篇；只切換樣式，不重畫 */
+            leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
+            $$('article.le > .le-fold').forEach((h) => {
+              const on = h.dataset.id === leOpen;
+              h.parentElement.classList.toggle('open', on);
+              h.setAttribute('aria-expanded', on);
+              h.querySelector('b').textContent = h.parentElement.querySelector('[data-ed="let"]').textContent.trim() || '（未命名）';
+            });
+            if (leOpen) b.scrollIntoView({ block: 'start' });
           } else if (a === 'levis') {
             const pg = S.site.pages[+b.dataset.pk],
               en = pg && pg.entries[+b.dataset.k];
@@ -9014,6 +9071,7 @@ ${inqQuoteHtml()}
                 R();
               });
             else {
+              leOpen = en.id;
               logViewPref = 'full';
               R();
               const el = document.querySelector(`article[data-k="${b.dataset.k}"][data-pk="${b.dataset.pk}"]`);
