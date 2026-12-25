@@ -3979,12 +3979,12 @@
         border-color: var(--ac);
       }
       .latest small,
-      .latest span,
+      .latest a > span,
       .wc {
         font-size: var(--fs-sm);
         opacity: 0.75;
       }
-      .latest span {
+      .latest a > span {
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -4539,7 +4539,11 @@
       }
     
       .latest small .le-t {
+        display: inline-block;
+        width: auto;
         margin-left: 8px;
+        vertical-align: middle;
+        white-space: nowrap;
       }
     </style>
   </head>
