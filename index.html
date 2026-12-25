@@ -4504,6 +4504,21 @@
         font-size: 18px;
         user-select: none;
       }
+    
+      /* 內文：不加段落間距，行數與編輯時一致 */
+      p.tl {
+        margin: 0 !important;
+        min-height: 1lh;
+        white-space: pre-wrap;
+      }
+      p.tl + ul,
+      ul + p.tl {
+        margin-top: 0 !important;
+      }
+      ul:has(+ p.tl),
+      p.tl ~ ul {
+        margin-bottom: 0 !important;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -6101,10 +6116,12 @@
                 h += '</ul>';
                 ul = 0;
               }
-              if (l.trim()) h += `<p>${esc(l)}</p>`;
+              /* 一行就是一行：空白行也佔一行高度 */
+                h += `<p class="tl">${l.trim() ? esc(l) : '<br>'}</p>`;
             }
           }
-          return h + (ul ? '</ul>' : '');
+          /* 全部都是空白就當作沒有內容 */
+            return String(t || '').trim() ? h + (ul ? '</ul>' : '') : '';
         }
 
         function readImg(file, max) {
@@ -9490,6 +9507,9 @@ ${inqQuoteHtml()}
             g = el && RAW[el.dataset.ed];
           if (g && !el.classList.contains('raw')) {
             el.classList.add('raw');
+            try {
+              el.contentEditable = 'plaintext-only';
+            } catch (err) {} /* 舊瀏覽器維持原本模式 */
             el.textContent = g(el);
             const r = document.createRange();
             r.selectNodeContents(el);
@@ -9504,6 +9524,7 @@ ${inqQuoteHtml()}
             g = el && RAW[el.dataset.ed];
           if (g) {
             el.classList.remove('raw');
+            el.contentEditable = 'true';
             el.innerHTML = rich(g(el));
           }
         });
