@@ -5180,7 +5180,80 @@
           },
           true,
         );
+        /* ---------- 文章分享頁：share/文章代號.html ---------- */
+        const siteBase = () =>
+          location.protocol === 'https:'
+            ? location.origin + location.pathname.replace(/index\.html$/, '')
+            : (document.querySelector('link[rel="canonical"]') || {}).href || '';
+        const shareable = () =>
+          (S.site.pages || [])
+            .filter((p) => p.kind === 'log')
+            .flatMap((p) => (p.entries || []).filter((e) => !e.hidden && /^[\w-]+$/.test(e.id) && (e.title || plainTxt(txtOf(e)).trim())).map((e) => ({ p, e })));
+        function shareHtml({ p, e }) {
+          const q = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+            base = siteBase(),
+            brand = S.site.brand || S.site.title || '',
+            title = (e.title || p.title || '文章') + (brand ? '｜' + brand : ''),
+            desc = plainTxt(txtOf(e)).replace(/\s+/g, ' ').trim().slice(0, 90),
+            pic = (e.imgs || [])[0] || ((e.blocks || []).find((b) => b.t === 'img') || {}).src || '',
+            image = /^https?:/.test(pic) ? pic : base + (pic && !pic.startsWith('data:') ? pic : 'og-image.jpg'),
+            to = `../#/p/${p.id}/${e.id}`;
+          return `<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${q(title)}</title>
+<meta name="description" content="${q(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${q(title)}">
+<meta property="og:description" content="${q(desc)}">
+<meta property="og:image" content="${q(image)}">
+<meta property="og:url" content="${q(base + 'share/' + e.id + '.html')}">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace(${JSON.stringify(to).replace(/</g, '\\u003c')})<\/script>
+<p><a href="${q(to)}">閱讀文章</a></p>
+`;
+        }
+        async function gitSha(text) {
+          const body = new TextEncoder().encode(text),
+            head = new TextEncoder().encode(`blob ${body.length}\0`),
+            all = new Uint8Array(head.length + body.length);
+          all.set(head);
+          all.set(body, head.length);
+          return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((n) => n.toString(16).padStart(2, '0')).join('');
+        }
+        /* 只提交有變動的分享頁；隱藏或刪除的文章，分享頁一併移除 */
+        async function shareSync() {
+          const br = GHc.branch.split('/').map(encodeURIComponent).join('/'),
+            ref = await gh(`/git/ref/heads/${br}`),
+            head = await gh(`/git/commits/${ref.object.sha}`),
+            all = await gh(`/git/trees/${head.tree.sha}?recursive=1`),
+            old = new Map((all.tree || []).filter((t) => t.type === 'blob' && /^share\/[\w-]+\.html$/.test(t.path)).map((t) => [t.path, t.sha])),
+            tree = [];
+          for (const x of shareable()) {
+            const path = `share/${x.e.id}.html`,
+              content = shareHtml(x);
+            if (old.get(path) !== (await gitSha(content))) tree.push({ path, mode: '100644', type: 'blob', content });
+            old.delete(path);
+          }
+          old.forEach((_, path) => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
+          if (!tree.length) return;
+          const nt = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) }),
+            nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: '更新文章分享頁', tree: nt.sha, parents: [ref.object.sha] }) });
+          await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
+        }
         async function push() {
+          /* 記下哪些文章有分享頁，訪客的分享按鈕才會用它 */
+          S.site.shared = shareable().map((x) => x.e.id);
+          const count = await pushData();
+          try {
+            await shareSync();
+          } catch (e) {
+            setTimeout(() => toast('網站已上傳，但分享頁更新失敗，請再上傳一次：' + e.message), 2500);
+          }
+          return count;
+        }
+        async function pushData() {
           const enc = (x) => x.split('/').map(encodeURIComponent).join('/'),
             br = encodeURIComponent(GHc.branch),
             map = (S.site.imgStore || 'files') === 'files' ? await collectImages(S) : new Map(),
@@ -6854,7 +6927,10 @@
         /* 後台按鈕圖示化：[原本的文字]: [圖示, 保留的短字] */
         const BI_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5L20.5 6.5"/><path d="M6 6.5L6.4501 19.5517A1.5 1.5 0 0 0 7.9492 21L16.0508 21A1.5 1.5 0 0 0 17.5499 19.5517L18 6.5"/><path d="M9 6.5L9 4A1 1 0 0 1 10 3L14 3A1 1 0 0 1 15 4L15 6.5"/><path d="M10 10.5L10 17"/><path d="M14 10.5L14 17"/></svg>',
           BI_IMG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H4.5A1.5 1.5 0 0 0 3 5.5v13A1.5 1.5 0 0 0 4.5 20h15a1.5 1.5 0 0 0 1.5-1.5V11"/><path d="M7 20l7.86-8.84a.2.2 0 0 1 .29-.01L21 17"/><circle cx="7.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"/><path d="M16 5h6M19 2v6"/></svg>',
+          BI_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8223 19.3182L4.9511 15.1793A0.7 0.7 0 0 1 5.1314 14.8686L16.005 3.995A0.7 0.7 0 0 1 16.995 3.995L20.005 7.005A0.7 0.7 0 0 1 20.005 7.995L9.1314 18.8686A0.7 0.7 0 0 1 8.8207 19.0489L4.6818 20.1777A0.7 0.7 0 0 1 3.8223 19.3182Z"/><path d="M13.825 6.175L17.825 10.175"/></svg>',
+          BI_PAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C17.5 3 21 6.8 21 11C21 14 19 15 16.5 14.5C14 14 13.5 16 15 17.5C16.5 19 15 21 12 21A9 9 0 0 1 12 3Z"/><circle cx="6.5" cy="12" r="1.125" fill="currentColor" stroke="none"/><circle cx="8" cy="7.5" r="1.125" fill="currentColor" stroke="none"/><circle cx="13" cy="6.5" r="1.125" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10" r="1.125" fill="currentColor" stroke="none"/></svg>',
           BTN_ICONS = {
+            底色: [BI_PAL], '看板底色／框線': [BI_PAL, '看板'], 編輯: [BI_PEN], 編輯分頁: [BI_PEN, '分頁'], 撰稿者名稱: [BI_PEN, '撰稿者'],
             刪除: [BI_TRASH], 刪除這篇: [BI_TRASH], 刪除草稿: [BI_TRASH], 刪除此分頁: [BI_TRASH], 刪除分頁: [BI_TRASH],
             刪除區塊: [BI_TRASH], 刪除這個服務: [BI_TRASH], 刪除此連結: [BI_TRASH], 刪除這個按鈕: [BI_TRASH],
             移除圖片: [BI_TRASH, '圖片'], 移除封面: [BI_TRASH, '封面'], 移除圖示: [BI_TRASH, '圖示'], 移除標誌: [BI_TRASH, '標誌'],
@@ -8857,7 +8933,9 @@ ${inqQuoteHtml()}
           } else if (a === 'devnote') {
             noteDlg();
           } else if (a === 'lecopy') {
-            const url = `${location.origin}${location.pathname}#/p/${b.dataset.p}/${b.dataset.e}`,
+            const url = (S.site.shared || []).includes(b.dataset.e)
+                ? `${siteBase()}share/${b.dataset.e}.html`
+                : `${location.origin}${location.pathname}#/p/${b.dataset.p}/${b.dataset.e}`,
               fail = () => window.prompt('請複製這個連結', url);
             if (navigator.clipboard && navigator.clipboard.writeText)
               navigator.clipboard.writeText(url).then(() => toast('已複製文章連結'), fail);
