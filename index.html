@@ -4589,6 +4589,36 @@
           margin-bottom: 0 !important;
         }
       }
+    
+      .thpick {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 8px;
+        max-height: 55vh;
+        overflow: auto;
+      }
+      .thpick button {
+        aspect-ratio: 1;
+        padding: 0;
+        border: 3px solid transparent;
+        border-radius: var(--r);
+        background: transparent;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .thpick button.on {
+        border-color: var(--ac);
+      }
+      .thpick img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+      button.lv-th {
+        padding: 0;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -5198,6 +5228,7 @@
             secs(p.sections);
             (p.entries || []).forEach((e) => {
             arr(e.imgs);
+            if (e.thumb) out.push([e, 'thumb']);
             (e.blocks || []).forEach((b) => b.t === 'img' && out.push([b, 'src']));
             (e.links || []).forEach((l) => out.push([l, 'icon']));
           });
@@ -5265,7 +5296,7 @@
           },
           true,
         );
-        /* ---------- 文章分享頁：share/文章代號.html ---------- */
+        /* ---------- 文章獨立頁（分享與搜尋引擎用）：share/文章代號.html ---------- */
         const siteBase = () =>
           location.protocol === 'https:'
             ? location.origin + location.pathname.replace(/index\.html$/, '')
@@ -5277,27 +5308,84 @@
         function shareHtml({ p, e }) {
           const q = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
             base = siteBase(),
+            url = base + 'share/' + e.id + '.html',
             brand = S.site.brand || S.site.title || '',
-            title = (e.title || p.title || '文章') + (brand ? '｜' + brand : ''),
+            head = e.title || p.title || '文章',
+            title = head + (brand ? '｜' + brand : ''),
             desc = plainTxt(txtOf(e)).replace(/\s+/g, ' ').trim().slice(0, 90),
-            pic = (e.imgs || [])[0] || ((e.blocks || []).find((b) => b.t === 'img') || {}).src || '',
-            image = /^https?:/.test(pic) ? pic : base + (pic && !pic.startsWith('data:') ? pic : 'og-image.jpg'),
-            to = `../#/p/${p.id}/${e.id}`;
+            /* 尚未存成檔案的圖片（data:）不放進頁面 */
+            usable = (u) => u && !u.startsWith('data:'),
+            rel = (u) => (/^https?:/.test(u) ? u : '../' + u),
+            blockImgs = (e.blocks || []).filter((x) => x.t === 'img').map((x) => x.src),
+            pic = [thumbOf(e), ...(e.imgs || []), ...blockImgs].find(usable) || '',
+            image = /^https?:/.test(pic) ? pic : base + (pic || 'og-image.jpg'),
+            img = (u) => (usable(u) ? `<img src="${q(rel(u))}" alt="${q(head)}" loading="lazy">` : ''),
+            blocks = (e.blocks || []).map((x) => (x.t === 'img' ? img(x.src) : rich(x.text))).join('\n'),
+            vids = (e.vids || [])
+              .map((v) => (typeof v === 'string' ? v : v && (v.url || v.id)))
+              .filter(Boolean)
+              .map((v) => `<p><a href="${q(/^https?:/.test(v) ? v : 'https://youtu.be/' + v)}" rel="noopener">觀看影片</a></p>`)
+              .join(''),
+            links = (e.links || [])
+              .filter((l) => l.href)
+              .map((l) => `<a href="${q(isMailLink(l) ? 'mailto:' + getMailAddr(l) : /^#/.test(l.href) ? '../' + l.href : l.href)}" rel="noopener">${q(l.label || '連結')}</a>`)
+              .join(''),
+            author = S.site.author || brand,
+            an = S.site.analytics || {},
+            gc = an.type === 'goatcounter' && /^[A-Za-z0-9-]+$/.test(an.id || '') ? an.id : '',
+            ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: head, datePublished: e.date, author: { '@type': 'Person', name: author }, image, mainEntityOfPage: url }).replace(/</g, '\\u003c');
           return `<!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${q(title)}</title>
 <meta name="description" content="${q(desc)}">
+<link rel="canonical" href="${q(url)}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${q(title)}">
 <meta property="og:description" content="${q(desc)}">
 <meta property="og:image" content="${q(image)}">
-<meta property="og:url" content="${q(base + 'share/' + e.id + '.html')}">
+<meta property="og:url" content="${q(url)}">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace(${JSON.stringify(to).replace(/</g, '\\u003c')})<\/script>
-<p><a href="${q(to)}">閱讀文章</a></p>
+<link rel="icon" href="../favicon.png">
+<script type="application/ld+json">${ld}<\/script>
+<style>
+:root{color-scheme:light dark;--bg:#faf8f2;--tx:#222;--mut:#666;--ac:#2f6f62;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#15191d;--tx:#eee;--mut:#aaa;--ac:#7cc4b4;--line:#333}}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.8 system-ui,"Noto Sans TC",sans-serif;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:24px 18px 48px}
+a{color:var(--ac)}
+h1{line-height:1.4;margin:16px 0}
+p.tl{margin:0;min-height:1.8em;white-space:pre-wrap}
+ul{margin:0;padding-left:1.4em}
+img{display:block;max-width:100%;max-height:520px;margin:16px auto;border-radius:6px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<main>
+<a href="../#/p/${q(p.id)}">← ${q(brand || '回到網站')}｜${q(p.title || '文章')}</a>
+<article>
+<h1>${q(head)}</h1>
+${rich(e.body)}
+${(e.imgs || []).map(img).join('\n')}
+${blocks}
+${vids}
+</article>
+<footer><span>文 / ${q(author)}</span><time datetime="${q(e.date)}">${q(e.date)}</time>${links}<a href="../#/p/${q(p.id)}/${q(e.id)}">在網站中閱讀</a></footer>
+</main>${
+            gc
+              ? `
+<script>if(!localStorage.getItem('sv-gh')){window.goatcounter={path:'/p/${p.id}/${e.id}'};var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://${gc}.goatcounter.com/count';document.body.appendChild(s)}<\/script>`
+              : ''
+          }
 `;
+        }
+        /* sitemap.xml：保留原有網址，文章頁的部分整批換新 */
+        function sitemapXml(old, list) {
+          const base = siteBase(),
+            keep = (old.match(/<url>[\s\S]*?<\/url>/g) || []).filter((u) => !u.includes('/share/'));
+          if (!keep.length) keep.push(`<url>\n    <loc>${base}</loc>\n  </url>`);
+          const added = list.map(({ e }) => `<url>\n    <loc>${base}share/${e.id}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.date) ? `\n    <lastmod>${e.date}</lastmod>` : ''}\n  </url>`);
+          return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ${[...keep, ...added].join('\n  ')}\n</urlset>\n`;
         }
         async function gitSha(text) {
           const body = new TextEncoder().encode(text),
@@ -5322,9 +5410,13 @@
             old.delete(path);
           }
           old.forEach((_, path) => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
+          const map = (all.tree || []).find((t) => t.path === 'sitemap.xml'),
+            mapOld = map ? undr64((await gh(`/git/blobs/${map.sha}`)).content) : '',
+            mapNew = sitemapXml(mapOld, shareable());
+          if (!map || map.sha !== (await gitSha(mapNew))) tree.push({ path: 'sitemap.xml', mode: '100644', type: 'blob', content: mapNew });
           if (!tree.length) return;
           const nt = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) }),
-            nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: '更新文章分享頁', tree: nt.sha, parents: [ref.object.sha] }) });
+            nc = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: '更新文章頁與 sitemap', tree: nt.sha, parents: [ref.object.sha] }) });
           await gh(`/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
         }
         async function push() {
@@ -6594,7 +6686,7 @@
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}${blocksEdit(e, at, k)}<div class="stool">${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}${blocksEdit(e, at, k)}<div class="stool">${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -7148,14 +7240,14 @@
         const artFoot = (e, at, k, share) =>
           `<div class="le-f"><span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>${EDIT ? '' : `<span class="le-d">${wc(plainTxt(txtOf(e)))}</span>`}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${share || ''}</span></div>`;
         function listItem(p, e, at, k, checked) {
-          const u = (e.imgs || [])[0] || ((e.blocks || []).find((b) => b.t === 'img') || {}).src,
+          const u = thumbOf(e),
             cn = catName(p, e.cat),
             title = esc(e.title || '（未命名）'),
             img = u ? `<img src="${esc(IMGCACHE[u] || u)}" alt="" loading="lazy">` : '',
             text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<small>${esc(fmtDay(e.date))}</small></span>`;
           if (!EDIT) return `<a class="lv-i" href="#/p/${esc(p.id)}/${esc(e.id)}"><span class="lv-th">${img}</span>${text(`<b>${title}</b>`)}</a>`;
           const th = u
-            ? `<span class="lv-th">${img}</span>`
+            ? `<button type="button" class="lv-th" data-act="thpick" data-pk="${at}" data-k="${k}" aria-label="選擇縮圖" title="選擇縮圖">${img}</button>`
             : `<button type="button" class="lv-th add" data-act="lethumb" data-pk="${at}" data-k="${k}" aria-label="上傳圖片" title="上傳圖片">＋</button>`;
           return `<div class="lv-i ${e.hidden ? 'dim' : ''}"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${checked ? 'checked' : ''} aria-label="選取 ${title}">${th}${text(`<button type="button" class="lv-open" data-act="leopen" data-pk="${at}" data-k="${k}">${title}</button>`)}</div>`;
         }
@@ -7229,6 +7321,30 @@
           ),
         );
         document.addEventListener('dragend', () => (bkFrom = null));
+        /* 縮圖：可從文章內任一張圖挑選；沒選或該圖已移除時用第一張 */
+        const articleImgs = (e) => [...new Set([...(e.imgs || []), ...(e.blocks || []).filter((b) => b.t === 'img').map((b) => b.src)])];
+        const thumbOf = (e) => {
+          const all = articleImgs(e);
+          return all.includes(e.thumb) ? e.thumb : all[0];
+        };
+        function thumbDlg(en) {
+          const cur = thumbOf(en),
+            d = modal(
+              '選擇縮圖',
+              `<p class="hint">用於文章清單和分享預覽。</p><div class="thpick">${articleImgs(en)
+                .map((u, n) => `<button type="button" data-th="${n}" class="${u === cur ? 'on' : ''}" aria-pressed="${u === cur}" aria-label="第 ${n + 1} 張"><img src="${esc(IMGCACHE[u] || u)}" alt=""></button>`)
+                .join('')}</div>`,
+            );
+          d.addEventListener('click', (ev) => {
+            const b = ev.target.closest('button[data-th]');
+            if (!b) return;
+            en.thumb = articleImgs(en)[+b.dataset.th];
+            touch();
+            d.close();
+            R();
+            toast('已設定縮圖，上傳變更後生效');
+          });
+        }
         function logPage(p, at) {
           deepShow(p);
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
@@ -9011,6 +9127,9 @@ ${inqQuoteHtml()}
               touch();
               R();
             }
+          } else if (a === 'thpick') {
+            const en = entryAt(b);
+            if (en) thumbDlg(en);
           } else if (a === 'lefold') {
             /* 手機編輯：一次只展開一篇；只切換樣式，不重畫 */
             leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
