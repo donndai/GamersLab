@@ -4519,6 +4519,14 @@
       p.tl ~ ul {
         margin-bottom: 0 !important;
       }
+    
+      /* 專欄／日誌頁加寬（編輯與瀏覽相同） */
+      .detail:has(#logl) {
+        max-width: 1100px;
+      }
+      .le-c > img.bk-img {
+        cursor: zoom-in;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -7855,10 +7863,10 @@
           a11yClose();
         }
         document.addEventListener('click', (e) => {
-          const im = e.target.closest && e.target.closest('.simg > img, .car-s:not(.vid) img');
+          const im = e.target.closest && e.target.closest('.simg > img, .car-s:not(.vid) img, .le-c > img.bk-img');
           if (!im || EDIT) return;
           const car = im.closest('.car'),
-            imgs = car ? $$('.car-s:not(.vid) img', car) : [...im.parentElement.children].filter((x) => x.tagName === 'IMG');
+            imgs = car ? $$('.car-s:not(.vid) img', car) : [...im.parentElement.children].filter((x) => x.tagName === 'IMG' && x.classList.contains('bk-img') === im.classList.contains('bk-img'));
           LB.list = imgs.map((x) => ({ src: x.currentSrc || x.src, alt: x.alt }));
           LB.i = imgs.indexOf(im);
           openLb();
