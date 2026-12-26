@@ -4619,6 +4619,14 @@
         padding: 0;
         cursor: pointer;
       }
+    
+      .bk.drop-on {
+        border-color: var(--ac);
+      }
+      .bk-bar small {
+        color: var(--mut);
+        margin-right: auto;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -5229,7 +5237,10 @@
             (p.entries || []).forEach((e) => {
             arr(e.imgs);
             if (e.thumb) out.push([e, 'thumb']);
-            (e.blocks || []).forEach((b) => b.t === 'img' && out.push([b, 'src']));
+            (e.blocks || []).forEach((b) => {
+              if (b.t === 'img') out.push([b, 'src']);
+              else if (b.imgs) arr(b.imgs);
+            });
             (e.links || []).forEach((l) => out.push([l, 'icon']));
           });
           });
@@ -5316,11 +5327,16 @@
             /* 尚未存成檔案的圖片（data:）不放進頁面 */
             usable = (u) => u && !u.startsWith('data:'),
             rel = (u) => (/^https?:/.test(u) ? u : '../' + u),
-            blockImgs = (e.blocks || []).filter((x) => x.t === 'img').map((x) => x.src),
+            blockImgs = boxImgs(e),
             pic = [thumbOf(e), ...(e.imgs || []), ...blockImgs].find(usable) || '',
             image = /^https?:/.test(pic) ? pic : base + (pic || 'og-image.jpg'),
             img = (u) => (usable(u) ? `<img src="${q(rel(u))}" alt="${q(head)}" loading="lazy">` : ''),
-            blocks = (e.blocks || []).map((x) => (x.t === 'img' ? img(x.src) : rich(x.text))).join('\n'),
+            vidLinks = (list) =>
+              (list || [])
+                .filter((v) => typeof v === 'string' && /^https?:/.test(v))
+                .map((v) => `<p><a href="${q(v)}" rel="noopener">觀看影片</a></p>`)
+                .join(''),
+            blocks = (e.blocks || []).map((x) => (x.t === 'img' ? img(x.src) : x.t === 'media' ? vidLinks(x.vids) + (x.imgs || []).map(img).join('\n') : rich(x.text))).join('\n'),
             vids = (e.vids || [])
               .map((v) => (typeof v === 'string' ? v : v && (v.url || v.id)))
               .filter(Boolean)
@@ -6686,7 +6702,7 @@ ${vids}
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}" data-mown="l${at}" data-mk="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${mediaEdit(e, 'l' + at, k, e.title)}${blocksEdit(e, at, k)}<div class="stool">${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}${mediaBtns('l' + at, k)}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${blocksEdit(e, at, k)}<div class="stool">${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -7255,21 +7271,44 @@ ${vids}
         const txtOf = (e) => [e.body || '', ...(e.blocks || []).filter((b) => b.t === 'text').map((b) => b.text)].join('\n');
         const blocksView = (e) =>
           (e.blocks || [])
-            .map((b) => (b.t === 'img' ? `<img class="bk-img" src="${esc(IMGCACHE[b.src] || b.src)}" alt="${esc(e.title || '文章圖片')}" loading="lazy" decoding="async">` : b.text.trim() ? rich(b.text) : ''))
+            .map((b) =>
+              b.t === 'media'
+                ? mediaView(b, e.title)
+                : b.t === 'img'
+                  ? mediaView({ imgs: [b.src] }, e.title)
+                  : (b.text || '').trim()
+                    ? rich(b.text)
+                    : '',
+            )
             .join('');
+        /* 舊文章轉換：原本的圖片、影片放進第一個圖片框，順序和原本顯示的一樣 */
+        function toBoxes(e) {
+          const loose = (e.imgs || []).length || (e.vids || []).length;
+          if (!loose && !(e.blocks || []).some((b) => b.t === 'img')) return;
+          const old = (e.blocks || []).map((b) => (b.t === 'img' ? { t: 'media', imgs: [b.src], vids: [] } : b));
+          e.blocks = loose ? [{ t: 'media', imgs: e.imgs || [], vids: e.vids || [] }, ...old] : old;
+          e.imgs = [];
+          e.vids = [];
+        }
+        const firstBox = (e) => {
+          toBoxes(e);
+          let box = (e.blocks = e.blocks || []).find((b) => b.t === 'media');
+          if (!box) e.blocks.unshift((box = { t: 'media', imgs: [], vids: [] }));
+          return box;
+        };
         function blocksEdit(e, at, k) {
           const at2 = `data-pk="${at}" data-k="${k}"`,
             rows = (e.blocks || [])
               .map(
                 (b, n) =>
-                  `<div class="bk" data-n="${n}" ${at2}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < e.blocks.length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${
-                    b.t === 'img'
-                      ? `<img class="bk-img" src="${esc(IMGCACHE[b.src] || b.src)}" alt="" draggable="false">`
+                  `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="b${at}.${k}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${b.t === 'media' ? '圖片框' : '文字框'}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < e.blocks.length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${
+                    b.t === 'media'
+                      ? `${mediaEdit(b, `b${at}.${k}`, n, e.title)}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${mediaBtns(`b${at}.${k}`, n)}</div>`
                       : `<textarea data-bk="${n}" ${at2} rows="4" placeholder="段落文字（「- 」開頭會變成項目符號）" aria-label="段落文字">${esc(b.text)}</textarea>`
                   }</div>`,
               )
               .join('');
-          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字段落</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 段落圖片</button>${(e.imgs || []).length ? `<button type="button" class="btn sm" data-act="bkmove" ${at2}>上方圖片移到段落</button>` : ''}</div></div>`;
+          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button></div></div>`;
         }
         const entryAt = (el) => {
           const pg = S.site.pages[+el.dataset.pk];
@@ -7322,7 +7361,8 @@ ${vids}
         );
         document.addEventListener('dragend', () => (bkFrom = null));
         /* 縮圖：可從文章內任一張圖挑選；沒選或該圖已移除時用第一張 */
-        const articleImgs = (e) => [...new Set([...(e.imgs || []), ...(e.blocks || []).filter((b) => b.t === 'img').map((b) => b.src)])];
+        const boxImgs = (e) => (e.blocks || []).flatMap((b) => (b.t === 'img' ? [b.src] : b.t === 'media' ? b.imgs || [] : []));
+        const articleImgs = (e) => [...new Set([...(e.imgs || []), ...boxImgs(e)])];
         const thumbOf = (e) => {
           const all = articleImgs(e);
           return all.includes(e.thumb) ? e.thumb : all[0];
@@ -7346,6 +7386,7 @@ ${vids}
           });
         }
         function logPage(p, at) {
+          (p.entries || []).forEach(toBoxes);
           deepShow(p);
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             r = logParts(p, at),
@@ -7587,6 +7628,11 @@ ${vids}
           if (!own || own === 'i') {
             const it = I();
             return it && it.sections[k];
+          }
+          if (own[0] === 'b') {
+            const [pi, ei] = own.slice(1).split('.').map(Number),
+              en = S.site.pages[pi] && S.site.pages[pi].entries[ei];
+            return en && (en.blocks || [])[k];
           }
           const t = own[0],
             n = +own.slice(1);
@@ -9185,7 +9231,7 @@ ${inqQuoteHtml()}
             } else if (a === 'alink') flDlg(en.links, +b.dataset.l, '文章連結');
             else if (a === 'lethumb')
               pickMany(900, (us) => {
-                (en.imgs = en.imgs || []).unshift(...us);
+                firstBox(en).imgs.unshift(...us);
                 touch();
                 R();
               });
@@ -9196,7 +9242,7 @@ ${inqQuoteHtml()}
               const el = document.querySelector(`article[data-k="${b.dataset.k}"][data-pk="${b.dataset.pk}"]`);
               if (el) el.scrollIntoView({ block: 'start' });
             }
-          } else if (/^bk(up|down|del|text|img|move)$/.test(a)) {
+          } else if (/^bk(up|down|del|text|img)$/.test(a)) {
             const en = entryAt(b),
               n = +b.dataset.n;
             if (!en) return;
@@ -9214,14 +9260,8 @@ ${inqQuoteHtml()}
             } else if (a === 'bktext') {
               list.push({ t: 'text', text: '' });
               done();
-            } else if (a === 'bkimg')
-              pickMany(900, (us) => {
-                list.push(...us.map((src) => ({ t: 'img', src })));
-                done();
-              });
-            else {
-              list.push(...(en.imgs || []).map((src) => ({ t: 'img', src })));
-              en.imgs = [];
+            } else if (a === 'bkimg') {
+              list.push({ t: 'media', imgs: [], vids: [] });
               done();
             }
           } else if (a === 'bulk') {
