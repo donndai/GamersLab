@@ -24,7 +24,8 @@ p.tl{margin:0;min-height:1.8em;white-space:pre-wrap}
 ul{margin:0;padding-left:1.4em}
 blockquote.tq{margin:0;padding-left:14px;border-left:3px solid var(--line)}
 .tbox{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:4px 0}
-img{display:block;max-width:100%;max-height:520px;margin:16px auto;border-radius:6px}
+img{display:block;max-width:100%;max-height:520px;margin:1.8em auto;border-radius:6px}
+#lk{border:0;background:none;color:var(--ac);font:inherit;padding:0;cursor:pointer}
 footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:12px}
 </style>
 <main>
@@ -36,6 +37,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:v
 <img src="../images/9ec558fa893d69fb.webp" alt="職業 3D 遊戲工作者的 AI 協作方式" loading="lazy">
 
 </article>
-<footer><span>文 / Donn</span><time datetime="2026-12-23">2026-12-23</time><a href="../#/p/qz15jm1/nhazv7z">在網站中閱讀</a></footer>
+<footer><button type="button" id="lk">♡ <span>0</span></button><span>文 / Donn</span><time datetime="2026-12-23">2026-12-23</time><a href="../#/p/qz15jm1/nhazv7z">在網站中閱讀</a></footer>
 </main>
+<script>(function(){var id='nhazv7z',u='https://donn.goatcounter.com/',b=document.getElementById('lk'),o={},n=0;try{o=JSON.parse(localStorage.getItem('sv-liked'))||{}}catch(x){}function p(){b.firstChild.nodeValue=o[id]===undefined?'♡ ':'♥ ';b.lastChild.textContent=Math.max(n,o[id]||0)}p();fetch(u+'counter/like-'+encodeURIComponent(id)+'.json').then(function(r){return r.ok?r.json():null}).then(function(d){if(d){n=Number(String(d.count).replace(/\D/g,''))||0;p()}});b.onclick=function(){if(localStorage.getItem('sv-gh')||o[id]!==undefined)return;o[id]=n+1;try{localStorage.setItem('sv-liked',JSON.stringify(o))}catch(x){}new Image().src=u+'count?p=like-'+encodeURIComponent(id)+'&e=true&rnd='+Date.now();p()}})()</script>
 <script>if(!localStorage.getItem('sv-gh')){window.goatcounter={path:'/p/qz15jm1/nhazv7z'};var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://donn.goatcounter.com/count';document.body.appendChild(s)}</script>
