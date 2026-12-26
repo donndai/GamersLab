@@ -4627,6 +4627,44 @@
         color: var(--mut);
         margin-right: auto;
       }
+    
+      blockquote.tq {
+        margin: 0;
+        padding: 0 0 0 14px;
+        border-left: 3px solid var(--line);
+      }
+      .tbox {
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        padding: 10px 14px;
+        margin: 4px 0;
+      }
+      #linebar {
+        position: fixed;
+        z-index: 200;
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      #linebar[hidden] {
+        display: none;
+      }
+      #linebar button {
+        display: inline-flex;
+        padding: 6px;
+        border: 0;
+        border-radius: var(--r);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      #linebar button:hover {
+        background: color-mix(in srgb, currentColor 14%, transparent);
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -5374,6 +5412,8 @@ a{color:var(--ac)}
 h1{line-height:1.4;margin:16px 0}
 p.tl{margin:0;min-height:1.8em;white-space:pre-wrap}
 ul{margin:0;padding-left:1.4em}
+blockquote.tq{margin:0;padding-left:14px;border-left:3px solid var(--line)}
+.tbox{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:4px 0}
 img{display:block;max-width:100%;max-height:520px;margin:16px auto;border-radius:6px}
 footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:12px}
 </style>
@@ -6278,28 +6318,40 @@ ${vids}
             .map((t) => `<span class="tag">${esc(t.name)}</span>`)
             .join('');
 
+        /* 行首語法：「- 」項目符號、「> 」引用、「! 」框線標註 */
         function rich(t) {
           let h = '',
-            ul = 0;
+            open = '';
+          const close = () => {
+            h += open === 'ul' ? '</ul>' : open === 'q' ? '</blockquote>' : open === 'box' ? '</div>' : '';
+            open = '';
+          };
+          const group = (type, tag) => {
+            if (open === type) return;
+            close();
+            h += tag;
+            open = type;
+          };
+          const line = (x) => `<p class="tl">${x.trim() ? esc(x) : '<br>'}</p>`;
           for (const l of String(t || '').split('\n')) {
-            const m = /^\s*[-•]\s+(.*)/.exec(l);
-            if (m) {
-              if (!ul) {
-                h += '<ul>';
-                ul = 1;
-              }
+            let m;
+            if ((m = /^\s*[-•]\s+(.*)/.exec(l))) {
+              group('ul', '<ul>');
               h += `<li>${esc(m[1])}</li>`;
+            } else if ((m = /^>\s?(.*)/.exec(l))) {
+              group('q', '<blockquote class="tq">');
+              h += line(m[1]);
+            } else if ((m = /^!\s(.*)/.exec(l))) {
+              group('box', '<div class="tbox">');
+              h += line(m[1]);
             } else {
-              if (ul) {
-                h += '</ul>';
-                ul = 0;
-              }
-              /* 一行就是一行：空白行也佔一行高度 */
-                h += `<p class="tl">${l.trim() ? esc(l) : '<br>'}</p>`;
+              close();
+              h += line(l);
             }
           }
+          close();
           /* 全部都是空白就當作沒有內容 */
-            return String(t || '').trim() ? h + (ul ? '</ul>' : '') : '';
+          return String(t || '').trim() ? h : '';
         }
 
         function readImg(file, max) {
@@ -6647,7 +6699,7 @@ ${vids}
         const LOGS = {};
         const plainTxt = (b) =>
           String(b || '')
-            .replace(/^\s*[-*]\s+/gm, '')
+            .replace(/^(?:\s*[-*]|!)\s+/gm, '')
             .replace(/[#>*_`]/g, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -7385,6 +7437,124 @@ ${vids}
             toast('已設定縮圖，上傳變更後生效');
           });
         }
+        /* ---------- 文字框的行工具列：項目符號／引用／標註 ---------- */
+        (() => {
+          const bar = document.createElement('div');
+          bar.id = 'linebar';
+          bar.hidden = true;
+          const ico = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+          bar.innerHTML = [
+            ['- ', '項目符號', '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
+            ['> ', '引用', '<path d="M5 4v16M10 8h10M10 12h10M10 16h7"/>'],
+            ['! ', '標註框線', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10"/>'],
+          ]
+            .map(([m, label, d]) => `<button type="button" data-mark="${m}" aria-label="${label}" data-tip="${label}">${ico(d)}</button>`)
+            .join('');
+          let box = null,
+            line = 0;
+          const isBox = (el) => EDIT && el && el.matches && el.matches('.raw, textarea[data-bk], textarea[data-dr][data-f="body"]');
+          const textOf = (el) => (el.tagName === 'TEXTAREA' ? el.value : el.innerText);
+          /* 用隱形分身量出每一行（含自動換行）的位置 */
+          function measure(el) {
+            const cs = getComputedStyle(el),
+              m = document.createElement('div');
+            ['font', 'letterSpacing', 'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'textIndent', 'wordBreak', 'overflowWrap'].forEach((k) => (m.style[k] = cs[k]));
+            Object.assign(m.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', boxSizing: 'border-box', width: el.clientWidth + 'px', whiteSpace: 'pre-wrap' });
+            textOf(el)
+              .split('\n')
+              .forEach((t) => {
+                const d = document.createElement('div');
+                d.textContent = t || '\u200b';
+                m.appendChild(d);
+              });
+            document.body.appendChild(m);
+            const rows = [...m.children].map((d) => [d.offsetTop, d.offsetHeight]);
+            m.remove();
+            return rows;
+          }
+          function place(el, n) {
+            const rows = measure(el);
+            if (!rows[n]) return (bar.hidden = true);
+            box = el;
+            line = n;
+            if (!bar.isConnected) document.body.appendChild(bar);
+            bar.hidden = false;
+            const r = el.getBoundingClientRect(),
+              y = r.top + el.clientTop + rows[n][0] - el.scrollTop;
+            bar.style.top = Math.max(4, y - 4) + 'px';
+            bar.style.left = Math.max(4, Math.min(innerWidth - bar.offsetWidth - 4, r.right - bar.offsetWidth - 4)) + 'px';
+          }
+          const caretLine = (el) => {
+            if (el.tagName === 'TEXTAREA') return el.value.slice(0, el.selectionStart).split('\n').length - 1;
+            const sel = getSelection();
+            if (!sel.rangeCount || !el.contains(sel.anchorNode)) return 0;
+            const rg = document.createRange();
+            rg.selectNodeContents(el);
+            rg.setEnd(sel.anchorNode, sel.anchorOffset);
+            const frag = rg.cloneContents();
+            let t = '';
+            const walk = (node) => {
+              if (node.nodeType === 3) t += node.nodeValue;
+              else if (node.nodeName === 'BR') t += '\n';
+              else node.childNodes.forEach(walk);
+            };
+            walk(frag);
+            return t.split('\n').length - 1;
+          };
+          const follow = () => {
+            const el = document.activeElement;
+            if (isBox(el)) place(el, caretLine(el));
+            else bar.hidden = true;
+          };
+          /* 滑鼠移到哪一行，工具列就跟到哪一行（限正在編輯的文字框） */
+          document.addEventListener('mousemove', (e) => {
+            const el = document.activeElement;
+            if (!isBox(el) || bar.contains(e.target) || !el.contains(e.target)) return;
+            const y = e.clientY - el.getBoundingClientRect().top - el.clientTop + el.scrollTop,
+              n = measure(el).findIndex(([top, h]) => y >= top && y < top + h);
+            if (n >= 0) place(el, n);
+          });
+          ['keyup', 'click', 'focusin', 'input'].forEach((type) =>
+            document.addEventListener(type, (e) => {
+              if (!bar.contains(e.target)) setTimeout(follow, 30);
+            }),
+          );
+          document.addEventListener('focusout', () => setTimeout(() => !isBox(document.activeElement) && (bar.hidden = true), 50));
+          addEventListener('scroll', () => (bar.hidden = true), true);
+          bar.addEventListener('mousedown', (e) => e.preventDefault()); /* 不讓文字框失去焦點 */
+          bar.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-mark]');
+            if (!b || !box || !box.isConnected) return;
+            const rows = textOf(box).replace(/\n$/, box.tagName === 'TEXTAREA' ? '\n' : '').split('\n'),
+              old = rows[line] || '',
+              mark = b.dataset.mark,
+              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s)/, '');
+            rows[line] = old.startsWith(mark) ? bare : mark + bare;
+            const text = rows.join('\n'),
+              pos = rows.slice(0, line + 1).join('\n').length;
+            box.focus();
+            if (box.tagName === 'TEXTAREA') {
+              box.value = text;
+              box.setSelectionRange(pos, pos);
+            } else {
+              box.innerText = text;
+              /* 游標放回這一行的結尾 */
+              let left = pos;
+              const walker = document.createTreeWalker(box, NodeFilter.SHOW_ALL);
+              while (walker.nextNode()) {
+                const node = walker.currentNode,
+                  len = node.nodeType === 3 ? node.nodeValue.length : node.nodeName === 'BR' ? 1 : 0;
+                if (node.nodeType === 3 && left <= len) {
+                  getSelection().collapse(node, left);
+                  break;
+                }
+                left -= len;
+              }
+            }
+            box.dispatchEvent(new Event('input', { bubbles: true }));
+            place(box, line);
+          });
+        })();
         function logPage(p, at) {
           (p.entries || []).forEach(toBoxes);
           deepShow(p);
