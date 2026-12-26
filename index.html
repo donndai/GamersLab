@@ -4665,6 +4665,37 @@
       #linebar button:hover {
         background: color-mix(in srgb, currentColor 14%, transparent);
       }
+    
+      /* 圖片框上下各留一行 */
+      .le-c > .simg,
+      .le-c > .car,
+      .le-c > img.bk-img {
+        margin-top: 1.8em !important;
+        margin-bottom: 1.8em !important;
+      }
+      .le-ic.lk {
+        gap: 4px;
+      }
+      .le-ic.lk.liked {
+        color: #d9485f;
+      }
+      .le-ic.lk.liked .lk-ico {
+        fill: currentColor;
+      }
+      .lk-ico {
+        pointer-events: none;
+      }
+      .lv-lk {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 12px;
+        vertical-align: middle;
+      }
+      .lv-lk .lk-ico {
+        width: 15px;
+        height: 15px;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -5414,7 +5445,8 @@ p.tl{margin:0;min-height:1.8em;white-space:pre-wrap}
 ul{margin:0;padding-left:1.4em}
 blockquote.tq{margin:0;padding-left:14px;border-left:3px solid var(--line)}
 .tbox{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:4px 0}
-img{display:block;max-width:100%;max-height:520px;margin:16px auto;border-radius:6px}
+img{display:block;max-width:100%;max-height:520px;margin:1.8em auto;border-radius:6px}
+#lk{border:0;background:none;color:var(--ac);font:inherit;padding:0;cursor:pointer}
 footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:12px}
 </style>
 <main>
@@ -5426,8 +5458,13 @@ ${(e.imgs || []).map(img).join('\n')}
 ${blocks}
 ${vids}
 </article>
-<footer><span>文 / ${q(author)}</span><time datetime="${q(e.date)}">${q(e.date)}</time>${links}<a href="../#/p/${q(p.id)}/${q(e.id)}">在網站中閱讀</a></footer>
+<footer>${gc ? '<button type="button" id="lk">♡ <span>0</span></button>' : ''}<span>文 / ${q(author)}</span><time datetime="${q(e.date)}">${q(e.date)}</time>${links}<a href="../#/p/${q(p.id)}/${q(e.id)}">在網站中閱讀</a></footer>
 </main>${
+            gc
+              ? `
+<script>(function(){var id='${e.id}',u='https://${gc}.goatcounter.com/',b=document.getElementById('lk'),o={},n=0;try{o=JSON.parse(localStorage.getItem('sv-liked'))||{}}catch(x){}function p(){b.firstChild.nodeValue=o[id]===undefined?'♡ ':'♥ ';b.lastChild.textContent=Math.max(n,o[id]||0)}p();fetch(u+'counter/like-'+encodeURIComponent(id)+'.json').then(function(r){return r.ok?r.json():null}).then(function(d){if(d){n=Number(String(d.count).replace(/\\D/g,''))||0;p()}});b.onclick=function(){if(localStorage.getItem('sv-gh')||o[id]!==undefined)return;o[id]=n+1;try{localStorage.setItem('sv-liked',JSON.stringify(o))}catch(x){}new Image().src=u+'count?p=like-'+encodeURIComponent(id)+'&e=true&rnd='+Date.now();p()}})()<\/script>`
+              : ''
+          }${
             gc
               ? `
 <script>if(!localStorage.getItem('sv-gh')){window.goatcounter={path:'/p/${p.id}/${e.id}'};var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://${gc}.goatcounter.com/count';document.body.appendChild(s)}<\/script>`
@@ -7281,6 +7318,7 @@ ${vids}
           iconizeButtons();
           unifyIcons();
           linkIcons();
+          paintLikes();
         }).observe(document.documentElement, { childList: true, subtree: true });
         /* 檢視模式：full＝原本的文章；list＝縮圖清單。訪客的選擇存在自己的瀏覽器 */
         let logViewPref = 'list';
@@ -7306,13 +7344,13 @@ ${vids}
             .join('');
         }
         const artFoot = (e, at, k, share) =>
-          `<div class="le-f"><span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>${EDIT ? '' : `<span class="le-d">${wc(plainTxt(txtOf(e)))}</span>`}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${share || ''}</span></div>`;
+          `<div class="le-f"><span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>${EDIT ? '' : `<span class="le-d">${wc(plainTxt(txtOf(e)))}</span>`}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${likeBtn(e.id)}${share || ''}</span></div>`;
         function listItem(p, e, at, k, checked) {
           const u = thumbOf(e),
             cn = catName(p, e.cat),
             title = esc(e.title || '（未命名）'),
             img = u ? `<img src="${esc(IMGCACHE[u] || u)}" alt="" loading="lazy">` : '',
-            text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<small>${esc(fmtDay(e.date))}</small></span>`;
+            text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<small>${esc(fmtDay(e.date))}${gcCode() ? `<span class="lv-lk">${HEART}<span data-likes="${esc(e.id)}"></span></span>` : ''}</small></span>`;
           if (!EDIT) return `<a class="lv-i" href="#/p/${esc(p.id)}/${esc(e.id)}"><span class="lv-th">${img}</span>${text(`<b>${title}</b>`)}</a>`;
           const th = u
             ? `<button type="button" class="lv-th" data-act="thpick" data-pk="${at}" data-k="${k}" aria-label="選擇縮圖" title="選擇縮圖">${img}</button>`
@@ -7555,6 +7593,48 @@ ${vids}
             place(box, line);
           });
         })();
+        /* ---------- 愛心：用 GoatCounter 的事件計數，事件名稱 like-文章代號 ---------- */
+        const HEART = '<svg class="lk-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S3.5 14.8 3.5 8.8A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.5 2.5C20.5 14.8 12 20 12 20Z"/></svg>';
+        const gcCode = () => {
+          const a = (S && S.site && S.site.analytics) || {};
+          return a.type === 'goatcounter' && /^[A-Za-z0-9-]+$/.test(a.id || '') ? a.id : '';
+        };
+        const likedMap = () => {
+          try {
+            return JSON.parse(localStorage.getItem('sv-liked')) || {};
+          } catch (e) {
+            return {};
+          }
+        };
+        const likeCounts = new Map();
+        const likeNum = (id) => {
+          const mine = likedMap()[id],
+            n = likeCounts.get(id) || 0;
+          /* 公開計數有快取，剛按過的人先看到自己那一下 */
+          return mine === undefined ? n : Math.max(n, mine);
+        };
+        const likeBtn = (id) =>
+          gcCode() ? `<button type="button" class="le-ic tx lk ${likedMap()[id] !== undefined ? 'liked' : ''}" data-act="like" data-e="${esc(id)}" aria-label="愛心" aria-pressed="${likedMap()[id] !== undefined}">${HEART}<span data-likes="${esc(id)}"></span></button>` : '';
+        function paintLikes() {
+          const code = gcCode();
+          if (!code) return;
+          document.querySelectorAll('[data-likes]').forEach((el) => {
+            const id = el.dataset.likes;
+            if (!likeCounts.has(id)) {
+              likeCounts.set(id, 0);
+              fetch(`https://${code}.goatcounter.com/counter/${encodeURIComponent('like-' + id)}.json`)
+                .then((r) => (r.ok ? r.json() : null))
+                .then((d) => {
+                  if (!d) return;
+                  likeCounts.set(id, Number(String(d.count).replace(/\D/g, '')) || 0);
+                  paintLikes();
+                })
+                .catch(() => {});
+            }
+            const text = String(likeNum(id));
+            if (el.textContent !== text) el.textContent = text;
+          });
+        }
         function logPage(p, at) {
           (p.entries || []).forEach(toBoxes);
           deepShow(p);
@@ -9346,6 +9426,19 @@ ${inqQuoteHtml()}
           } else if (a === 'thpick') {
             const en = entryAt(b);
             if (en) thumbDlg(en);
+          } else if (a === 'like') {
+            const id = b.dataset.e,
+              liked = likedMap();
+            if (GHc) return toast('登入管理中，愛心不列入計算');
+            if (liked[id] !== undefined) return toast('已經按過愛心了，謝謝你');
+            liked[id] = likeNum(id) + 1;
+            try {
+              localStorage.setItem('sv-liked', JSON.stringify(liked));
+            } catch (e) {}
+            new Image().src = `https://${gcCode()}.goatcounter.com/count?p=${encodeURIComponent('like-' + id)}&t=${encodeURIComponent('愛心')}&e=true&rnd=${Date.now()}`;
+            b.classList.add('liked');
+            b.setAttribute('aria-pressed', 'true');
+            paintLikes();
           } else if (a === 'lefold') {
             /* 手機編輯：一次只展開一篇；只切換樣式，不重畫 */
             leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
