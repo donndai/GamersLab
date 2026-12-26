@@ -7492,35 +7492,22 @@ ${vids}
             line = 0;
           const isBox = (el) => EDIT && el && el.matches && el.matches('.raw, textarea[data-bk], textarea[data-dr][data-f="body"]');
           const textOf = (el) => (el.tagName === 'TEXTAREA' ? el.value : el.innerText);
-          /* 用隱形分身量出每一行（含自動換行）的位置 */
-          function measure(el) {
-            const cs = getComputedStyle(el),
-              m = document.createElement('div');
-            ['font', 'letterSpacing', 'lineHeight', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'textIndent', 'wordBreak', 'overflowWrap'].forEach((k) => (m.style[k] = cs[k]));
-            Object.assign(m.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', boxSizing: 'border-box', width: el.clientWidth + 'px', whiteSpace: 'pre-wrap' });
-            textOf(el)
-              .split('\n')
-              .forEach((t) => {
-                const d = document.createElement('div');
-                d.textContent = t || '\u200b';
-                m.appendChild(d);
-              });
-            document.body.appendChild(m);
-            const rows = [...m.children].map((d) => [d.offsetTop, d.offsetHeight]);
-            m.remove();
-            return rows;
-          }
+          /* 固定在文字框上方（框外），套用到游標所在的那一行 */
           function place(el, n) {
-            const rows = measure(el);
-            if (!rows[n]) return (bar.hidden = true);
             box = el;
             line = n;
+            const r = el.getBoundingClientRect(),
+              top = (document.querySelector('.mbar') || {}).offsetHeight || 56;
+            /* 整個文字框捲出畫面時收起 */
+            if (r.bottom < top + 40 || r.top > innerHeight - 20) return (bar.hidden = true);
             if (!bar.isConnected) document.body.appendChild(bar);
             bar.hidden = false;
-            const r = el.getBoundingClientRect(),
-              y = r.top + el.clientTop + rows[n][0] - el.scrollTop;
-            bar.style.top = Math.max(4, y - 4) + 'px';
-            bar.style.left = Math.max(4, Math.min(innerWidth - bar.offsetWidth - 4, r.right - bar.offsetWidth - 4)) + 'px';
+            const head = el.closest('.bk'),
+              label = head && head.querySelector('.bk-bar small'),
+              left = label ? label.getBoundingClientRect().right + 8 : r.left + (r.width - bar.offsetWidth) / 2;
+            bar.style.left = Math.max(4, Math.min(innerWidth - bar.offsetWidth - 4, left)) + 'px';
+            /* 長文捲動時停在畫面上緣，不用捲回框頂 */
+            bar.style.top = Math.max(top + 4, r.top - bar.offsetHeight - 4) + 'px';
           }
           const caretLine = (el) => {
             if (el.tagName === 'TEXTAREA') return el.value.slice(0, el.selectionStart).split('\n').length - 1;
@@ -7544,21 +7531,14 @@ ${vids}
             if (isBox(el)) place(el, caretLine(el));
             else bar.hidden = true;
           };
-          /* 滑鼠移到哪一行，工具列就跟到哪一行（限正在編輯的文字框） */
-          document.addEventListener('mousemove', (e) => {
-            const el = document.activeElement;
-            if (!isBox(el) || bar.contains(e.target) || !el.contains(e.target)) return;
-            const y = e.clientY - el.getBoundingClientRect().top - el.clientTop + el.scrollTop,
-              n = measure(el).findIndex(([top, h]) => y >= top && y < top + h);
-            if (n >= 0) place(el, n);
-          });
           ['keyup', 'click', 'focusin', 'input'].forEach((type) =>
             document.addEventListener(type, (e) => {
               if (!bar.contains(e.target)) setTimeout(follow, 30);
             }),
           );
           document.addEventListener('focusout', () => setTimeout(() => !isBox(document.activeElement) && (bar.hidden = true), 50));
-          addEventListener('scroll', () => (bar.hidden = true), true);
+          addEventListener('scroll', follow, true);
+          addEventListener('resize', follow);
           bar.addEventListener('mousedown', (e) => e.preventDefault()); /* 不讓文字框失去焦點 */
           bar.addEventListener('click', (e) => {
             const b = e.target.closest('button[data-mark]');
