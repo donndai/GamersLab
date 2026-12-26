@@ -4696,6 +4696,40 @@
         width: 15px;
         height: 15px;
       }
+    
+      .trow2.off .tr-c,
+      .trow2.off .tr-r {
+        display: none;
+      }
+      .trow2.off {
+        opacity: 0.6;
+      }
+      .pn {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 24px;
+      }
+      .pn a {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px;
+        border-radius: var(--r);
+        color: inherit;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .pn a:hover,
+      .pn a:focus-visible {
+        background: color-mix(in srgb, currentColor 10%, transparent);
+      }
+      .pn small {
+        color: var(--mut);
+      }
+      .pn .next {
+        text-align: right;
+      }
     </style>
   </head>
   <body class="fx-shine fx-press">
@@ -6087,7 +6121,7 @@ ${vids}
           if (PREVIEW) return PREVIEW;
           const ts = S.site.themes || [];
           return (
-            ts.find((t) => t.id === vchoice()) ||
+            ts.find((t) => t.id === vchoice() && !t.hidden) ||
             ts.find((t) => t.id === S.site.defaultTheme) ||
             ts[0] ||
             null
@@ -6129,6 +6163,7 @@ ${vids}
         const thChips = () => {
           const cur = curTheme();
           return (S.site.themes || [])
+            .filter((t) => !t.hidden || (cur && cur.id === t.id))
             .map((t) => {
               const f = fixTheme(t);
               return `<button type="button" class="thopt ${cur && cur.id === t.id ? 'on' : ''}" data-act="vtheme" data-id="${esc(t.id)}"><span class="tdots"><i style="background:${f.bg}"></i><i style="background:${f.ac}"></i><i style="background:${f.cta}"></i></span><span>${esc(t.name)}</span></button>`;
@@ -6180,7 +6215,7 @@ ${vids}
           const ts = S.site.themes || [];
           let fx = $('#thfix');
           $$('.thbar').forEach((x) => x.remove());
-          if (ts.length < 2) {
+          if (ts.filter((t) => !t.hidden).length < 2) {
             if (fx) fx.remove();
             renderMobileDrawer();
             return;
@@ -6217,7 +6252,7 @@ ${vids}
               return `文字對比 ${crat(r.ink, r.bg).toFixed(1)}:1 主色對比 ${crat(r.acc, r.bg).toFixed(1)}:1${f.fixed ? ' （底色與模式不符，已自動調整）' : ''}`;
             },
             row = (t, k) =>
-              `<div class="trow2" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 進站預設</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
+              `<div class="trow2 ${t.hidden ? 'off' : ''}" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 進站預設</label><label class="oq"><input type="checkbox" data-th ${t.hidden ? 'checked' : ''} ${def === t.id ? 'disabled' : ''}> 隱藏</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
             draw = (d) => {
               $('#tl', d).innerHTML = w.map(row).join('');
             },
@@ -6271,8 +6306,13 @@ ${vids}
             const r = e.target.closest('.trow2');
             if (!r) return;
             const k = +r.dataset.k;
-            if (e.target.name === 'deft') {
+            if (e.target.dataset.th !== undefined) {
+              w[k].hidden = e.target.checked;
+              draw(d);
+            } else if (e.target.name === 'deft') {
               def = w[k].id;
+              w[k].hidden = false;
+              draw(d);
             } else if (e.target.dataset.tf === 'mode') {
               w[k].mode = e.target.value;
               $('.tr-r', r).textContent = rep(w[k]);
@@ -6780,7 +6820,9 @@ ${vids}
           }
           const lv = [],
             asList = logView() === 'list';
-          res.slice(0, shown).forEach(({ e, k }, n) => {
+          /* 從清單或連結點進單篇時，只顯示該篇，下方接上一篇／下一篇 */
+          const one = EDIT ? -1 : res.findIndex((x) => x.e.id === deepId());
+          (one < 0 ? res.slice(0, shown) : [res[one]]).forEach(({ e, k }, n) => {
             if (asList) {
               lv.push(listItem(p, e, at, k, st.sel.has(e.id)));
               return;
@@ -6803,13 +6845,19 @@ ${vids}
               out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}${blocksView(e)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
             }
           });
+          if (one >= 0) {
+            /* 清單由新到舊：上一篇＝較舊，下一篇＝較新 */
+            const nav = (x, label, cls) =>
+              x ? `<a class="${cls}" href="#/p/${esc(p.id)}/${esc(x.e.id)}"><small>${label}</small><b>${esc(x.e.title || '（未命名）')}</b></a>` : '<span></span>';
+            out += `<nav class="pn" aria-label="上一篇與下一篇">${nav(res[one + 1], '‹ 上一篇', 'prev')}${nav(res[one - 1], '下一篇 ›', 'next')}</nav>`;
+          }
           if (lv.length) out += `<div class="lv">${lv.join('')}</div>`;
           if (!out)
             out = words.length
               ? `<p class="hint">找不到包含「${esc(st.q)}」的文章。${st.cat ? '<button type="button" class="btn sm" data-act="logcat" data-id="' + esc(p.id) + '" data-c="">改在全部分類中搜尋</button>' : ''}</p>`
               : '<p class="hint">這個分類還沒有文章。</p>';
           const more =
-            !EDIT && res.length > shown
+            !EDIT && one < 0 && res.length > shown
               ? `<div class="row" style="justify-content:center;margin:18px 0"><button class="btn" data-act="logmore" data-id="${esc(p.id)}">顯示更多（還有 ${res.length - shown} 篇）</button></div>`
               : '';
           return { tabs, list: out + more, cnt: words.length ? `找到 ${res.length} 篇` : `共 ${res.length} 篇` };
@@ -6907,6 +6955,7 @@ ${vids}
         function draftsSave(list) {
           try {
             localStorage.setItem('sv-drafts', JSON.stringify(list));
+            setTimeout(paintSync);
             return true;
           } catch (e) {
             toast('草稿儲存失敗：瀏覽器暫存空間已滿，請先把內容複製備份');
@@ -6941,11 +6990,12 @@ ${vids}
           return [...map.values()];
         }
         let draftBusy = false;
-        async function draftSync() {
-          if (!GHc) return toast('請先登入 GitHub');
+        async function draftSync(quiet) {
+          const say = quiet ? () => {} : toast;
+          if (!GHc) return say('請先登入 GitHub');
           if (draftBusy) return;
           draftBusy = true;
-          toast('正在同步草稿…');
+          say('正在同步草稿…');
           try {
             const info = await gh('', {}, false, DRAFT_REPO);
             if (info.private !== true) throw new Error(DRAFT_REPO + ' 不是私人專案，已停止同步');
@@ -6965,7 +7015,7 @@ ${vids}
               merged = merged.map((d) => (!d.del && posted.has(d.id) ? gone(d) : d));
             }
             const out = merged.map(({ s, ...d }) => ({ ...d, t: d.t || 1 }));
-            await gh(
+            if (!file || JSON.stringify(remote) !== JSON.stringify(out)) await gh(
               '/contents/drafts.json',
               { method: 'PUT', body: JSON.stringify({ message: '同步草稿', content: dr64(JSON.stringify({ drafts: out }, null, 1)), ...(file ? { sha: file.sha } : {}) }) },
               false,
@@ -6978,12 +7028,16 @@ ${vids}
               const old = was.get(d.id);
               if (!old || old.t !== d.t) done.set(d.id, { ...d, s: (done.get(d.id) || {}).t });
             });
+            const shown = (l) => JSON.stringify(l.filter((d) => !d.del).map((d) => [d.id, d.title, d.body, d.date, d.cat, d.s === d.t]));
+            const changed = shown(draftsAll()) !== shown([...done.values()]);
             if (draftsSave([...done.values()])) {
-              R();
-              toast('草稿已同步');
+              /* 畫面內容有變才重畫，避免打斷正在打的字 */
+              if (changed) R();
+              say('草稿已同步');
+              return true;
             }
           } catch (e) {
-            toast(
+            say(
               e.status === 404
                 ? '找不到 ' + DRAFT_REPO + '，請確認權杖有勾選這個專案'
                 : e.status === 409 || e.status === 422
@@ -7006,6 +7060,7 @@ ${vids}
         function notesSave(list) {
           try {
             localStorage.setItem('sv-notes', JSON.stringify(list));
+            setTimeout(paintSync);
             return true;
           } catch (e) {
             toast('筆記儲存失敗：瀏覽器暫存空間已滿，請先複製備份');
@@ -7013,8 +7068,8 @@ ${vids}
           }
         }
         let noteBusy = false;
-        async function notesSync() {
-          if (!GHc) return toast('請先登入 GitHub');
+        async function notesSync(quiet) {
+          if (!GHc) return quiet ? false : toast('請先登入 GitHub');
           if (noteBusy) return;
           noteBusy = true;
           try {
@@ -7028,8 +7083,9 @@ ${vids}
             }
             if (file && file.encoding !== 'base64') throw new Error('notes.json 太大，無法讀取');
             const before = notesAll(),
-              out = draftMerge(before, file ? JSON.parse(undr64(file.content)).notes : []).map(({ s, ...n }) => ({ ...n, t: n.t || 1 }));
-            await gh(
+              remote = file ? JSON.parse(undr64(file.content)).notes : [],
+              out = draftMerge(before, remote).map(({ s, ...n }) => ({ ...n, t: n.t || 1 }));
+            if (!file || JSON.stringify(remote) !== JSON.stringify(out)) await gh(
               '/contents/notes.json',
               { method: 'PUT', body: JSON.stringify({ message: '同步開發筆記', content: dr64(JSON.stringify({ notes: out }, null, 1)), ...(file ? { sha: file.sha } : {}) }) },
               false,
@@ -7043,7 +7099,7 @@ ${vids}
             });
             if (notesSave([...done.values()])) return true;
           } catch (e) {
-            toast(e.status === 409 || e.status === 422 ? '雲端筆記剛被更新，請再按一次同步' : '同步失敗：' + e.message);
+            if (!quiet) toast(e.status === 409 || e.status === 422 ? '雲端筆記剛被更新，請再按一次同步' : '同步失敗：' + e.message);
           } finally {
             noteBusy = false;
           }
@@ -7133,6 +7189,22 @@ ${vids}
             if (!l || l.del || (b.t || 0) > (l.t || 0)) map.set(b.id, { ...b, s: undefined, t: l && l.del ? Date.now() : b.t || Date.now() });
           });
           save([...map.values()]);
+        }
+        /* 草稿與筆記的同步狀態 */
+        const unsynced = () => draftsAll().some((d) => d.t !== d.s) || notesAll().some((n) => n.t !== n.s);
+        function paintSync() {
+          const b = document.querySelector('[data-act="syncall"]');
+          if (!b) return;
+          const todo = unsynced();
+          b.classList.toggle('pri', todo);
+          b.title = todo ? '有草稿或筆記尚未同步' : '草稿與筆記都已同步';
+        }
+        async function syncAll(quiet) {
+          const a = await draftSync(true),
+            b = await notesSync(true);
+          paintSync();
+          if (!quiet) toast(a && b ? '草稿與筆記已同步' : '草稿／筆記同步失敗，請確認網路與權杖有勾選 ' + DRAFT_REPO);
+          return a && b;
         }
         function draftBox(p) {
           /* 已發布的草稿留作備份；若用「復原」撤銷發布，它會重新出現 */
@@ -9069,7 +9141,7 @@ ${inqQuoteHtml()}
           d.hidden = false;
           const mb = DSIZE / 1048576,
             cls = mb > 3 ? 'bad' : mb > 1.5 ? 'warn' : '';
-          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步草稿筆記</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
         }
 
         /* ---------- 互動 ---------- */
@@ -9890,6 +9962,10 @@ ${inqQuoteHtml()}
               } catch (x) {}
               R();
             }
+          } else if (a === 'syncall') {
+            b.disabled = true;
+            await syncAll(false);
+            b.disabled = false;
           } else if (a === 'push') {
             b.disabled = true;
             b.textContent = '上傳中…';
@@ -9897,6 +9973,7 @@ ${inqQuoteHtml()}
               const n = await push();
               if (n) R();
               toast(n ? `已上傳，${n} 張圖片存進 images/ 資料夾；約一分鐘後網站會更新` : '已上傳，約一分鐘後網站會更新');
+              if (!(await syncAll(true))) setTimeout(() => toast('網站已上傳，但草稿／筆記沒有同步成功，請按下方「同步草稿筆記」'), 2600);
             } catch (x) {
               toast(x.message);
             }
@@ -10644,6 +10721,8 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
           R();
           loadAnalytics();
           track();
+          /* 已登入：重新整理就自動抓下最新的草稿與筆記 */
+          if (GHc) syncAll(true);
         })();
       })();
     </script>
