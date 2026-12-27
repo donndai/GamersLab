@@ -3677,6 +3677,26 @@
         border-color: var(--ac);
         background: color-mix(in srgb, var(--ac) 12%, var(--card));
       }
+      .sb-hb {
+        display: grid;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        border-radius: var(--r);
+      }
+      .sb-hb-r {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .sb-hb-r input {
+        flex: 1;
+        min-width: 0;
+      }
+      .sb-hb-n {
+        width: 1.5em;
+        font-weight: 700;
+      }
       .sb-sec {
         margin: 16px 0 6px;
         font-size: var(--fs-sm);
@@ -4749,14 +4769,16 @@
           right: 0;
           height: 58px;
           z-index: 46;
-          background: var(--card);
+          background: color-mix(in srgb, var(--card) 62%, transparent);
+          -webkit-backdrop-filter: blur(14px) saturate(1.5);
+          backdrop-filter: blur(14px) saturate(1.5);
           color: var(--ink);
-          border-bottom: 2px solid var(--ac);
+          border-bottom: 1px solid color-mix(in srgb, var(--ac) 35%, transparent);
         }
         .tb-in {
           display: flex;
           align-items: center;
-          gap: 20px;
+          gap: 4px;
           height: 100%;
           max-width: 1200px;
           margin: 0 auto;
@@ -4764,6 +4786,7 @@
         }
         .tb-brand {
           flex: none;
+          margin-right: 16px;
           color: inherit;
           font-weight: 700;
           font-size: 18px;
@@ -4772,29 +4795,71 @@
         .tb-links {
           display: flex;
           flex: 1;
-          justify-content: flex-end;
           gap: 4px;
           min-width: 0;
           overflow-x: auto;
           scrollbar-width: none;
         }
-        .tb-a {
+        .tb-links > :first-child {
+          margin-left: auto;
+        }
+        .tb-a,
+        body.has-top #thfix .thbtn {
+          position: relative;
           flex: none;
           padding: 7px 12px;
+          border: 0;
           border-radius: var(--r);
+          background: transparent;
           color: inherit;
           text-decoration: none;
           white-space: nowrap;
+          transition: color 0.2s;
+        }
+        .tb-a::after,
+        body.has-top #thfix .thbtn::after {
+          content: '';
+          position: absolute;
+          left: 12px;
+          right: 12px;
+          bottom: 1px;
+          height: 2px;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.25s ease;
         }
         .tb-a:hover,
         .tb-a:focus-visible,
-        .tb-a.on {
-          background: color-mix(in srgb, currentColor 12%, transparent);
+        .tb-a.on,
+        body.has-top #thfix .thbtn:hover,
+        body.has-top #thfix .thbtn:focus-visible,
+        body.has-top #thfix.open .thbtn {
+          color: var(--ac);
         }
-        .tb-a.tb-cta {
+        .tb-a:hover::after,
+        .tb-a:focus-visible::after,
+        .tb-a.on::after,
+        body.has-top #thfix .thbtn:hover::after,
+        body.has-top #thfix .thbtn:focus-visible::after,
+        body.has-top #thfix.open .thbtn::after {
+          transform: scaleX(1);
+        }
+        .tb-a.tb-cta,
+        .tb-a.tb-cta:hover,
+        .tb-a.tb-cta:focus-visible {
           background: var(--ac);
           color: var(--on-ac);
           font-weight: 700;
+        }
+        .tb-a.tb-cta::after {
+          bottom: 4px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .tb-a::after,
+          body.has-top #thfix .thbtn::after {
+            transition: none;
+          }
         }
         body.has-top #thfix {
           position: relative;
@@ -4802,14 +4867,10 @@
           right: auto;
         }
         body.has-top #thfix .thbtn {
-          background: transparent;
-          border-top: 0;
+          font: inherit;
           box-shadow: none;
-          color: inherit;
-          padding: 7px 12px;
-        }
-        body.has-top #thfix .thbtn:hover {
-          background: color-mix(in srgb, currentColor 12%, transparent);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
         }
         body.has-top #thfix .thmenu {
           position: absolute;
@@ -7798,33 +7859,36 @@ ${vids}
           if (!bar) {
             bar = document.createElement('div');
             bar.id = 'topbar';
-            bar.innerHTML = '<div class="tb-in"><a class="tb-brand" href="#/"></a><nav class="tb-links" aria-label="主要功能"></nav><div class="tb-theme"></div></div>';
+            bar.innerHTML = '<div class="tb-in"><a class="tb-brand" href="#/"></a><nav class="tb-links" aria-label="主要功能"></nav><div class="tb-theme"></div><div class="tb-first"></div></div>';
             document.body.appendChild(bar);
           }
           const s = S.site,
             here = (href) => (href === '#/' ? /^(#\/?)?$/.test(location.hash) : location.hash === href || location.hash.startsWith(href + '/')),
-            link = (href, text, extra = '') => `<a class="tb-a ${here(href) ? 'on' : ''}" href="${esc(href)}" ${extra}>${text}</a>`,
+            link = (href, text, extra = '', cls = '') => `<a class="tb-a ${cls} ${here(href) ? 'on' : ''}" href="${esc(href)}" ${extra}>${text}</a>`,
             acts = heroVis(),
             /* 行動按鈕沒連到的文章頁，自動補上 */
             lists = (s.pages || []).filter((p) => p.kind === 'log' && !acts.some(({ x }) => !x.inq && x.href === '#/p/' + p.id)),
-            html =
-              link('#/', '首頁') +
-              lists.map((p) => link('#/p/' + p.id, esc(p.title || '文章列表'))).join('') +
-              acts
-                .map(({ x, i }, k) =>
-                  x.inq && s.formUrl
-                    ? `<a class="tb-a ${isInq(x) ? 'tb-cta' : ''}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
-                    : /^#\//.test(x.href)
-                      ? link(x.href, esc(x.text), `data-ev="hero-${k + 1}"`)
-                      : `<a class="tb-a ${isInq(x) ? 'tb-cta' : ''}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
-                )
-                .join(''),
+            /* 只有清單中的第一個按鈕加醒目效果，並固定在最右邊 */
+            act = ({ x, i }, k) => {
+              const cls = k ? '' : 'tb-cta',
+                ev = `data-ev="hero-${k + 1}"`;
+              if (x.inq && s.formUrl) return `<a class="tb-a ${cls}" href="#" data-act="heroinq" data-k="${i}" ${ev}>${esc(x.text)}</a>`;
+              if (/^#\//.test(x.href)) return link(x.href, esc(x.text), ev, cls);
+              return `<a class="tb-a ${cls}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} ${ev}>${esc(x.text)}</a>`;
+            },
+            html = link('#/', '首頁') + lists.map((p) => link('#/p/' + p.id, esc(p.title || '文章列表'))).join('') + acts.map((h, k) => (k ? act(h, k) : '')).join(''),
+            first = acts.length ? act(acts[0], 0) : '',
             brand = s.brand || s.title || '';
           const nav = bar.querySelector('.tb-links'),
             logo = bar.querySelector('.tb-brand');
           if (nav.dataset.html !== html) {
             nav.dataset.html = html;
             nav.innerHTML = html;
+          }
+          const end = bar.querySelector('.tb-first');
+          if (end.dataset.html !== first) {
+            end.dataset.html = first;
+            end.innerHTML = first;
           }
           if (logo.textContent !== brand) logo.textContent = brand;
           const slot = bar.querySelector('.tb-theme');
@@ -7901,7 +7965,7 @@ ${vids}
             hb = s.heroBtns || (s.heroBtns = []),
             boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || (x.sections && x.sections.length) || x.links.length),
             hero = EDIT
-              ? `<div class="hero">${hb.map((x, k) => `<span class="hbtn"><span ${E('ht', '按鈕文字')} data-k="${k}">${esc(x.text)}</span><button class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '開啟洽詢表單' : '設定'}</button><button class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></span>`).join('')}<button class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`
+              ? ''
               : heroVis().length
                 ? `<div class="hero">${heroVis()
                     .map(
@@ -7969,7 +8033,7 @@ ${vids}
  ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
  ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${latestPosts()}
-          ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
+          ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
@@ -10090,6 +10154,11 @@ ${inqQuoteHtml()}
             S.site.heroBtns.splice(+b.dataset.k, 1);
             touch();
             R();
+          } else if (a === 'hmv') {
+            if (mvList(S.site.heroBtns, +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
           } else if (a === 'hhref') heroDlg(+b.dataset.k);
           else if (a === 'tags') tagsDlg();
           else if (a === 'site') siteDlg();
@@ -10517,9 +10586,19 @@ ${inqQuoteHtml()}
           const pgs = S.site.pages || [],
             curP = routePage(),
             linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)) || (S.site.heroBtns || []).some((h) => !h.inq && h.href === '#/p/' + id),
+            hb = S.site.heroBtns || (S.site.heroBtns = []),
+            hbHtml = `<div class="sb-sec">行動按鈕</div><p class="hint" style="margin:0 0 8px">第 1 個按鈕會醒目顯示，電腦版固定在功能列最右邊。用 ↑↓ 調整順序。</p><div class="sb-list">${hb.map((x, k) => `<div class="sb-hb"><div class="sb-hb-r"><span class="sb-hb-n">${k + 1}</span><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="第 ${k + 1} 個按鈕文字"></div><div class="sb-hb-r"><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="-1" aria-label="往前移" ${k ? '' : 'disabled'}>↑</button><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="1" aria-label="往後移" ${k < hb.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`).join('')}<button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`,
             pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式頁面：可分類、可搜尋，像部落格</small></button><button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
-          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${pgHtml}</div>`;
+          const top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0;
+          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${hbHtml}${pgHtml}</div>`;
+          $('.sb-p', sb).scrollTop = top;
         }
+        document.addEventListener('input', (e) => {
+          const k = e.target.dataset && e.target.dataset.hbt;
+          if (k === undefined) return;
+          S.site.heroBtns[+k].text = e.target.value;
+          tdeb();
+        });
         document.addEventListener('click', (e) => {
           const i = e.target.closest('.sb-i');
           if (i && matchMedia('(max-width: 999px)').matches) document.body.classList.remove('sb-open');
@@ -10545,9 +10624,8 @@ ${inqQuoteHtml()}
           const inSub = !!(route() || routePage());
           bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
           const all = EDIT ? [] : heroVis().map((h, k) => ({ ...h, k })),
-              main = all.filter(({ x }) => isInq(x)),
-              acts = (main.length ? main : all.slice(0, 1)).slice(0, 2),
-              rest = all.filter((h) => !acts.includes(h));
+              acts = all.slice(0, 1),
+              rest = all.slice(1);
             const actHtml = (cls) => ({ x, i, k }) =>
               x.inq && S.site.formUrl
                 ? `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
