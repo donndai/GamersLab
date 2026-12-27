@@ -55,7 +55,8 @@
         --navy: #232c33;
         --sand: #f8f4eb;
         --danger: light-dark(#b35446, #e08a7c);
-        --on-ac: light-dark(#ffffff, #141a1f);
+        --on-ac: #ffffff;
+        --ac-fill: light-dark(var(--ac), color-mix(in srgb, var(--ac) 50%, #000));
         --deep: #3a5e7a;
         --r: 4px;
         --r-lg: 6px;
@@ -260,8 +261,8 @@
         transition: background-color 0.15s, border-color 0.15s, color 0.15s;
       }
       .md-nav button:hover {
-        border-color: var(--ac);
-        background: var(--ac);
+        border-color: var(--ac-fill);
+        background: var(--ac-fill);
         color: var(--on-ac);
       }
       .md-themes {
@@ -335,13 +336,13 @@
         background: color-mix(in srgb, var(--ac) 8%, var(--card));
       }
       .btn.pri {
-        background: var(--ac);
-        border-color: var(--ac);
+        background: var(--ac-fill);
+        border-color: var(--ac-fill);
         color: var(--on-ac);
         font-weight: 700;
       }
       .btn.pri:hover {
-        background: color-mix(in srgb, var(--ac) 88%, #000);
+        background: color-mix(in srgb, var(--ac-fill) 88%, #000);
         border-color: var(--cta);
       }
       .btn.dg {
@@ -403,8 +404,8 @@
       a.link.lk:hover,
       button.link.lk:hover {
         transform: translateY(-2px);
-        background: var(--ac);
-        border-color: var(--ac);
+        background: var(--ac-fill);
+        border-color: var(--ac-fill);
         border-left-color: var(--cta);
         color: var(--on-ac);
         box-shadow: 0 6px 18px color-mix(in srgb, var(--ac) 32%, transparent);
@@ -562,7 +563,7 @@
         transition: all 0.15s;
       }
       .seg button.on {
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
         box-shadow: 0 1px 4px rgba(35, 44, 51, 0.16);
       }
@@ -1105,7 +1106,7 @@
         transition: all 0.15s;
       }
       .fnav button:hover {
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
       }
 
@@ -1163,8 +1164,8 @@
       .gt {
         display: block;
         width: 100%;
-        background: var(--ac);
-        color: var(--gbg, #ffffff);
+        background: var(--ac-fill);
+        color: light-dark(var(--gbg, #ffffff), #ffffff);
         border-radius: var(--r);
         padding: 5px 12px;
         font-weight: 700;
@@ -1884,7 +1885,7 @@
       }
       .hbtn > .ed {
         padding: 10px 18px;
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
         font-weight: 700;
         border-radius: var(--r);
@@ -2233,7 +2234,7 @@
         padding: 10px 16px;
         border: 0;
         border-radius: var(--r-lg);
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
         font: 700 var(--fs-md) var(--sans);
         box-shadow: var(--sh3);
@@ -2702,13 +2703,13 @@
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          touch-action: none;
+          touch-action: manipulation;
           -webkit-tap-highlight-color: transparent;
         }
         .md-scroll button + button {
           border-left: 1px solid rgba(255, 255, 255, 0.22);
         }
-        .md-scroll button.on {
+        .md-scroll button:active {
           background: var(--cta);
           color: var(--navy);
         }
@@ -3049,7 +3050,7 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
         display: inline-flex;
         align-items: center;
@@ -3110,7 +3111,7 @@
         height: 56px;
         margin: 0 auto 12px;
         border-radius: 50%;
-        background: var(--ac);
+        background: var(--ac-fill);
         color: var(--on-ac);
         display: flex;
         align-items: center;
@@ -3677,6 +3678,26 @@
         border-color: var(--ac);
         background: color-mix(in srgb, var(--ac) 12%, var(--card));
       }
+      .sb-hb {
+        display: grid;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        border-radius: var(--r);
+      }
+      .sb-hb-r {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .sb-hb-r input {
+        flex: 1;
+        min-width: 0;
+      }
+      .sb-hb-n {
+        width: 1.5em;
+        font-weight: 700;
+      }
       .sb-sec {
         margin: 16px 0 6px;
         font-size: var(--fs-sm);
@@ -4163,8 +4184,8 @@
         border-color: var(--ac);
       }
       .lg-tab.on {
-        background: var(--ac);
-        border-color: var(--ac);
+        background: var(--ac-fill);
+        border-color: var(--ac-fill);
         color: var(--on-ac);
       }
       .lg-tab.on small {
@@ -4467,7 +4488,7 @@
       }
       #z-list .mv button:hover,
       #z-list .mv button:focus-visible {
-        background: var(--ac) !important;
+        background: var(--ac-fill) !important;
         color: var(--on-ac) !important;
       }
     
@@ -4749,14 +4770,16 @@
           right: 0;
           height: 58px;
           z-index: 46;
-          background: var(--card);
+          background: color-mix(in srgb, var(--card) 62%, transparent);
+          -webkit-backdrop-filter: blur(14px) saturate(1.5);
+          backdrop-filter: blur(14px) saturate(1.5);
           color: var(--ink);
-          border-bottom: 2px solid var(--ac);
+          border-bottom: 0;
         }
         .tb-in {
           display: flex;
           align-items: center;
-          gap: 20px;
+          gap: 4px;
           height: 100%;
           max-width: 1200px;
           margin: 0 auto;
@@ -4764,6 +4787,7 @@
         }
         .tb-brand {
           flex: none;
+          margin-right: 16px;
           color: inherit;
           font-weight: 700;
           font-size: 18px;
@@ -4772,29 +4796,54 @@
         .tb-links {
           display: flex;
           flex: 1;
-          justify-content: flex-end;
           gap: 4px;
           min-width: 0;
           overflow-x: auto;
           scrollbar-width: none;
         }
+        .tb-links > :first-child {
+          margin-left: auto;
+        }
         .tb-a {
+          position: relative;
           flex: none;
           padding: 7px 12px;
-          border-radius: var(--r);
           color: inherit;
           text-decoration: none;
           white-space: nowrap;
+          transition: color 0.2s;
+        }
+        .tb-a::after {
+          content: '';
+          position: absolute;
+          left: 12px;
+          right: 12px;
+          bottom: 1px;
+          height: 2px;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.25s ease;
         }
         .tb-a:hover,
         .tb-a:focus-visible,
         .tb-a.on {
-          background: color-mix(in srgb, currentColor 12%, transparent);
+          color: var(--ac);
         }
-        .tb-a.tb-cta {
-          background: var(--ac);
-          color: var(--on-ac);
-          font-weight: 700;
+        .tb-a:hover::after,
+        .tb-a:focus-visible::after,
+        .tb-a.on::after {
+          transform: scaleX(1);
+        }
+        .tb-first .tb-cta {
+          flex: none;
+          margin-left: 8px;
+          text-decoration: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .tb-a::after {
+            transition: none;
+          }
         }
         body.has-top #thfix {
           position: relative;
@@ -4802,14 +4851,28 @@
           right: auto;
         }
         body.has-top #thfix .thbtn {
+          gap: 6px;
+          margin-left: 8px;
+          padding: 6px 14px;
           background: transparent;
-          border-top: 0;
+          border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+          border-radius: 999px;
           box-shadow: none;
           color: inherit;
-          padding: 7px 12px;
+          font: inherit;
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          transition: color 0.2s, border-color 0.2s;
         }
-        body.has-top #thfix .thbtn:hover {
-          background: color-mix(in srgb, currentColor 12%, transparent);
+        body.has-top #thfix .thbtn::after {
+          content: '▾';
+          font-size: 0.8em;
+        }
+        body.has-top #thfix .thbtn:hover,
+        body.has-top #thfix .thbtn:focus-visible,
+        body.has-top #thfix.open .thbtn {
+          color: var(--ac);
+          border-color: var(--ac);
         }
         body.has-top #thfix .thmenu {
           position: absolute;
@@ -6162,7 +6225,7 @@ ${vids}
             soft: mixc(bg, ink, 0.08),
             cta: fitc(cta, [bg], 2.6, dark),
             danger: fitc('#b35446', [bg, card], 4.5, dark),
-            onAc: ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
+            onAc: dark ? '#ffffff' : ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
           };
         }
 
@@ -7372,7 +7435,7 @@ ${vids}
             .sort((a, b) => (b.e.date || '').localeCompare(a.e.date || ''))
             .slice(0, 3);
           if (!list.length) return '';
-          return `<h2 class="rvh">最新文章</h2><div class="latest">${list.map(({ p, e }) => `<a href="#/p/${esc(p.id)}/${esc(e.id)}"><small>${esc(fmtDay(e.date))}　${esc(p.title || '')}${catName(p, e.cat) ? `<span class="le-t">${esc(catName(p, e.cat))}</span>` : ''}</small><b>${esc(e.title || '（未命名）')}</b><span>${esc(plainTxt(e.body).slice(0, 80))}</span></a>`).join('')}</div>`;
+          return `<h2 class="rvh" id="z-latest">最新文章</h2><div class="latest">${list.map(({ p, e }) => `<a href="#/p/${esc(p.id)}/${esc(e.id)}"><small>${esc(fmtDay(e.date))}　${esc(p.title || '')}${catName(p, e.cat) ? `<span class="le-t">${esc(catName(p, e.cat))}</span>` : ''}</small><b>${esc(e.title || '（未命名）')}</b><span>${esc(plainTxt(e.body).slice(0, 80))}</span></a>`).join('')}</div>`;
         }
         /* 後台按鈕圖示化：[原本的文字]: [圖示, 保留的短字] */
         const BI_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5L20.5 6.5"/><path d="M6 6.5L6.4501 19.5517A1.5 1.5 0 0 0 7.9492 21L16.0508 21A1.5 1.5 0 0 0 17.5499 19.5517L18 6.5"/><path d="M9 6.5L9 4A1 1 0 0 1 10 3L14 3A1 1 0 0 1 15 4L15 6.5"/><path d="M10 10.5L10 17"/><path d="M14 10.5L14 17"/></svg>',
@@ -7798,27 +7861,25 @@ ${vids}
           if (!bar) {
             bar = document.createElement('div');
             bar.id = 'topbar';
-            bar.innerHTML = '<div class="tb-in"><a class="tb-brand" href="#/"></a><nav class="tb-links" aria-label="主要功能"></nav><div class="tb-theme"></div></div>';
+            bar.innerHTML = '<div class="tb-in"><a class="tb-brand" href="#/"></a><nav class="tb-links" aria-label="主要功能"></nav><div class="tb-theme"></div><div class="tb-first"></div></div>';
             document.body.appendChild(bar);
           }
           const s = S.site,
             here = (href) => (href === '#/' ? /^(#\/?)?$/.test(location.hash) : location.hash === href || location.hash.startsWith(href + '/')),
-            link = (href, text, extra = '') => `<a class="tb-a ${here(href) ? 'on' : ''}" href="${esc(href)}" ${extra}>${text}</a>`,
+            link = (href, text, extra = '', cls = 'tb-a') => `<a class="${cls} ${here(href) ? 'on' : ''}" href="${esc(href)}" ${extra}>${text}</a>`,
             acts = heroVis(),
             /* 行動按鈕沒連到的文章頁，自動補上 */
             lists = (s.pages || []).filter((p) => p.kind === 'log' && !acts.some(({ x }) => !x.inq && x.href === '#/p/' + p.id)),
-            html =
-              link('#/', '首頁') +
-              lists.map((p) => link('#/p/' + p.id, esc(p.title || '文章列表'))).join('') +
-              acts
-                .map(({ x, i }, k) =>
-                  x.inq && s.formUrl
-                    ? `<a class="tb-a ${isInq(x) ? 'tb-cta' : ''}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
-                    : /^#\//.test(x.href)
-                      ? link(x.href, esc(x.text), `data-ev="hero-${k + 1}"`)
-                      : `<a class="tb-a ${isInq(x) ? 'tb-cta' : ''}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`,
-                )
-                .join(''),
+            /* 只有清單中的第一個按鈕加醒目效果，並固定在最右邊 */
+            act = ({ x, i }, k) => {
+              const cls = k ? 'tb-a' : 'btn pri tb-cta',
+                ev = `data-ev="hero-${k + 1}"`;
+              if (x.inq && s.formUrl) return `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" ${ev}>${esc(x.text)}</a>`;
+              if (/^#\//.test(x.href)) return link(x.href, esc(x.text), ev, cls);
+              return `<a class="${cls}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} ${ev}>${esc(x.text)}</a>`;
+            },
+            html = link('#/', '首頁') + lists.map((p) => link('#/p/' + p.id, esc(p.title || '文章列表'))).join('') + acts.map((h, k) => (k ? act(h, k) : '')).join(''),
+            first = acts.length ? act(acts[0], 0) : '',
             brand = s.brand || s.title || '';
           const nav = bar.querySelector('.tb-links'),
             logo = bar.querySelector('.tb-brand');
@@ -7826,20 +7887,16 @@ ${vids}
             nav.dataset.html = html;
             nav.innerHTML = html;
           }
+          const end = bar.querySelector('.tb-first');
+          if (end.dataset.html !== first) {
+            end.dataset.html = first;
+            end.innerHTML = first;
+          }
           if (logo.textContent !== brand) logo.textContent = brand;
           const slot = bar.querySelector('.tb-theme');
           if (fx && fx.parentElement !== slot) slot.appendChild(fx);
         }
         addEventListener('hashchange', () => setTimeout(paintTop));
-        /* 送出表單：Google Apps Script 需要一般表單編碼，並回傳 {ok:true} */
-        async function postForm(fd) {
-          const url = S.site.formUrl;
-          if (!/^https:\/\/script\.google\.com\//.test(url))
-            return fetch(url, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-          const r = await fetch(url, { method: 'POST', body: new URLSearchParams(fd) }),
-            d = await r.json().catch(() => null);
-          return { ok: r.ok && !!d && d.ok === true };
-        }
         function logPage(p, at) {
           (p.entries || []).forEach(toBoxes);
           deepShow(p);
@@ -7910,7 +7967,7 @@ ${vids}
             hb = s.heroBtns || (s.heroBtns = []),
             boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || (x.sections && x.sections.length) || x.links.length),
             hero = EDIT
-              ? `<div class="hero">${hb.map((x, k) => `<span class="hbtn"><span ${E('ht', '按鈕文字')} data-k="${k}">${esc(x.text)}</span><button class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '開啟洽詢表單' : '設定'}</button><button class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></span>`).join('')}<button class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`
+              ? ''
               : heroVis().length
                 ? `<div class="hero">${heroVis()
                     .map(
@@ -7975,10 +8032,10 @@ ${vids}
 
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
- ${boardOn ? `<h2 class="rvh"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
+ ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
  ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${latestPosts()}
-          ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
+          ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
@@ -9071,9 +9128,7 @@ ${inqQuoteHtml()}
           btn.disabled = true;
           btn.textContent = '送出中…';
           try {
-            out.append('game', v.game || '');
-              out.append('total', m0(total));
-              const r = await postForm(out);
+            const r = await fetch(S.site.formUrl, { method: 'POST', body: out, headers: { Accept: 'application/json' } });
             if (!r.ok) throw new Error();
             ev('inquiry-sent');
             spamMark();
@@ -10101,6 +10156,11 @@ ${inqQuoteHtml()}
             S.site.heroBtns.splice(+b.dataset.k, 1);
             touch();
             R();
+          } else if (a === 'hmv') {
+            if (mvList(S.site.heroBtns, +b.dataset.k, +b.dataset.d)) {
+              touch();
+              R();
+            }
           } else if (a === 'hhref') heroDlg(+b.dataset.k);
           else if (a === 'tags') tagsDlg();
           else if (a === 'site') siteDlg();
@@ -10462,7 +10522,11 @@ ${inqQuoteHtml()}
           btn.disabled = true;
           btn.textContent = '寄出中…';
           try {
-            const r = await postForm(d);
+            const r = await fetch(S.site.formUrl, {
+              method: 'POST',
+              body: d,
+              headers: { Accept: 'application/json' },
+            });
             if (!r.ok) throw new Error();
             f.reset();
             spamMark();
@@ -10524,9 +10588,19 @@ ${inqQuoteHtml()}
           const pgs = S.site.pages || [],
             curP = routePage(),
             linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)) || (S.site.heroBtns || []).some((h) => !h.inq && h.href === '#/p/' + id),
+            hb = S.site.heroBtns || (S.site.heroBtns = []),
+            hbHtml = `<div class="sb-sec">行動按鈕</div><p class="hint" style="margin:0 0 8px">第 1 個按鈕會醒目顯示，電腦版固定在功能列最右邊。用 ↑↓ 調整順序。</p><div class="sb-list">${hb.map((x, k) => `<div class="sb-hb"><div class="sb-hb-r"><span class="sb-hb-n">${k + 1}</span><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="第 ${k + 1} 個按鈕文字"></div><div class="sb-hb-r"><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="-1" aria-label="往前移" ${k ? '' : 'disabled'}>↑</button><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="1" aria-label="往後移" ${k < hb.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`).join('')}<button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`,
             pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式頁面：可分類、可搜尋，像部落格</small></button><button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
-          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${pgHtml}</div>`;
+          const top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0;
+          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${hbHtml}${pgHtml}</div>`;
+          $('.sb-p', sb).scrollTop = top;
         }
+        document.addEventListener('input', (e) => {
+          const k = e.target.dataset && e.target.dataset.hbt;
+          if (k === undefined) return;
+          S.site.heroBtns[+k].text = e.target.value;
+          tdeb();
+        });
         document.addEventListener('click', (e) => {
           const i = e.target.closest('.sb-i');
           if (i && matchMedia('(max-width: 999px)').matches) document.body.classList.remove('sb-open');
@@ -10545,16 +10619,15 @@ ${inqQuoteHtml()}
             dock = document.createElement('div');
             dock.id = 'mdock';
             dock.className = 'mdock';
-            dock.innerHTML = `<div class="md-scroll" role="group" aria-label="上下捲動"><button type="button" data-d="-1" aria-label="按住往上捲動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-d="1" aria-label="按住往下捲動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="md-acts"></div>`;
+            dock.innerHTML = `<div class="md-scroll" role="group" aria-label="切換區塊"><button type="button" data-d="-1" aria-label="上一區"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-d="1" aria-label="下一區"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="md-acts"></div>`;
             document.body.appendChild(dock);
             bindScrollPad($('.md-scroll', dock));
           }
           const inSub = !!(route() || routePage());
           bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
           const all = EDIT ? [] : heroVis().map((h, k) => ({ ...h, k })),
-              main = all.filter(({ x }) => isInq(x)),
-              acts = (main.length ? main : all.slice(0, 1)).slice(0, 2),
-              rest = all.filter((h) => !acts.includes(h));
+              acts = all.slice(0, 1),
+              rest = all.slice(1);
             const actHtml = (cls) => ({ x, i, k }) =>
               x.inq && S.site.formUrl
                 ? `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
@@ -10564,44 +10637,36 @@ ${inqQuoteHtml()}
           dock.classList.toggle('has-acts', acts.length > 0);
         }
         function bindScrollPad(pad) {
-          let dir = 0,
-            raf = 0,
-            t0 = 0,
-            tl = 0;
-          const step = (t) => {
-            if (!dir) return;
-            const dt = Math.min(50, t - tl);
-            tl = t;
-            const v = Math.min(2600, 500 + ((t - t0) / 1000) * 900);
-            scrollBy({ top: (dir * v * dt) / 1000, behavior: 'instant' });
-            raf = requestAnimationFrame(step);
+          let target = null,
+            at = 0;
+          /* 依畫面上的順序列出各區塊的捲動位置 */
+          const stops = () => {
+            const off = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
+              max = document.documentElement.scrollHeight - innerHeight,
+              q =
+                route() || routePage()
+                  ? '#app .detail h1, #app .detail h3, #app .detail .le'
+                  : '#z-top, #z-board, #z-latest, #z-list, #z-games, #z-rev, #z-faq, #z-msg';
+            const ys = $$(q)
+              .filter((el) => el.offsetParent !== null)
+              .map((el) => (el.id === 'z-top' ? 0 : Math.round(Math.min(max, el.getBoundingClientRect().top + scrollY - off))));
+            return [...new Set([0, ...ys, Math.round(max)])].sort((a, b) => a - b);
           };
-          const stop = () => {
-            dir = 0;
-            cancelAnimationFrame(raf);
-            $$('button', pad).forEach((x) => x.classList.remove('on'));
-          };
-          pad.addEventListener('pointerdown', (e) => {
-            const b = e.target.closest('button');
-            if (!b) return;
-            e.preventDefault();
-            try {
-              b.setPointerCapture(e.pointerId);
-            } catch (x) {}
-            stop();
-            dir = +b.dataset.d;
-            b.classList.add('on');
-            t0 = tl = performance.now();
-            raf = requestAnimationFrame(step);
-          });
-          ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => pad.addEventListener(n, stop));
-          pad.addEventListener('contextmenu', (e) => e.preventDefault());
           pad.addEventListener('click', (e) => {
             const b = e.target.closest('button');
-            if (b && e.detail === 0) scrollBy({ top: +b.dataset.d * innerHeight * 0.7, behavior: 'smooth' });
+            if (!b) return;
+            const d = +b.dataset.d,
+              /* 連續快按時，從上一次的目的地往下算 */
+              from = target !== null && Date.now() - at < 700 ? target : scrollY,
+              list = stops(),
+              next = d > 0 ? list.find((y) => y > from + 8) : list.reverse().find((y) => y < from - 8);
+            if (next === undefined) return;
+            target = next;
+            at = Date.now();
+            scrollTo({ top: next, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
           });
-          addEventListener('blur', stop);
-          document.addEventListener('visibilitychange', stop);
+          pad.addEventListener('contextmenu', (e) => e.preventDefault());
+          addEventListener('touchstart', (e) => !pad.contains(e.target) && (target = null), { passive: true });
           /* 保險：頁面若被橫向拖動，立刻拉回原位 */
           addEventListener(
             'scroll',
