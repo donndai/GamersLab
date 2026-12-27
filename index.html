@@ -55,7 +55,7 @@
         --navy: #232c33;
         --sand: #f8f4eb;
         --danger: light-dark(#b35446, #e08a7c);
-        --on-ac: light-dark(#ffffff, #141a1f);
+        --on-ac: #ffffff;
         --deep: #3a5e7a;
         --r: 4px;
         --r-lg: 6px;
@@ -6224,7 +6224,7 @@ ${vids}
             soft: mixc(bg, ink, 0.08),
             cta: fitc(cta, [bg], 2.6, dark),
             danger: fitc('#b35446', [bg, card], 4.5, dark),
-            onAc: ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
+            onAc: dark ? '#ffffff' : ['#ffffff', '#141a1f', '#000000'].sort((p, q) => crat(q, acc) - crat(p, acc))[0],
           };
         }
 
