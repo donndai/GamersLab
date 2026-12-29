@@ -5724,15 +5724,26 @@ ${vids}
             } catch (e) {
               if (e.status !== 404) throw e;
             }
-            await gh('/contents/data.json', {
-              method: 'PUT',
-              body: JSON.stringify({
-                message: '更新服務內容 ' + stamp,
-                content: b64(JSON.stringify(S)),
-                branch: GHc.branch,
-                ...(sha ? { sha } : {}),
-              }),
-            });
+            const put = (id) =>
+              gh('/contents/data.json', {
+                method: 'PUT',
+                body: JSON.stringify({
+                  message: '更新服務內容 ' + stamp,
+                  content: b64(JSON.stringify(S)),
+                  branch: GHc.branch,
+                  ...(id ? { sha: id } : {}),
+                }),
+              });
+            try {
+              await put(sha);
+            } catch (e) {
+              /* GitHub 偶爾拿不到版本碼：改從檔案清單查一次再送。版本衝突不重試，避免蓋掉別處的修改 */
+              if (sha || e.status !== 422 || !/sha/.test(e.message)) throw e;
+              const list = await gh(`/git/trees/${br}`),
+                hit = (list.tree || []).find((t) => t.path === 'data.json');
+              if (!hit) throw e;
+              await put(hit.sha);
+            }
             DIRTY = false;
             try {
               localStorage.removeItem('sv-dirty');
