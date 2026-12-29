@@ -4885,7 +4885,37 @@
           display: none !important;
         }
       }
-    </style>
+    /* 文章／區塊標題大小（網站設定可調） */
+.le h3,
+.le summary h3,
+body.is-edit .le-fold b,
+.sec h3 {
+  font-size: var(--fs-title, 1.5rem);
+  line-height: 1.45;
+}
+/* 內文標題字：一定比文章標題小 */
+p.tl.th {
+  font-size: min(1.25em, calc(var(--fs-title, 1.5rem) - 2px));
+  font-weight: 700;
+  line-height: 1.5;
+}
+/* 延伸閱讀 */
+.rel { margin-top: 36px; }
+.rel h4 { margin: 0 0 8px; font-size: 1.25rem; }
+.rel a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rel a:hover span, .rel a:focus-visible span { text-decoration: underline; }
+.rel small { color: var(--mut); white-space: nowrap; }
+</style>
   </head>
   <body class="fx-shine fx-press">
     <div id="app">
@@ -5624,6 +5654,7 @@
 <link rel="icon" href="../favicon.png">
 <script type="application/ld+json">${ld}<\/script>
 <style>
+p.th{font-size:1.25em;font-weight:700}
 :root{color-scheme:light dark;--bg:#faf8f2;--tx:#222;--mut:#666;--ac:#2f6f62;--line:#ddd}
 @media (prefers-color-scheme:dark){:root{--bg:#15191d;--tx:#eee;--mut:#aaa;--ac:#7cc4b4;--line:#333}}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.8 system-ui,"Noto Sans TC",sans-serif;overflow-wrap:anywhere}
@@ -6575,18 +6606,22 @@ ${vids}
             h += tag;
             open = type;
           };
-          const line = (x) => `<p class="tl">${x.trim() ? esc(x) : '<br>'}</p>`;
+          const bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          const line = (x, c = '') => `<p class="tl${c}">${x.trim() ? bold(x) : '<br>'}</p>`;
           for (const l of String(t || '').split('\n')) {
             let m;
             if ((m = /^\s*[-•]\s+(.*)/.exec(l))) {
               group('ul', '<ul>');
-              h += `<li>${esc(m[1])}</li>`;
+              h += `<li>${bold(m[1])}</li>`;
             } else if ((m = /^>\s?(.*)/.exec(l))) {
               group('q', '<blockquote class="tq">');
               h += line(m[1]);
             } else if ((m = /^!\s(.*)/.exec(l))) {
               group('box', '<div class="tbox">');
               h += line(m[1]);
+            } else if ((m = /^#\s(.*)/.exec(l))) {
+              close();
+              h += line(m[1], ' th');
             } else {
               close();
               h += line(l);
@@ -6717,6 +6752,7 @@ ${vids}
         }
 
         function R() {
+          document.documentElement.style.setProperty('--fs-title', ((S.site && S.site.titleSize) || 24) + 'px');
           if (!S) return;
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
@@ -6940,14 +6976,29 @@ ${vids}
         const LOGN = {};
         const fmtDay = (d) => (d || '').replace(/-/g, '/');
         const LOGS = {};
-        const plainTxt = (b) =>
+        const stripMarks = (t) => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#\s/gm, '');
+        const plainTxt0 = (b) =>
           String(b || '')
             .replace(/^(?:\s*[-*]|!)\s+/gm, '')
             .replace(/[#>*_`]/g, '')
             .replace(/\s+/g, ' ')
             .trim();
+        const plainTxt = (b) => plainTxt0(stripMarks(b));
         const catName = (p, id) => ((p.cats || []).find((c) => c.id === id) || {}).name || '';
         const logWords = (q) => String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+        /* 延伸閱讀：同分類優先，其次同專欄，再來其他專欄；各自由新到舊 */
+        function relatedHtml(p, cur) {
+          const rank = (x) => (x.p !== p ? 2 : cur.cat && x.e.cat === cur.cat ? 0 : 1);
+          const list = (S.site.pages || [])
+            .filter((q) => q.kind === 'log')
+            .flatMap((q) => (q.entries || []).filter((e) => e !== cur && !e.hidden && (e.title || plainTxt(txtOf(e)).trim())).map((e) => ({ p: q, e })))
+            .sort((a, b) => rank(a) - rank(b) || (b.e.date || '').localeCompare(a.e.date || ''))
+            .slice(0, S.site.relCount || 5);
+          const day = (d) => (d || '').split('-').map(Number).join('.');
+          return list.length
+            ? `<section class="rel"><h4>延伸閱讀</h4>${list.map((x) => `<a href="#/p/${esc(x.p.id)}/${esc(x.e.id)}"><span>${esc(x.e.title || '（未命名）')}</span><small>${esc(x.e.date ? day(x.e.date) : '')}</small></a>`).join('')}</section>`
+            : '';
+        }
         function logParts(p, at) {
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             words = logWords(st.q),
@@ -7015,7 +7066,8 @@ ${vids}
             /* 清單由新到舊：上一篇＝較舊，下一篇＝較新 */
             const nav = (x, label, cls) =>
               x ? `<a class="${cls}" href="#/p/${esc(p.id)}/${esc(x.e.id)}"><small>${label}</small><b>${esc(x.e.title || '（未命名）')}</b></a>` : '<span></span>';
-            out += `<nav class="pn" aria-label="上一篇與下一篇">${nav(res[one + 1], '‹ 上一篇', 'prev')}${nav(res[one - 1], '下一篇 ›', 'next')}</nav>`;
+            if (S.site.showPn !== false) out += `<nav class="pn" aria-label="上一篇與下一篇">${nav(res[one + 1], '‹ 上一篇', 'prev')}${nav(res[one - 1], '下一篇 ›', 'next')}</nav>`;
+            if (S.site.showRel !== false) out += relatedHtml(p, res[one].e);
           }
           if (lv.length) out += `<div class="lv">${lv.join('')}</div>`;
           if (!out)
@@ -7726,8 +7778,28 @@ ${vids}
             ['> ', '引用', '<path d="M5 4v16M10 8h10M10 12h10M10 16h7"/>'],
             ['! ', '標註框線', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10"/>'],
           ]
-            .map(([m, label, d]) => `<button type="button" data-mark="${m}" aria-label="${label}" data-tip="${label}">${ico(d)}</button>`)
-            .join('');
+            .concat([
+            ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
+            ['# ', '標題字', '<path d="M6 5v14M18 5v14M6 12h12"/>'],
+          ])
+          .map(([m, label, d]) => `<button type="button" data-mark="${m}" aria-label="${label}" data-tip="${label}">${ico(d)}</button>`)
+          .join('');
+        /* 目前反白範圍（以純文字的字元位置表示） */
+        const selRange = (el) => {
+          if (el.tagName === 'TEXTAREA') return [el.selectionStart, el.selectionEnd];
+          const sel = getSelection();
+          if (!sel.rangeCount || !el.contains(sel.anchorNode)) return [0, 0];
+          const r = sel.getRangeAt(0);
+          const at = (node, off) => {
+            const rg = document.createRange();
+            rg.selectNodeContents(el);
+            rg.setEnd(node, off);
+            const f = rg.cloneContents();
+            f.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+            return f.textContent.length;
+          };
+          return [at(r.startContainer, r.startOffset), at(r.endContainer, r.endOffset)];
+        };
           let box = null,
             line = 0;
           const isBox = (el) => EDIT && el && el.matches && el.matches('.raw, textarea[data-bk], textarea[data-dr][data-f="body"]');
@@ -7786,10 +7858,27 @@ ${vids}
             const rows = textOf(box).replace(/\n$/, box.tagName === 'TEXTAREA' ? '\n' : '').split('\n'),
               old = rows[line] || '',
               mark = b.dataset.mark,
-              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s)/, '');
-            rows[line] = old.startsWith(mark) ? bare : mark + bare;
-            const text = rows.join('\n'),
-              pos = rows.slice(0, line + 1).join('\n').length;
+              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s|#\s)/, '');
+          let text, pos;
+          const full = rows.join('\n'),
+            [from, to] = selRange(box),
+            picked = full.slice(from, to);
+          if (mark === '**' && picked.trim() && !picked.includes('\n')) {
+            /* 有反白：只加粗選取的字；已加粗就取消 */
+            const has = full.slice(from - 2, from) === '**' && full.slice(to, to + 2) === '**';
+            text = has ? full.slice(0, from - 2) + picked + full.slice(to + 2) : full.slice(0, from) + '**' + picked + '**' + full.slice(to);
+            pos = has ? to - 2 : to + 4;
+          } else {
+            if (mark === '**') {
+              /* 沒有反白：整行加粗／取消 */
+              const head = old.slice(0, old.length - bare.length),
+                m = /^\*\*(.*)\*\*$/.exec(bare);
+              if (!bare.trim()) return toast('這一行還沒有文字');
+              rows[line] = head + (m ? m[1] : `**${bare.replace(/\*\*/g, '')}**`);
+            } else rows[line] = old.startsWith(mark) ? bare : mark + bare;
+            text = rows.join('\n');
+            pos = rows.slice(0, line + 1).join('\n').length;
+          }
             box.focus();
             if (box.tagName === 'TEXTAREA') {
               box.value = text;
@@ -10799,7 +10888,7 @@ ${inqQuoteHtml()}
             ].join('');
           const d = modal(
             '網站與按鈕特效設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
+            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
   <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
 ${fl('圖片存放方式', `<select name="imgStore" style="width:100%"><option value="files" ${s.imgStore === 'inline' ? '' : 'selected'}>存成檔案，放在 images/ 資料夾（建議，網站載入較快）</option><option value="inline" ${s.imgStore === 'inline' ? 'selected' : ''}>直接存在 data.json（圖片多了會變慢）</option></select>${(() => {
@@ -10813,7 +10902,11 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               const v = (n) => $(`[name=${n}]`, d).value.trim();
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
-              s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
+            s.titleSize = +v('titleSize') || 24;
+            s.showPn = !!v('showPn');
+            s.showRel = !!v('showRel');
+            s.relCount = +v('relCount') || 5;
+s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               s.seoTitle = v('seoTitle');
               s.seoDesc = v('seoDesc');
               s.seoImage = v('seoImage');
