@@ -1,4 +1,4 @@
-      :root {
+:root {
         color-scheme: light dark;
         /* 台灣海岸自然風情 5 色核心系統（低飽和耐看版） */
         --bg: light-dark(#f8f4eb, #141a1f);
@@ -411,7 +411,7 @@
       body.fx-shine.fx-btn-all .btn::after,
       body.fx-shine.fx-btn-all .cta::after,
       body.fx-shine.fx-btn-all .link.lk::after,
-      body.fx-shine.fx-btn-all .fchips button::after,
+      body.chip-shine .fchips button::after,
       body.fx-shine.fx-btn-pri .btn.pri::after,
       body.fx-shine.fx-btn-pri .cta::after,
       body.fx-shine.fx-btn-pri .hero-btn.pri::after,
@@ -431,7 +431,7 @@
       body.fx-shine.fx-btn-all .btn:hover::after,
       body.fx-shine.fx-btn-all .cta:hover::after,
       body.fx-shine.fx-btn-all .link.lk:hover::after,
-      body.fx-shine.fx-btn-all .fchips button:hover::after,
+      body.chip-shine .fchips button:hover::after,
       body.fx-shine.fx-btn-pri .btn.pri:hover::after,
       body.fx-shine.fx-btn-pri .cta:hover::after,
       body.fx-shine.fx-btn-cta .cta:hover::after,
@@ -5313,3 +5313,40 @@ body.chip-outline .fchips button[aria-pressed='true'] {
 .svc-tools .fchips {
   margin-bottom: 0;
 }
+
+/* ===== 可在「按鈕與特效」開關的邊框／懸浮 ===== */
+/* 分類按鈕邊框（關閉＝index1228 樣式） */
+body:not(.chip-border) #app .fchips button { border-color: transparent !important; }
+body:not(.chip-border) #app .fchips button:not(.on):not([aria-pressed='true']) { background: transparent; box-shadow: none; }
+body:not(.chip-border) #app .fchips button:not(.on):not([aria-pressed='true']):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+body:not(.chip-border) #app .fchips button:is(.on, [aria-pressed='true']) {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: inset 0 -2px 0 var(--cta), 0 2px 6px rgba(35, 44, 51, 0.14);
+}
+#app .fchips button { position: relative; overflow: hidden; transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease; }
+body.chip-float #app .fchips button:hover:not(:active) { transform: translateY(-1px); }
+body:not(.chip-float) #app .fchips button:hover:not(:active) { transform: none !important; }
+
+/* 服務卡片懸浮（!important：避免被進站／捲動浮現動畫蓋掉） */
+body.card-float #app .card:not(.is-soon):hover { transform: translateY(-3px) !important; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+
+/* 主要按鈕邊框 */
+body:not(.pri-border) :is(.btn.pri, .cta, .hero-btn) { border-color: transparent !important; }
+
+/* 最新文章、搜尋框、文章列表：不顯示框線 */
+#app .latest a,
+#app .latest a:hover { border-color: transparent; box-shadow: none !important; }
+#app .latest a:hover { background: color-mix(in srgb, var(--ac) 8%, var(--card)); }
+#app :is(.svc-s, .lg-s) input {
+  border-color: transparent !important;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+#app :is(.le:not(.le-draft):not(.le-previewing), .ll-i, .lg-tab, .lg-cat, .le-t) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#app .le-t { background: color-mix(in srgb, var(--ac) 12%, transparent); }
