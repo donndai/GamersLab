@@ -47,6 +47,7 @@
             hoverFx: [],
             hoverFxScope: 'cards',
             ambientFx: 'none',
+            chipStyle: 'classic',
             listTitle: '服務項目',
             boardTitle: '布告欄',
             heroBtns: [{ text: '先免費聊聊', href: '' }],
@@ -276,6 +277,7 @@
           d.site.ambientFx = ['none', 'grain', 'softglow'].includes(d.site.ambientFx)
             ? d.site.ambientFx
             : 'none';
+          d.site.chipStyle = ['classic', 'outline'].includes(d.site.chipStyle) ? d.site.chipStyle : 'classic';
           d.site.theme = {
             id: 'coast',
             mode: 'auto',
@@ -1938,6 +1940,12 @@ ${body}
             a = S.site.ambientFx || 'none';
           ['grain', 'softglow'].forEach((k) => bd.classList.toggle('fx-amb-' + k, a === k));
         }
+        function applyChipStyle() {
+          const bd = document.body,
+            c = (S.site && S.site.chipStyle) || 'classic';
+          bd.classList.toggle('chip-classic', c === 'classic');
+          bd.classList.toggle('chip-outline', c === 'outline');
+        }
                 let revealObs = null,
           revealRouteKey = null;
         function applyReveal() {
@@ -2055,6 +2063,7 @@ ${body}
           applyBtnFx();
           applyHoverFx();
           applyAmbientFx();
+          applyChipStyle();
           applyTheme();
           requestAnimationFrame(applyReveal);
           document.body.setAttribute('style', pageStyle(S.site.zones || {}));
@@ -5663,6 +5672,9 @@ ${inqQuoteHtml()}
               toast(en.hidden ? '已隱藏這篇，上傳變更後訪客就看不到' : '已改為公開，上傳變更後訪客就看得到');
             }
           },
+          notes: (b, e, i) => {
+            noteDlg();
+          },
           devnote: (b, e, i) => {
             noteDlg();
           },
@@ -6138,6 +6150,9 @@ ${inqQuoteHtml()}
               '知道了',
               () => {},
             );
+          },
+          fx: (b, e, i) => {
+            fxDlg();
           },
           site: (b, e, i) => {
             siteDlg();
@@ -6701,7 +6716,8 @@ ${inqQuoteHtml()}
           ['disc', '折扣方案', '設定可套用的優惠'],
           ['theme', '主題配色管理', '新增、調整與預覽配色'],
           ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
-          ['site', '網站與按鈕特效設定', '字體、特效、SEO、表單、統計'],
+          ['fx', '按鈕與特效', '按鈕特效、分類樣式、進站與捲動'],
+          ['site', '網站設定', '字體、SEO、表單、試算表、統計'],
           ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
         ];
         function renderSysbar() {
@@ -6954,6 +6970,47 @@ ${inqQuoteHtml()}
             true,
           );
         }
+
+        function fxDlg() {
+          const s = S.site,
+            fx = s.btnFx || [];
+          const d = modal(
+            '按鈕與特效',
+            `${fl('分類標籤樣式', `<select name="chipStyle"><option value="classic" ${(s.chipStyle || 'classic') === 'classic' ? 'selected' : ''}>經典實心（舊版）</option><option value="outline" ${s.chipStyle === 'outline' ? 'selected' : ''}>線框次要／選中強調</option></select>`)}
+ <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕與標籤</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}
+</div>
+ <div class="fl">卡片懸浮特效（可多選）<div class="pick">${HOVER_FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-hfx="${k}" ${(s.hoverFx || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+${fl('懸浮特效套用範圍', `<select name="hoverFxScope"><option value="cards" ${(s.hoverFxScope || 'cards') === 'cards' ? 'selected' : ''}>服務卡片</option><option value="log" ${s.hoverFxScope === 'log' ? 'selected' : ''}>專欄文章卡片</option><option value="all" ${s.hoverFxScope === 'all' ? 'selected' : ''}>卡片＋文章</option></select>`)}
+</div>
+ <div class="fl">捲動浮現<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 開啟區塊隨捲動浮現</label>
+${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
+<p class="hint" style="margin:6px 0 0">同一頁重繪（切分類、展開布告欄）不會重播；換路徑才再播。系統「減少動態」時不播放。</p></div>
+ <div class="fl">氛圍特效${fl('背景氛圍', `<select name="ambientFx"><option value="none" ${!s.ambientFx || s.ambientFx === 'none' ? 'selected' : ''}>無</option><option value="grain" ${s.ambientFx === 'grain' ? 'selected' : ''}>輕微顆粒質感</option><option value="softglow" ${s.ambientFx === 'softglow' ? 'selected' : ''}>柔和光暈</option></select>`)}<p class="hint" style="margin:6px 0 0">全站背景層，不影響操作。</p></div>
+${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${!s.introFx || s.introFx === 'none' ? 'selected' : ''}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option><option value="rise" ${s.introFx === 'rise' ? 'selected' : ''}>上浮淡入</option><option value="stagger" ${s.introFx === 'stagger' ? 'selected' : ''}>區塊依序浮現</option><option value="type" ${s.introFx === 'type' ? 'selected' : ''}>標題打字機</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">僅進站播放一次。打字機作用於橫幅標題與副標。</p>`)}`,
+            '儲存',
+            (d) => {
+              const v = (n) => {
+                const el = $('[name=' + n + ']', d);
+                return el ? el.value.trim() : '';
+              };
+              s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
+              s.btnFxScope = v('btnFxScope') || 'all';
+              s.hoverFx = $$('[data-hfx]:checked', d).map((x) => x.dataset.hfx);
+              s.hoverFxScope = v('hoverFxScope') || 'cards';
+              s.scrollReveal = !!$('[name=scrollReveal]', d)?.checked;
+              s.revealStyle = v('revealStyle') || 'rise';
+              s.revealScope = v('revealScope') || 'all';
+              s.ambientFx = v('ambientFx') || 'none';
+              s.introFx = ['fade', 'rise', 'stagger', 'type'].includes(v('introFx')) ? v('introFx') : 'none';
+              s.introMs = +v('introMs') || 800;
+              s.chipStyle = ['classic', 'outline'].includes(v('chipStyle')) ? v('chipStyle') : 'classic';
+              touch();
+              R();
+            },
+          );
+        }
 function siteDlg() {
           const s = S.site,
             fx = s.btnFx || [],
@@ -6967,27 +7024,11 @@ function siteDlg() {
               ),
             ].join('');
           const d = modal(
-            '網站與按鈕特效設定',
+            '網站設定',
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
 <div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
 <p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
- <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕與標籤</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}
-</div>
- <div class="fl">卡片懸浮特效（可多選）<div class="pick">${HOVER_FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-hfx="${k}" ${(s.hoverFx || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-${fl('懸浮特效套用範圍', `<select name="hoverFxScope"><option value="cards" ${(s.hoverFxScope || 'cards') === 'cards' ? 'selected' : ''}>服務卡片</option><option value="log" ${s.hoverFxScope === 'log' ? 'selected' : ''}>專欄文章卡片</option><option value="all" ${s.hoverFxScope === 'all' ? 'selected' : ''}>卡片＋文章</option></select>`)}
-</div>
- <div class="fl">捲動浮現<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 開啟區塊隨捲動浮現</label>
-${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
-${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
-<p class="hint" style="margin:6px 0 0">系統設為「減少動態效果」時不會播放。</p></div>
- <div class="fl">氛圍特效${fl('背景氛圍', `<select name="ambientFx"><option value="none" ${!s.ambientFx || s.ambientFx === 'none' ? 'selected' : ''}>無</option><option value="grain" ${s.ambientFx === 'grain' ? 'selected' : ''}>輕微顆粒質感</option><option value="softglow" ${s.ambientFx === 'softglow' ? 'selected' : ''}>柔和光暈</option></select>`)}<p class="hint" style="margin:6px 0 0">全站背景層，不影響操作。</p></div>
-  <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
-${fl('圖片存放方式', `<select name="imgStore" style="width:100%"><option value="files" ${s.imgStore === 'inline' ? '' : 'selected'}>存成檔案，放在 images/ 資料夾（建議，網站載入較快）</option><option value="inline" ${s.imgStore === 'inline' ? 'selected' : ''}>直接存在 data.json（圖片多了會變慢）</option></select>${(() => {
-            const st = inlineImgStats();
-            return `<p class="hint" style="margin:6px 0 0">${st.n ? `目前有 ${st.n} 張圖片直接存在 data.json（約 ${st.kb} KB）。選擇「存成檔案」時，下次按「上傳到 GitHub」會自動搬進 images/ 資料夾。` : '目前沒有內嵌在 data.json 的圖片。'}</p>`;
-          })()}`)}
-${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${!s.introFx || s.introFx === 'none' ? 'selected' : ''}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option><option value="rise" ${s.introFx === 'rise' ? 'selected' : ''}>上浮淡入</option><option value="stagger" ${s.introFx === 'stagger' ? 'selected' : ''}>區塊依序浮現</option><option value="type" ${s.introFx === 'type' ? 'selected' : ''}>標題打字機</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">僅在進入網站（或換分頁路徑）時播放一次；同頁展開布告欄、切分類不會重播。打字機作用於橫幅標題與副標。系統「減少動態」時不播放。</p>`)}${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
+${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
 ${fl('Google 試算表接收網址（Apps Script 網頁應用程式網址）', inp('sheetUrl', s.sheetUrl, 'https://script.google.com/macros/s/…/exec'))}
 <p class="hint" style="margin:-4px 0 8px">客戶送出的洽詢／留言會寫入你的試算表（可與 Email 同時啟用）。請先依下方步驟部署腳本，再把網址貼在這裡。</p>
 <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button type="button" class="btn sm" data-act="sheetcopy">複製 Apps Script 範本</button><button type="button" class="btn sm" data-act="sheethelp">設定步驟</button></div>
@@ -6998,25 +7039,15 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
               const v = (n) => $(`[name=${n}]`, d).value.trim();
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
-              s.scrollReveal = $('[name=scrollReveal]', d).checked;
-              s.btnFxScope = v('btnFxScope') || 'all';
-              s.revealStyle = v('revealStyle') || 'rise';
-              s.revealScope = v('revealScope') || 'all';
-              s.hoverFx = $$('[data-hfx]:checked', d).map((x) => x.dataset.hfx);
-              s.hoverFxScope = v('hoverFxScope') || 'cards';
-              s.ambientFx = v('ambientFx') || 'none';
               S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
             s.showPn = !!v('showPn');
             s.showRel = !!v('showRel');
             s.relCount = +v('relCount') || 5;
-s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               s.seoTitle = v('seoTitle');
               s.seoDesc = v('seoDesc');
               s.seoImage = v('seoImage');
               s.imgStore = v('imgStore') === 'inline' ? 'inline' : 'files';
-              s.introFx = ['fade', 'rise', 'stagger', 'type'].includes(v('introFx')) ? v('introFx') : 'none';
-              s.introMs = +v('introMs') || 800;
               s.formUrl = v('formUrl');
               s.formKey = v('formKey');
               s.sheetUrl = v('sheetUrl');

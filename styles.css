@@ -5225,3 +5225,91 @@ body.fx-amb-softglow #app {
   border-color: color-mix(in srgb, var(--ac) 40%, var(--line));
   background: color-mix(in srgb, var(--ac) 6%, var(--card));
 }
+
+
+/* 分類標籤兩種造型（網站設定可選） */
+.fchips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+}
+body.chip-classic .fchips button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soft) 65%, var(--card));
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: 5px 14px;
+  min-height: 32px;
+  font: 500 var(--fs-sm) var(--sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.14s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+body.chip-classic .fchips button:hover {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 11%, var(--card));
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+body.chip-classic .fchips button.on,
+body.chip-classic .fchips button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 -2px 0 var(--cta),
+    0 2px 6px rgba(35, 44, 51, 0.14);
+}
+body.chip-outline .fchips button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--mut);
+  font: 500 var(--fs-sm) var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+body.chip-outline .fchips button:hover {
+  border-color: color-mix(in srgb, var(--ac) 45%, var(--line));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ac) 8%, transparent);
+}
+body.chip-outline .fchips button.on,
+body.chip-outline .fchips button[aria-pressed='true'] {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--ac) 55%, var(--line));
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 25%, transparent);
+}
+/* 檢視切換與分類列距離 */
+#z-list .bar {
+  margin-bottom: 14px;
+}
+#z-list .svc-tools {
+  margin-top: 6px;
+  margin-bottom: 18px;
+  padding-top: 4px;
+}
+.svc-tools .fchips {
+  margin-bottom: 0;
+}
