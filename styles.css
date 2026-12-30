@@ -407,11 +407,16 @@
         font-weight: 400;
       }
 
-      /* 按鈕特效 */
-      body.fx-shine .btn::after,
-      body.fx-shine .cta::after,
-      body.fx-shine .link.lk::after,
-      body.fx-shine .fchips button::after {
+      /* 按鈕特效（.fx-btn-all / .fx-btn-pri / .fx-btn-cta 控制範圍） */
+      body.fx-shine.fx-btn-all .btn::after,
+      body.fx-shine.fx-btn-all .cta::after,
+      body.fx-shine.fx-btn-all .link.lk::after,
+      body.fx-shine.fx-btn-all .fchips button::after,
+      body.fx-shine.fx-btn-pri .btn.pri::after,
+      body.fx-shine.fx-btn-pri .cta::after,
+      body.fx-shine.fx-btn-pri .hero-btn.pri::after,
+      body.fx-shine.fx-btn-cta .cta::after,
+      body.fx-shine.fx-btn-cta .hero-btn::after {
         content: '';
         position: absolute;
         top: -20%;
@@ -423,50 +428,61 @@
         pointer-events: none;
         transition: left 0.5s ease;
       }
-      body.fx-shine .btn:hover::after,
-      body.fx-shine .cta:hover::after,
-      body.fx-shine .link.lk:hover::after,
-      body.fx-shine .fchips button:hover::after {
+      body.fx-shine.fx-btn-all .btn:hover::after,
+      body.fx-shine.fx-btn-all .cta:hover::after,
+      body.fx-shine.fx-btn-all .link.lk:hover::after,
+      body.fx-shine.fx-btn-all .fchips button:hover::after,
+      body.fx-shine.fx-btn-pri .btn.pri:hover::after,
+      body.fx-shine.fx-btn-pri .cta:hover::after,
+      body.fx-shine.fx-btn-cta .cta:hover::after,
+      body.fx-shine.fx-btn-cta .hero-btn:hover::after {
         left: 140%;
       }
-      body.fx-shine .cta::after {
+      body.fx-shine.fx-btn-all .cta::after,
+      body.fx-shine.fx-btn-pri .cta::after,
+      body.fx-shine.fx-btn-cta .cta::after {
         animation: hudShine 3.4s infinite;
       }
       @keyframes hudShine {
-        0%,
-        62% {
-          left: -120%;
-        }
-        100% {
-          left: 140%;
-        }
+        0%, 62% { left: -120%; }
+        100% { left: 140%; }
       }
-      body.fx-glow .btn.pri,
-      body.fx-glow .cta {
+      body.fx-glow.fx-btn-all .btn.pri,
+      body.fx-glow.fx-btn-all .cta,
+      body.fx-glow.fx-btn-pri .btn.pri,
+      body.fx-glow.fx-btn-pri .cta,
+      body.fx-glow.fx-btn-cta .cta,
+      body.fx-glow.fx-btn-cta .hero-btn.pri {
         animation: hudGlow 2.6s ease-in-out infinite;
       }
-      body.fx-glow .btn:hover,
-      body.fx-glow .link.lk:hover {
+      body.fx-glow.fx-btn-all .btn:hover,
+      body.fx-glow.fx-btn-all .link.lk:hover,
+      body.fx-glow.fx-btn-pri .btn.pri:hover,
+      body.fx-glow.fx-btn-cta .cta:hover,
+      body.fx-glow.fx-btn-cta .hero-btn:hover {
         box-shadow: 0 0 12px color-mix(in srgb, var(--ac) 36%, transparent);
       }
       @keyframes hudGlow {
-        0%,
-        100% {
-          box-shadow: 0 4px 12px color-mix(in srgb, var(--ac) 26%, transparent);
-        }
-        50% {
-          box-shadow: 0 4px 18px color-mix(in srgb, var(--cta) 42%, transparent);
-        }
+        0%, 100% { box-shadow: 0 4px 12px color-mix(in srgb, var(--ac) 26%, transparent); }
+        50% { box-shadow: 0 4px 18px color-mix(in srgb, var(--cta) 42%, transparent); }
       }
-      body.fx-press .btn:active,
-      body.fx-press .cta:active,
-      body.fx-press .link.lk:active,
-      body.fx-press .fchips button:active {
+      body.fx-press.fx-btn-all .btn:active,
+      body.fx-press.fx-btn-all .cta:active,
+      body.fx-press.fx-btn-all .link.lk:active,
+      body.fx-press.fx-btn-all .fchips button:active,
+      body.fx-press.fx-btn-pri .btn.pri:active,
+      body.fx-press.fx-btn-pri .cta:active,
+      body.fx-press.fx-btn-cta .cta:active,
+      body.fx-press.fx-btn-cta .hero-btn:active {
         transform: scale(0.96) translateY(1px);
       }
-      body.fx-corner .btn::before,
-      body.fx-corner .cta::before,
-      body.fx-corner .link.lk::before {
+      body.fx-corner.fx-btn-all .btn::before,
+      body.fx-corner.fx-btn-all .cta::before,
+      body.fx-corner.fx-btn-all .link.lk::before,
+      body.fx-corner.fx-btn-pri .btn.pri::before,
+      body.fx-corner.fx-btn-pri .cta::before,
+      body.fx-corner.fx-btn-cta .cta::before,
+      body.fx-corner.fx-btn-cta .hero-btn::before {
         content: '';
         position: absolute;
         inset: 3px;
@@ -477,121 +493,42 @@
           linear-gradient(to left, var(--cta) 6px, transparent 6px) 100% 100% / 100% 1.5px no-repeat,
           linear-gradient(to top, var(--cta) 6px, transparent 6px) 100% 100% / 1.5px 100% no-repeat;
         pointer-events: none;
-        opacity: 0.85;
+        opacity: 0.55;
       }
-      body.fx-corner .cta::before {
-        background:
-          linear-gradient(to right, var(--navy) 8px, transparent 8px) 0 0 / 100% 2px no-repeat,
-          linear-gradient(to bottom, var(--navy) 8px, transparent 8px) 0 0 / 2px 100% no-repeat,
-          linear-gradient(to left, var(--navy) 8px, transparent 8px) 100% 100% / 100% 2px no-repeat,
-          linear-gradient(to top, var(--navy) 8px, transparent 8px) 100% 100% / 2px 100% no-repeat;
+      body.fx-corner.fx-btn-all .cta::before,
+      body.fx-corner.fx-btn-pri .cta::before,
+      body.fx-corner.fx-btn-cta .cta::before {
+        inset: 4px;
+        opacity: 0.7;
       }
-      @media (prefers-reduced-motion: reduce) {
-        .cta,
-        .btn,
-        .fchips button,
-        .link.lk,
-        .le-ic,
-        .card,
-        .add {
-          animation: none;
-          transition: none;
-        }
+      /* 主色脈衝 */
+      body.fx-pulse.fx-btn-all .btn.pri,
+      body.fx-pulse.fx-btn-pri .btn.pri,
+      body.fx-pulse.fx-btn-cta .cta,
+      body.fx-pulse.fx-btn-cta .hero-btn.pri {
+        animation: fxPulse 2.4s ease-in-out infinite;
       }
-
-      .bar {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
+      @keyframes fxPulse {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.08); }
       }
-      .bar .sp {
-        flex: 1;
+      /* 柔和陰影 */
+      body.fx-soft.fx-btn-all .btn,
+      body.fx-soft.fx-btn-all .cta,
+      body.fx-soft.fx-btn-pri .btn.pri,
+      body.fx-soft.fx-btn-pri .cta,
+      body.fx-soft.fx-btn-cta .cta,
+      body.fx-soft.fx-btn-cta .hero-btn {
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 12%, transparent);
       }
-      .seg {
-        display: inline-flex;
-        background: var(--soft);
-        border-radius: var(--r);
-        padding: 3px;
-      }
-      .seg button {
-        border: 0;
-        background: none;
-        color: var(--mut);
-        padding: 5px 14px;
-        border-radius: var(--r);
-        font: 500 var(--fs-sm) var(--sans);
-        cursor: pointer;
-        letter-spacing: 0.03em;
-        transition: all 0.15s;
-      }
-      .seg button.on {
-        background: var(--ac-fill);
-        color: var(--on-ac);
-        box-shadow: 0 1px 4px rgba(35, 44, 51, 0.16);
+      body.fx-soft.fx-btn-all .btn:hover,
+      body.fx-soft.fx-btn-pri .btn.pri:hover,
+      body.fx-soft.fx-btn-cta .cta:hover,
+      body.fx-soft.fx-btn-cta .hero-btn:hover {
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--ac) 22%, transparent);
       }
 
-      .fchips {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-      }
-      .fchips button {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--ink);
-        border-radius: var(--r);
-        padding: 5px 14px;
-        font: 500 var(--fs-sm) var(--sans);
-        letter-spacing: 0.02em;
-        cursor: pointer;
-        transition:
-          transform 0.14s ease,
-          border-color 0.16s ease,
-          background-color 0.16s ease,
-          color 0.16s ease,
-          box-shadow 0.16s ease;
-      }
-      .fchips button:hover,
-      .fchips button:focus-visible {
-        border-color: transparent;
-        background: color-mix(in srgb, currentColor 14%, transparent);
-        color: var(--ink);
-        transform: translateY(-1px);
-      }
-      .fchips button.on {
-        background: var(--ac-fill);
-        color: var(--on-ac);
-        border-color: transparent;
-        box-shadow: none;
-      }
 
-      .tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: var(--fs-xs);
-        font-weight: 500;
-        line-height: 1.45;
-        padding: 2px 10px;
-        border-radius: var(--r);
-        color: #ffffff;
-        background: var(--tag);
-        border: 1px solid color-mix(in srgb, var(--ac) 65%, var(--tag));
-        letter-spacing: 0.03em;
-        margin: 0 5px 4px 0;
-      }
-      .tag::before {
-        content: '';
-        width: 5px;
-        height: 5px;
-        transform: rotate(45deg);
-        background: var(--cta);
-      }
 
       /* 遊戲 UI 風格服務卡片 */
       .grid {
@@ -5076,21 +5013,168 @@ article.le-previewing {
 }
 
 
-/* 捲動依序浮現（網站設定可開關） */
+
+/* 進站特效：淡入／上浮／區塊依序 */
+body.fx-fade #app {
+  animation: fxFadeIn var(--fx-ms, 800ms) ease both;
+}
+body.fx-rise #app {
+  animation: fxRiseIn var(--fx-ms, 800ms) ease both;
+}
+@keyframes fxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fxRiseIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+body.fx-stagger .fx-stagger-item {
+  animation: fxRiseIn calc(var(--fx-ms, 800ms) * 0.55) ease both;
+  animation-delay: calc(var(--fx-i, 0) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.fx-fade #app,
+  body.fx-rise #app,
+  body.fx-stagger .fx-stagger-item {
+    animation: none;
+  }
+}
+
+
+/* 卡片懸浮特效（範圍：.fx-hv-scope-cards / log / all） */
+body.fx-hv-lift.fx-hv-scope-cards .card,
+body.fx-hv-lift.fx-hv-scope-cards .rc,
+body.fx-hv-lift.fx-hv-scope-cards .gc,
+body.fx-hv-lift.fx-hv-scope-log .le,
+body.fx-hv-lift.fx-hv-scope-log .ll-i,
+body.fx-hv-lift.fx-hv-scope-all .card,
+body.fx-hv-lift.fx-hv-scope-all .rc,
+body.fx-hv-lift.fx-hv-scope-all .gc,
+body.fx-hv-lift.fx-hv-scope-all .le,
+body.fx-hv-lift.fx-hv-scope-all .ll-i {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+body.fx-hv-lift.fx-hv-scope-cards .card:hover,
+body.fx-hv-lift.fx-hv-scope-cards .rc:hover,
+body.fx-hv-lift.fx-hv-scope-cards .gc:hover,
+body.fx-hv-lift.fx-hv-scope-log .le:hover,
+body.fx-hv-lift.fx-hv-scope-log .ll-i:hover,
+body.fx-hv-lift.fx-hv-scope-all .card:hover,
+body.fx-hv-lift.fx-hv-scope-all .rc:hover,
+body.fx-hv-lift.fx-hv-scope-all .gc:hover,
+body.fx-hv-lift.fx-hv-scope-all .le:hover,
+body.fx-hv-lift.fx-hv-scope-all .ll-i:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+body.fx-hv-edge.fx-hv-scope-cards .card,
+body.fx-hv-edge.fx-hv-scope-cards .rc,
+body.fx-hv-edge.fx-hv-scope-log .le,
+body.fx-hv-edge.fx-hv-scope-log .ll-i,
+body.fx-hv-edge.fx-hv-scope-all .card,
+body.fx-hv-edge.fx-hv-scope-all .rc,
+body.fx-hv-edge.fx-hv-scope-all .le,
+body.fx-hv-edge.fx-hv-scope-all .ll-i {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+body.fx-hv-edge.fx-hv-scope-cards .card:hover,
+body.fx-hv-edge.fx-hv-scope-cards .rc:hover,
+body.fx-hv-edge.fx-hv-scope-log .le:hover,
+body.fx-hv-edge.fx-hv-scope-log .ll-i:hover,
+body.fx-hv-edge.fx-hv-scope-all .card:hover,
+body.fx-hv-edge.fx-hv-scope-all .rc:hover,
+body.fx-hv-edge.fx-hv-scope-all .le:hover,
+body.fx-hv-edge.fx-hv-scope-all .ll-i:hover {
+  border-color: color-mix(in srgb, var(--ac) 55%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 35%, transparent);
+}
+body.fx-hv-zoom.fx-hv-scope-cards .card img,
+body.fx-hv-zoom.fx-hv-scope-cards .rc img,
+body.fx-hv-zoom.fx-hv-scope-log .ll-i img,
+body.fx-hv-zoom.fx-hv-scope-all .card img,
+body.fx-hv-zoom.fx-hv-scope-all .rc img,
+body.fx-hv-zoom.fx-hv-scope-all .ll-i img {
+  transition: transform 0.35s ease;
+}
+body.fx-hv-zoom.fx-hv-scope-cards .card:hover img,
+body.fx-hv-zoom.fx-hv-scope-cards .rc:hover img,
+body.fx-hv-zoom.fx-hv-scope-log .ll-i:hover img,
+body.fx-hv-zoom.fx-hv-scope-all .card:hover img,
+body.fx-hv-zoom.fx-hv-scope-all .rc:hover img,
+body.fx-hv-zoom.fx-hv-scope-all .ll-i:hover img {
+  transform: scale(1.04);
+}
+
+/* 捲動浮現樣式 */
 body.has-reveal .reveal-pending {
   opacity: 0;
-  transform: translateY(14px);
+  pointer-events: none;
 }
+body.has-reveal.reveal-fade .reveal-pending { transform: none; }
+body.has-reveal.reveal-rise .reveal-pending { transform: translateY(16px); }
+body.has-reveal.reveal-scale .reveal-pending { transform: scale(0.96); }
+body.has-reveal.reveal-blur .reveal-pending { filter: blur(6px); transform: translateY(8px); }
 body.has-reveal .reveal-on {
   opacity: 1;
   transform: none;
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  filter: none;
+  pointer-events: auto;
+  transition: opacity 0.55s ease, transform 0.55s ease, filter 0.55s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   body.has-reveal .reveal-pending,
   body.has-reveal .reveal-on {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
+    pointer-events: auto;
   }
+}
+
+/* 氛圍特效 */
+body.fx-amb-grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+body.fx-amb-softglow::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 20% 10%, color-mix(in srgb, var(--ac) 18%, transparent), transparent 60%),
+    radial-gradient(ellipse 45% 35% at 85% 80%, color-mix(in srgb, var(--cta) 14%, transparent), transparent 55%);
+}
+body.fx-amb-grain #app,
+body.fx-amb-softglow #app {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* 打字機游標 */
+.fx-type-caret::after {
+  content: '';
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.08em;
+  vertical-align: -0.05em;
+  background: currentColor;
+  animation: fxCaret 0.8s step-end infinite;
+}
+@keyframes fxCaret {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-type-caret::after { animation: none; opacity: 0; }
 }

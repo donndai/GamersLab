@@ -40,6 +40,13 @@
             imgStore: 'files',
             introFx: 'none',
             introMs: 800,
+            btnFxScope: 'all',
+            scrollReveal: false,
+            revealStyle: 'rise',
+            revealScope: 'all',
+            hoverFx: [],
+            hoverFxScope: 'cards',
+            ambientFx: 'none',
             listTitle: '服務項目',
             boardTitle: '布告欄',
             heroBtns: [{ text: '先免費聊聊', href: '' }],
@@ -102,6 +109,7 @@
             msgOk: '留言已送出，謝謝你！',
             formUrl: '',
             formKey: '',
+            sheetUrl: '',
             inqTypes: ['RPG', '動作／冒險', '策略／模擬', '益智／休閒', '視覺小說／AVG', '音樂／節奏', '其他'],
             inqStages: ['構想／企劃中', '前期製作（原型）', '製作中', '測試中／即將上市', '已上市（營運／更新）', '其他'],
             foot: {
@@ -254,6 +262,20 @@
           d.site.btnFx = (Array.isArray(d.site.btnFx) ? d.site.btnFx : ['shine', 'press']).filter(
             (k) => k !== 'chamfer',
           );
+          d.site.btnFxScope = ['all', 'pri', 'cta'].includes(d.site.btnFxScope) ? d.site.btnFxScope : 'all';
+          d.site.revealStyle = ['fade', 'rise', 'scale', 'blur'].includes(d.site.revealStyle)
+            ? d.site.revealStyle
+            : 'rise';
+          d.site.revealScope = ['all', 'cards', 'log', 'board'].includes(d.site.revealScope)
+            ? d.site.revealScope
+            : 'all';
+          d.site.hoverFx = Array.isArray(d.site.hoverFx) ? d.site.hoverFx : [];
+          d.site.hoverFxScope = ['all', 'cards', 'log'].includes(d.site.hoverFxScope)
+            ? d.site.hoverFxScope
+            : 'cards';
+          d.site.ambientFx = ['none', 'grain', 'softglow'].includes(d.site.ambientFx)
+            ? d.site.ambientFx
+            : 'none';
           d.site.theme = {
             id: 'coast',
             mode: 'auto',
@@ -690,28 +712,7 @@
             blockImgs = boxImgs(e),
             pic = [thumbOf(e), ...(e.imgs || []), ...blockImgs].find(usable) || '',
             image = /^https?:/.test(pic) ? pic : base + (pic || 'og-image.jpg'),
-            img = (u) => (usable(u) ? `<img src="${q(rel(u))}" alt="${q(head)}" loading="lazy">` : ''),
-            vidLinks = (list) =>
-              (list || [])
-                .filter((v) => typeof v === 'string' && /^https?:/.test(v))
-                .map((v) => `<p><a href="${q(v)}" rel="noopener">觀看影片</a></p>`)
-                .join(''),
-            blocks = (e.blocks || [])
-              .map((x) =>
-                x.t === 'hr'
-                  ? '<hr>'
-                  : x.t === 'img'
-                    ? img(x.src) + (x.cap ? `<p><em>${q(x.cap)}</em></p>` : '')
-                    : x.t === 'media'
-                      ? vidLinks(x.vids) + (x.imgs || []).map(img).join('\n') + (x.cap ? `<p><em>${q(x.cap)}</em></p>` : '')
-                      : rich(x.text),
-              )
-              .join('\n'),
-            vids = (e.vids || [])
-              .map((v) => (typeof v === 'string' ? v : v && (v.url || v.id)))
-              .filter(Boolean)
-              .map((v) => `<p><a href="${q(/^https?:/.test(v) ? v : 'https://youtu.be/' + v)}" rel="noopener">觀看影片</a></p>`)
-              .join(''),
+            bodyHtml = entryBodyShare(e, q, rel, usable),
             links = (e.links || [])
               .filter((l) => l.href)
               .map((l) => `<a href="${q(isMailLink(l) ? 'mailto:' + getMailAddr(l) : /^#/.test(l.href) ? '../' + l.href : l.href)}" rel="noopener">${q(l.label || '連結')}</a>`)
@@ -755,10 +756,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:12px;color:v
 <a href="../#/p/${q(p.id)}">← ${q(brand || '回到網站')}｜${q(p.title || '文章')}</a>
 <article>
 <h1>${q(head)}</h1>
-${rich(e.body)}
-${(e.imgs || []).map(img).join('\n')}
-${blocks}
-${vids}
+${bodyHtml}
 </article>
 <footer>${gc ? '<button type="button" id="lk">♡ <span>0</span></button>' : ''}<span>文 / ${q(author)}</span><time datetime="${q(e.date)}">${q(e.date)}</time>${links}<a href="../#/p/${q(p.id)}/${q(e.id)}">在網站中閱讀</a></footer>
 </main>${
@@ -1275,7 +1273,7 @@ ${body}
           if (EDIT || (s.reviews || []).some((x) => x.text.trim()))
             it.push(['rev', s.reviewsTitle || '回饋心得']);
           if (EDIT || (s.faq || []).some((x) => x.q.trim())) it.push(['faq', s.faqTitle || '常見問題']);
-          if (EDIT || s.formUrl) it.push(['msg', s.msgTitle || '留言']);
+          if (EDIT || hasFormEndpoint()) it.push(['msg', s.msgTitle || '留言']);
           return it;
         };
 
@@ -1356,11 +1354,11 @@ ${body}
 
         function msgForm() {
           const s = S.site;
-          if (!s.formUrl && !EDIT) return '';
+          if (!hasFormEndpoint() && !EDIT) return '';
           const ph = (k, d) => esc(s[k] === undefined || s[k] === null ? d : s[k]),
             mz = zs((s.zones || {}).msg);
           const body = EDIT
-            ? `<div class="mf mf-ed"><div class="mf-fake" ${E('msgPhName', '名字欄位的提示文字')}>${ph('msgPhName', '你的名字')}</div><div class="mf-fake" ${E('msgPhEmail', 'E-mail 欄位的提示文字')}>${ph('msgPhEmail', '你的 E-mail（我會用它回覆你）')}</div><div class="mf-fake tall" ${E('msgPhText', '留言內容欄位的提示文字')}>${ph('msgPhText', '想對我說的話…')}</div><div><span class="btn pri" ${E('msgBtn', '按鈕文字')}>${esc(s.msgBtn || '送出留言')}</span></div><p class="hint" style="margin:0">編輯模式下，直接點上面的文字就能修改欄位裡的預設提示文字與按鈕文字；訪客看到的是正常的輸入欄。送出成功的訊息可在「網站與按鈕特效設定」修改。</p>${s.formUrl ? '' : '<p class="hint" style="margin:0">還沒設定接收網址：到「網站與按鈕特效設定」填入 Formspree 或 Web3Forms 的網址後，訪客才會看到留言表單。</p>'}</div>`
+            ? `<div class="mf mf-ed"><div class="mf-fake" ${E('msgPhName', '名字欄位的提示文字')}>${ph('msgPhName', '你的名字')}</div><div class="mf-fake" ${E('msgPhEmail', 'E-mail 欄位的提示文字')}>${ph('msgPhEmail', '你的 E-mail（我會用它回覆你）')}</div><div class="mf-fake tall" ${E('msgPhText', '留言內容欄位的提示文字')}>${ph('msgPhText', '想對我說的話…')}</div><div><span class="btn pri" ${E('msgBtn', '按鈕文字')}>${esc(s.msgBtn || '送出留言')}</span></div><p class="hint" style="margin:0">編輯模式下，直接點上面的文字就能修改欄位裡的預設提示文字與按鈕文字；訪客看到的是正常的輸入欄。送出成功的訊息可在「網站與按鈕特效設定」修改。</p>${hasFormEndpoint() ? '' : '<p class="hint" style="margin:0">還沒設定接收網址：到「網站與按鈕特效設定」填入 Email 接收網址或 Google 試算表網址後，訪客才會看到留言表單。</p>'}</div>`
             : `<form id="mf" class="mf"><input name="name" placeholder="${ph('msgPhName', '你的名字')}" required maxlength="60"><input name="email" type="email" placeholder="${ph('msgPhEmail', '你的 E-mail（我會用它回覆你）')}" required maxlength="120"><textarea name="message" rows="5" placeholder="${ph('msgPhText', '想對我說的話…')}" required maxlength="3000"></textarea><input name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn pri" style="justify-self:start">${esc(s.msgBtn || '送出留言')}</button></form>`;
           return `<div class="fm-col ${mz ? 'fm-boxed' : ''}" id="z-msg" style="${mz}"><h2 class="rvh" style="margin-bottom:10px"><span ${E('msgTitle', '留言區標題')}>${esc(s.msgTitle || (EDIT ? '' : '留言給我'))}</span></h2>${s.msgLead || EDIT ? `<p class="lead" ${E('msgLead', '簡短說明（可留空）')}>${esc(s.msgLead)}</p>` : ''}${body}</div>`;
         }
@@ -1903,29 +1901,83 @@ ${body}
           'Zen Maru Gothic',
         ];
         const FX_LIST = [
-          ['shine', '雷射掃光動畫'],
-          ['glow', '邊框呼吸光暈'],
-          ['press', '點擊回饋縮放'],
-          ['corner', '角落準星框線'],
+          ['shine', '雷射掃光'],
+          ['glow', '呼吸光暈'],
+          ['press', '點擊縮放'],
+          ['corner', '角落準星'],
+          ['pulse', '主色脈衝'],
+          ['soft', '柔和陰影'],
+        ];
+        const HOVER_FX_LIST = [
+          ['lift', '懸浮上移'],
+          ['edge', '邊框亮起'],
+          ['zoom', '圖片微放大'],
+        ];
+        const REVEAL_STYLES = [
+          ['fade', '淡入'],
+          ['rise', '上浮淡入'],
+          ['scale', '縮放淡入'],
+          ['blur', '模糊變清晰'],
         ];
         function applyBtnFx(fx = S.site.btnFx) {
-          FX_LIST.forEach(([k]) => document.body.classList.toggle('fx-' + k, (fx || []).includes(k)));
+          const bd = document.body,
+            list = fx || [];
+          FX_LIST.forEach(([k]) => bd.classList.toggle('fx-' + k, list.includes(k)));
+          ['all', 'pri', 'cta'].forEach((s) => bd.classList.remove('fx-btn-' + s));
+          bd.classList.add('fx-btn-' + (S.site.btnFxScope || 'all'));
         }
-        let revealObs = null;
+        function applyHoverFx() {
+          const bd = document.body,
+            list = S.site.hoverFx || [];
+          HOVER_FX_LIST.forEach(([k]) => bd.classList.toggle('fx-hv-' + k, list.includes(k)));
+          ['all', 'cards', 'log'].forEach((s) => bd.classList.remove('fx-hv-scope-' + s));
+          bd.classList.add('fx-hv-scope-' + (S.site.hoverFxScope || 'cards'));
+        }
+        function applyAmbientFx() {
+          const bd = document.body,
+            a = S.site.ambientFx || 'none';
+          ['grain', 'softglow'].forEach((k) => bd.classList.toggle('fx-amb-' + k, a === k));
+        }
+                let revealObs = null,
+          revealRouteKey = null;
         function applyReveal() {
-          const on = !!(S.site && S.site.scrollReveal);
-          document.body.classList.toggle('has-reveal', on);
+          const st = S.site || {},
+            on = !!st.scrollReveal,
+            style = st.revealStyle || 'rise',
+            scope = st.revealScope || 'all',
+            bd = document.body,
+            routeKey = location.hash || '#/';
+          bd.classList.toggle('has-reveal', on);
+          ['fade', 'rise', 'scale', 'blur'].forEach((k) => bd.classList.toggle('reveal-' + k, on && style === k));
           if (revealObs) {
             revealObs.disconnect();
             revealObs = null;
           }
+          const sel =
+            scope === 'cards'
+              ? '#app .card, #app .rc, #app .gc'
+              : scope === 'log'
+                ? '#app .le, #app .ll-i'
+                : scope === 'board'
+                  ? '#app .board, #app .link.lk, #app .sec'
+                  : '#app .zone, #app .card, #app .sec, #app .le, #app .ll-i, #app .rc, #app .gc, #app .faq details, #app .board';
+          const nodes = $$(sel).filter((el) => !el.closest('.dock, .sysbar, .mdrawer, dialog, .preview-bar'));
+          /* 同一頁內重繪（展開布告欄、切分類／顯示模式）：不再重播，直接顯示 */
           if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            $$('.reveal-pending').forEach((el) => el.classList.remove('reveal-pending'));
+            nodes.forEach((el) => el.classList.remove('reveal-pending', 'reveal-on'));
+            revealRouteKey = null;
             return;
           }
-          const nodes = $$('#app .zone, #app .card, #app .sec, #app .le, #app .rc, #app .gc, #app .faq details, #app .board');
+          if (revealRouteKey === routeKey) {
+            nodes.forEach((el) => {
+              el.classList.remove('reveal-pending');
+              el.classList.add('reveal-on');
+            });
+            return;
+          }
+          revealRouteKey = routeKey;
           nodes.forEach((el) => {
-            if (el.closest('.dock, .sysbar, .mdrawer, dialog')) return;
+            el.classList.remove('reveal-on');
             el.classList.add('reveal-pending');
           });
           revealObs = new IntersectionObserver(
@@ -1937,7 +1989,7 @@ ${body}
                 revealObs.unobserve(en.target);
               });
             },
-            { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+            { rootMargin: '0px 0px -6% 0px', threshold: 0.1 },
           );
           nodes.forEach((el) => el.classList.contains('reveal-pending') && revealObs.observe(el));
         }
@@ -2001,6 +2053,8 @@ ${body}
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
           applyBtnFx();
+          applyHoverFx();
+          applyAmbientFx();
           applyTheme();
           requestAnimationFrame(applyReveal);
           document.body.setAttribute('style', pageStyle(S.site.zones || {}));
@@ -2037,6 +2091,7 @@ ${body}
           if (lp && lp.kind === 'log') logMark(lp);
           applySeo();
           playIntro();
+          paintChrome($('#app'));
         }
         /* 把「網站與按鈕特效設定」裡的搜尋／分享資訊套用到 <head>（Google 看得到；LINE、Facebook 等只讀 index.html 內的靜態標籤） */
         function applySeo() {
@@ -2113,16 +2168,54 @@ ${body}
           });
         }
         let introDone = false;
-        function playIntro() {
+                function playIntro() {
           if (introDone) return;
           introDone = true;
-          const st = S.site;
-          if (st.introFx !== 'fade' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const st = S.site,
+            fx = st.introFx || 'none';
+          if (fx === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const ms = Math.max(200, Math.min(4000, +st.introMs || 800)),
             bd = document.body;
           document.documentElement.style.setProperty('--fx-ms', ms + 'ms');
-          bd.classList.add('fx-fade');
-          setTimeout(() => bd.classList.remove('fx-fade'), ms + 120);
+          if (fx === 'type') {
+            const brand = $('#app .banner-inner b, #app .banner b, #app .tb-brand'),
+              sub = $('#app .banner-inner small');
+            const run = (el) => {
+              if (!el) return;
+              const text = (el.textContent || '').trim();
+              if (!text) return;
+              el.setAttribute('aria-label', text);
+              el.textContent = '';
+              el.classList.add('fx-type-caret');
+              let i = 0;
+              const step = Math.max(24, Math.min(90, ms / Math.max(text.length, 1)));
+              const tick = () => {
+                i++;
+                el.textContent = text.slice(0, i);
+                if (i < text.length) setTimeout(tick, step);
+                else el.classList.remove('fx-type-caret');
+              };
+              setTimeout(tick, 80);
+            };
+            run(brand);
+            if (sub) setTimeout(() => run(sub), Math.min(ms * 0.45, 600));
+            return;
+          }
+          const cls = fx === 'rise' ? 'fx-rise' : fx === 'stagger' ? 'fx-stagger' : 'fx-fade';
+          bd.classList.add(cls);
+          if (fx === 'stagger') {
+            $$('#app .hero, #app .board, #app .zone, #app .card, #app .banner').forEach((el, i) => {
+              el.style.setProperty('--fx-i', String(Math.min(i, 12)));
+              el.classList.add('fx-stagger-item');
+            });
+          }
+          setTimeout(() => {
+            bd.classList.remove(cls);
+            $$('.fx-stagger-item').forEach((el) => {
+              el.classList.remove('fx-stagger-item');
+              el.style.removeProperty('--fx-i');
+            });
+          }, ms + 400);
         }
 
         const fmtDate = (iso) => {
@@ -2320,7 +2413,7 @@ ${body}
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
             if (EDIT && lePrev === e.id) {
-              out += `<article class="le open le-previewing" data-pk="${at}" data-k="${k}"><div class="le-prev-bar"><span>訪客預覽中（隱藏編輯控件）</span><button type="button" class="btn sm pri" data-act="leprev" data-id="${esc(e.id)}">結束預覽</button></div><h3>${esc(e.title || '（未命名）')}</h3><div class="le-b">${rich(e.body)}${blocksView(e)}</div>${artFoot(e, at, k)}</article>`;
+              out += `<article class="le open le-previewing" data-pk="${at}" data-k="${k}"><div class="le-prev-bar"><span>訪客預覽中（隱藏編輯控件）</span><button type="button" class="btn sm pri" data-act="leprev" data-id="${esc(e.id)}">結束預覽</button></div><h3>${esc(e.title || '（未命名）')}</h3><div class="le-b">${entryBodyHtml(e)}</div>${artFoot(e, at, k)}</article>`;
               return;
             }
             if (EDIT) {
@@ -2333,7 +2426,7 @@ ${body}
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${rich(e.body)}${mediaView(e, e.title)}${blocksView(e)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${entryBodyHtml(e)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
             }
           });
           if (one >= 0) {
@@ -2479,6 +2572,7 @@ ${body}
           }
           R();
           return false;
+          paintChrome($('#logl') || $('#app'));
         }
         /* 草稿／筆記：本機 localStorage + 私人專案 site-drafts 同步（同一套流程） */
         const DRAFT_REPO = 'site-drafts';
@@ -2919,8 +3013,20 @@ ${body}
         document.addEventListener('focusin', tipShow);
         document.addEventListener('click', () => (tipBox.hidden = true));
         addEventListener('scroll', () => (tipBox.hidden = true), true);
-        function iconizeButtons() {
-          document.querySelectorAll('button.btn:not([value]):not(.ib)').forEach((b) => {
+        /* 渲染時直接產出圖示按鈕 HTML（避免事後整頁掃描替換） */
+        function btnLabel(text) {
+          const hit = Object.prototype.hasOwnProperty.call(BTN_ICONS, text) && BTN_ICONS[text];
+          if (!hit) return esc(text);
+          return hit[0] + (hit[1] ? `<span>${hit[1]}</span>` : '');
+        }
+        function btnAttrs(text, extra) {
+          const hit = Object.prototype.hasOwnProperty.call(BTN_ICONS, text) && BTN_ICONS[text];
+          if (!hit) return extra || '';
+          return ` class="ib"${extra || ''} data-tip="${esc(text)}" aria-label="${esc(text)}"`;
+        }
+        function iconizeButtons(root) {
+          const scope = root && root.querySelectorAll ? root : document;
+          scope.querySelectorAll('button.btn:not([value]):not(.ib)').forEach((b) => {
             const text = b.textContent.trim(),
               hit = Object.prototype.hasOwnProperty.call(BTN_ICONS, text) && BTN_ICONS[text];
             if (!hit) return;
@@ -2931,12 +3037,27 @@ ${body}
             b.innerHTML = hit[0] + (hit[1] ? `<span>${hit[1]}</span>` : '');
           });
         }
-        new MutationObserver(() => {
-          iconizeButtons();
-          unifyIcons();
-          linkIcons();
-          paintLikes();
-          paintTop();
+        let iconPaintT = 0;
+        function paintChrome(root) {
+          clearTimeout(iconPaintT);
+          iconPaintT = setTimeout(() => {
+            iconizeButtons(root);
+            unifyIcons();
+            linkIcons();
+            paintLikes();
+            paintTop();
+          }, 16);
+        }
+        /* 僅在 #app 與 dock 變動時補圖示（對話框動態按鈕仍靠此） */
+        new MutationObserver((muts) => {
+          let need = false;
+          for (const m of muts) {
+            if (m.addedNodes && m.addedNodes.length) {
+              need = true;
+              break;
+            }
+          }
+          if (need) paintChrome();
         }).observe(document.documentElement, { childList: true, subtree: true });
         /* 檢視模式：full＝原本的文章；list＝縮圖清單。訪客的選擇存在自己的瀏覽器 */
         let logViewPref = 'list';
@@ -2991,6 +3112,40 @@ ${body}
                       : '',
             )
             .join('');
+        /* 站內與分享頁共用的文章正文（開頭 + 舊圖 + blocks） */
+        const entryBodyHtml = (e) => `${rich(e.body || '')}${mediaView(e, e.title || '')}${blocksView(e)}`;
+        /* 分享頁：路徑改相對、結構與站內一致 */
+        function entryBodyShare(e, q, rel, usable) {
+          const img = (u, alt) => (usable(u) ? `<img src="${q(rel(u))}" alt="${q(alt || e.title || '')}" loading="lazy">` : ''),
+            vidLinks = (list) =>
+              (list || [])
+                .filter((v) => typeof v === 'string' && /^https?:/.test(v))
+                .map((v) => `<p><a href="${q(v)}" rel="noopener">觀看影片</a></p>`)
+                .join(''),
+            mediaShare = (o, alt) => {
+              const imgs = o.imgs || [],
+                cap = (o.cap || '').trim(),
+                capHtml = cap ? `<figcaption class="img-cap">${q(cap)}</figcaption>` : '';
+              return (
+                vidLinks(o.vids) +
+                (imgs.length
+                  ? `<figure class="media-fig">${imgs.map((u, m) => img(u, alt || cap)).join('\n')}${capHtml}</figure>`
+                  : '')
+              );
+            },
+            blocks = (e.blocks || [])
+              .map((x) =>
+                x.t === 'hr'
+                  ? '<hr class="thr">'
+                  : x.t === 'img'
+                    ? mediaShare({ imgs: [x.src], cap: x.cap }, e.title)
+                    : x.t === 'media'
+                      ? mediaShare(x, e.title)
+                      : rich(x.text),
+              )
+              .join('\n');
+          return `${rich(e.body || '')}${mediaShare(e, e.title)}${blocks}`;
+        }
         /* 舊文章轉換：原本的圖片、影片放進第一個圖片框，順序和原本顯示的一樣 */
         function toBoxes(e) {
           const loose = (e.imgs || []).length || (e.vids || []).length;
@@ -3374,7 +3529,7 @@ ${body}
             act = ({ x, i }, k) => {
               const cls = k ? 'tb-a' : 'btn pri tb-cta',
                 ev = `data-ev="hero-${k + 1}"`;
-              if (x.inq && s.formUrl) return `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" ${ev}>${esc(x.text)}</a>`;
+              if (x.inq && hasFormEndpoint()) return `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" ${ev}>${esc(x.text)}</a>`;
               if (/^#\//.test(x.href)) return link(x.href, esc(x.text), ev, cls);
               return `<a class="${cls}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} ${ev}>${esc(x.text)}</a>`;
             },
@@ -3398,14 +3553,91 @@ ${body}
         }
         addEventListener('hashchange', () => setTimeout(paintTop));
         /* 送出表單：Google Apps Script 需要一般表單編碼，並回傳 {ok:true} */
-        async function postForm(fd) {
-          const url = S.site.formUrl;
-          if (!/^https:\/\/script\.google\.com\//.test(url))
-            return fetch(url, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-          const r = await fetch(url, { method: 'POST', body: new URLSearchParams(fd) }),
-            d = await r.json().catch(() => null);
-          return { ok: r.ok && !!d && d.ok === true };
+        async function postToEndpoint(url, fd) {
+          if (!url) return { ok: false, skip: true };
+          if (/^https:\/\/script\.google\.com\//.test(url)) {
+            const r = await fetch(url, { method: 'POST', body: new URLSearchParams(fd), redirect: 'follow' });
+            const d = await r.json().catch(() => null);
+            /* Apps Script 成功時回 {ok:true}；若被轉成 opaque 仍視為已送出 */
+            if (d && d.ok === true) return { ok: true };
+            if (r.type === 'opaque' || r.status === 0) return { ok: true };
+            return { ok: r.ok && (!d || d.ok !== false) };
+          }
+          const r = await fetch(url, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+          return { ok: r.ok };
         }
+        /* Email（Formspree／Web3Forms）與 Google 試算表可同時送 */
+        async function postForm(fd) {
+          const mail = (S.site.formUrl || '').trim(),
+            sheet = (S.site.sheetUrl || '').trim();
+          if (!mail && !sheet) return { ok: false };
+          const tasks = [];
+          if (mail) tasks.push(postToEndpoint(mail, fd));
+          if (sheet) tasks.push(postToEndpoint(sheet, fd));
+          const results = await Promise.all(tasks.map((p) => p.catch(() => ({ ok: false }))));
+          /* 至少一條通路成功即算成功；若只有試算表也算 */
+          return { ok: results.some((r) => r && r.ok) };
+        }
+        function hasFormEndpoint() { return !!(S.site && (S.site.formUrl || S.site.sheetUrl)); }
+        function sheetScriptTpl() {
+          return `/**
+ * 遊人工作室｜表單 → Google 試算表
+ * 用法：
+ * 1. 開一個新的 Google 試算表，第一列標題建議：
+ *    時間 | 類型 | 姓名 | Email | 公司 | 遊戲 | 類型 | 階段 | 需求 | 時程 | 補充 | 報價總額 | 報價明細 | 留言全文 | 來源網址
+ * 2. 擴充功能 → Apps Script，貼上本程式碼
+ * 3. 把下方 SPREADSHEET_ID 改成試算表網址裡 /d/ 與 /edit 之間的那串
+ * 4. 部署 → 新增部署 → 類型選「網頁應用程式」
+ *    - 執行身分：我
+ *    - 具有存取權的使用者：任何人
+ * 5. 部署後複製「網頁應用程式網址」，貼回網站「Google 試算表接收網址」
+ */
+var SPREADSHEET_ID = '請填試算表ID';
+var SHEET_NAME = ''; // 留空＝使用第一個工作表
+
+function doPost(e) {
+  try {
+    var p = (e && e.parameter) ? e.parameter : {};
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+    if (!sh) throw new Error('找不到工作表');
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(['時間','類型','姓名','Email','公司','遊戲','遊戲類型','開發階段','需求','希望時程','補充','報價總額','報價明細','留言全文','來源網址']);
+    }
+    sh.appendRow([
+      new Date(),
+      p.kind || '',
+      p.name || '',
+      p.email || '',
+      p.company || '',
+      p.game || '',
+      p.gtype || '',
+      p.stage || '',
+      p.need || '',
+      p.when || '',
+      p.extra || '',
+      p.total || '',
+      p.items || '',
+      p.message || '',
+      p.page || ''
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, service: 'gamerslab-form-sheet' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+`;
+        }
+
         function logPage(p, at) {
           (p.entries || []).forEach(toBoxes);
           deepShow(p);
@@ -3492,7 +3724,7 @@ ${body}
                 ? `<div class="hero">${heroVis()
                     .map(
                       ({ x, i }, k) =>
-                        x.inq && s.formUrl
+                        x.inq && hasFormEndpoint()
                           ? `<a class="btn hero-btn ${k ? '' : 'pri'}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}${isInq(x) ? ' <span class="ar">→</span>' : ''}</a>`
                           : `<a class="btn hero-btn ${k ? '' : 'pri'}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}${isInq(x) ? ' <span class="ar">→</span>' : ''}</a>`,
                     )
@@ -4049,7 +4281,7 @@ ${body}
               .join(''),
             off = c.lines.length ? '' : 'disabled';
           $('#cartsheet .sh-p').innerHTML =
-            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${S.site.formUrl ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}</div><div class="sh-acts"><button type="button" class="btn ${S.site.formUrl ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
+            `<div class="sh-h"><h3>報價試算單</h3><button type="button" class="x" data-act="cartclose" aria-label="關閉">✕</button></div><div class="sh-b">${body}${dl ? `<div class="sg"><div class="sg-t">折扣（符合條件才能使用）</div>${dl}</div>` : ''}</div><div class="sh-f"><div class="sl"><span>小計</span><b>${money(c.subtotal)}</b></div>${c.off ? `<div class="sl"><span>折扣</span><b>−${money(c.off)}</b></div>` : ''}<div class="sl tot"><span>預估總額</span><b>${money(c.total)}</b></div>${S.site.quoteNote ? `<p class="hint" style="margin:6px 0 10px">${esc(S.site.quoteNote)}</p>` : ''}<div class="row">${hasFormEndpoint() ? `<button type="button" class="btn pri" style="flex:1 1 100%" data-act="inquire" data-ev="cart-inquire" ${off}>洽詢合作</button>` : ''}</div><div class="sh-acts"><button type="button" class="btn ${hasFormEndpoint() ? '' : 'pri'}" data-act="cpdf" data-ev="cart-pdf" ${off}>下載報價單</button><button type="button" class="btn" data-act="ccopy" data-ev="cart-copy" ${off}>複製內容</button><button type="button" class="btn dg" data-act="cclear" ${off}>清空</button></div></div>`;
         }
         /* 面板開啟時：背景設為 inert（鍵盤與讀屏軟體進不去）、焦點移進面板；關閉後還給原本的按鈕 */
         let lastFocus = null;
@@ -4358,7 +4590,7 @@ ${body}
             .map((x, i) => ({ x, i }))
             .filter(({ x }) => {
               const m = !x.inq && /^#\/p\/([\w-]+)$/.exec(x.href || '');
-              return x.text && ((x.inq && s.formUrl) || x.href) && !(m && !pageOf(m[1]));
+              return x.text && ((x.inq && hasFormEndpoint()) || x.href) && !(m && !pageOf(m[1]));
             });
         }
         function heroDlg(k) {
@@ -4714,10 +4946,26 @@ ${inqQuoteHtml()}
           if (!v.name || !v.email) return toast('請填寫姓名與 Email');
           const total = inqC().total,
             subject = `【${inqQuick() ? '洽詢' : '報價洽詢'}】${v.game || v.name}｜${inqQuick() ? inqC().lines[0].name + '｜' : '預估 '}${m0(total)}`;
+          out.append('kind', 'inquiry');
           out.append('name', v.name);
           out.append('email', v.email);
+          out.append('company', v.company || '');
+          out.append('game', v.game || '');
+          out.append('gtype', v.gtype || '');
+          out.append('stage', v.stage || '');
+          out.append('need', v.need || '');
+          out.append('when', v.when || '');
+          out.append('extra', v.extra || '');
+          out.append('total', m0(total));
+          out.append(
+            'items',
+            inqC()
+              .lines.map((l) => l.name + (l.qty > 1 ? ' ×' + l.qty : '') + ' ' + m0(l.price * (l.qty || 1)))
+              .join('；'),
+          );
           out.append('_subject', subject);
           out.append('message', inqMessage(v));
+          out.append('page', location.href);
           if (S.site.formKey) {
             out.append('access_key', S.site.formKey);
             out.append('subject', subject);
@@ -4726,8 +4974,6 @@ ${inqQuoteHtml()}
           btn.disabled = true;
           btn.textContent = '送出中…';
           try {
-            out.append('game', v.game || '');
-              out.append('total', m0(total));
               const r = await postForm(out);
             if (!r.ok) throw new Error();
             ev('inquiry-sent');
@@ -4942,23 +5188,9 @@ ${inqQuoteHtml()}
         };
         function paintPreviewBar() {
           let bar = $('#preview-bar');
-          if (!GHc || EDIT) {
-            if (bar) bar.remove();
-            document.body.classList.remove('has-preview-bar');
-            return;
-          }
-          if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'preview-bar';
-            bar.className = 'preview-bar';
-            bar.setAttribute('role', 'status');
-            document.body.appendChild(bar);
-          }
-          document.body.classList.add('has-preview-bar');
-          bar.innerHTML =
-            '<span>目前是<strong>訪客預覽</strong>：看到的會是訪客畫面，編輯控件已隱藏。' +
-            (DIRTY ? '你有尚未上傳的修改，預覽已包含本機內容。' : '') +
-            '</span><button type="button" class="btn sm pri" data-act="mode">繼續編輯</button>';
+          /* 預覽狀態只顯示在底部 dock，不再佔用頂部提示列 */
+          if (bar) bar.remove();
+          document.body.classList.remove('has-preview-bar');
         }
         function dock() {
           const d = $('.dock');
@@ -5719,7 +5951,7 @@ ${inqQuoteHtml()}
           heroinq: (b, e, i) => {
             e.preventDefault();
             const h = S.site.heroBtns[+b.dataset.k];
-            if (!h || !S.site.formUrl) return;
+            if (!h || !hasFormEndpoint()) return;
             if (h.inq && h.inq.sid && quickCalc(h.inq)) {
               INQ_PRE = h.inq;
               openInq();
@@ -5837,6 +6069,32 @@ ${inqQuoteHtml()}
           },
           hero: (b, e, i) => {
             heroManageDlg();
+          },
+          sheetcopy: (b, e, i) => {
+            const t = sheetScriptTpl();
+            navigator.clipboard.writeText(t).then(
+              () => toast('已複製 Apps Script 範本，請到 Google 試算表 → 擴充功能 → Apps Script 貼上'),
+              () => {
+                prompt('請手動複製以下程式碼', t);
+              },
+            );
+          },
+          sheethelp: (b, e, i) => {
+            modal(
+              'Google 試算表串接步驟',
+              `<ol style="margin:0;padding-left:1.2em;line-height:1.7">
+<li>新建一個 Google 試算表（可命名「客戶洽詢」）。</li>
+<li>選單「擴充功能」→「Apps Script」，刪掉預設內容後按「複製 Apps Script 範本」貼上。</li>
+<li>把程式裡的 <code>SPREADSHEET_ID</code> 改成試算表網址中 <code>/d/</code> 與 <code>/edit</code> 之間的 ID。</li>
+<li>右上角「部署」→「新增部署」→ 類型選「網頁應用程式」；執行身分「我」、存取權「任何人」。</li>
+<li>部署後複製網頁應用程式網址（通常含 <code>/macros/s/…/exec</code>）。</li>
+<li>回到本站「網站與按鈕特效設定」，貼到「Google 試算表接收網址」並儲存、上傳。</li>
+<li>可與 Formspree／Web3Forms 同時使用：Email 通知 + 試算表存檔。</li>
+</ol>
+<p class="hint">試算表欄位會自動寫入：時間、類型（inquiry／message）、姓名、Email、公司、遊戲、需求、報價等。</p>`,
+              '知道了',
+              () => {},
+            );
           },
           site: (b, e, i) => {
             siteDlg();
@@ -6358,6 +6616,9 @@ ${inqQuoteHtml()}
           btn.disabled = true;
           btn.textContent = '寄出中…';
           try {
+            d.append('kind', 'message');
+            d.append('page', location.href);
+            if (!d.get('message') && d.get('text')) d.append('message', d.get('text'));
             const r = await postForm(d);
             if (!r.ok) throw new Error();
             f.reset();
@@ -6666,14 +6927,27 @@ function siteDlg() {
             `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
 <div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
 <p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
- <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
- <div class="fl">進站／捲動互動<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 區塊隨捲動依序浮現（尊重「減少動態」設定）</label><p class="hint" style="margin:6px 0 0">開啟後，服務卡片、文章、布告欄等進入視窗時會淡入上移。之後若要進階特效，可再擴充同一套觀察器。</p></div>
+ <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕與標籤</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}
+</div>
+ <div class="fl">卡片懸浮特效（可多選）<div class="pick">${HOVER_FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-hfx="${k}" ${(s.hoverFx || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+${fl('懸浮特效套用範圍', `<select name="hoverFxScope"><option value="cards" ${(s.hoverFxScope || 'cards') === 'cards' ? 'selected' : ''}>服務卡片</option><option value="log" ${s.hoverFxScope === 'log' ? 'selected' : ''}>專欄文章卡片</option><option value="all" ${s.hoverFxScope === 'all' ? 'selected' : ''}>卡片＋文章</option></select>`)}
+</div>
+ <div class="fl">捲動浮現<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 開啟區塊隨捲動浮現</label>
+${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
+<p class="hint" style="margin:6px 0 0">系統設為「減少動態效果」時不會播放。</p></div>
+ <div class="fl">氛圍特效${fl('背景氛圍', `<select name="ambientFx"><option value="none" ${!s.ambientFx || s.ambientFx === 'none' ? 'selected' : ''}>無</option><option value="grain" ${s.ambientFx === 'grain' ? 'selected' : ''}>輕微顆粒質感</option><option value="softglow" ${s.ambientFx === 'softglow' ? 'selected' : ''}>柔和光暈</option></select>`)}<p class="hint" style="margin:6px 0 0">全站背景層，不影響操作。</p></div>
   <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
 ${fl('圖片存放方式', `<select name="imgStore" style="width:100%"><option value="files" ${s.imgStore === 'inline' ? '' : 'selected'}>存成檔案，放在 images/ 資料夾（建議，網站載入較快）</option><option value="inline" ${s.imgStore === 'inline' ? 'selected' : ''}>直接存在 data.json（圖片多了會變慢）</option></select>${(() => {
             const st = inlineImgStats();
             return `<p class="hint" style="margin:6px 0 0">${st.n ? `目前有 ${st.n} 張圖片直接存在 data.json（約 ${st.kb} KB）。選擇「存成檔案」時，下次按「上傳到 GitHub」會自動搬進 images/ 資料夾。` : '目前沒有內嵌在 data.json 的圖片。'}</p>`;
           })()}`)}
-${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${s.introFx === 'fade' ? '' : 'selected'}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">訪客每次打開網站時播放一次；儲存並上傳後，重新整理頁面就能看到。系統設為「減少動態效果」的裝置不會播放。</p>`)}${fl('留言接收網址（Formspree 或 Web3Forms 的網址；留空則不顯示留言表單）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
+${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${!s.introFx || s.introFx === 'none' ? 'selected' : ''}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option><option value="rise" ${s.introFx === 'rise' ? 'selected' : ''}>上浮淡入</option><option value="stagger" ${s.introFx === 'stagger' ? 'selected' : ''}>區塊依序浮現</option><option value="type" ${s.introFx === 'type' ? 'selected' : ''}>標題打字機</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">僅在進入網站（或換分頁路徑）時播放一次；同頁展開布告欄、切分類不會重播。打字機作用於橫幅標題與副標。系統「減少動態」時不播放。</p>`)}${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
+${fl('Google 試算表接收網址（Apps Script 網頁應用程式網址）', inp('sheetUrl', s.sheetUrl, 'https://script.google.com/macros/s/…/exec'))}
+<p class="hint" style="margin:-4px 0 8px">客戶送出的洽詢／留言會寫入你的試算表（可與 Email 同時啟用）。請先依下方步驟部署腳本，再把網址貼在這裡。</p>
+<div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button type="button" class="btn sm" data-act="sheetcopy">複製 Apps Script 範本</button><button type="button" class="btn sm" data-act="sheethelp">設定步驟</button></div>
+${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
  ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
             '儲存',
             (d) => {
@@ -6681,6 +6955,12 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
               s.scrollReveal = $('[name=scrollReveal]', d).checked;
+              s.btnFxScope = v('btnFxScope') || 'all';
+              s.revealStyle = v('revealStyle') || 'rise';
+              s.revealScope = v('revealScope') || 'all';
+              s.hoverFx = $$('[data-hfx]:checked', d).map((x) => x.dataset.hfx);
+              s.hoverFxScope = v('hoverFxScope') || 'cards';
+              s.ambientFx = v('ambientFx') || 'none';
               S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
             s.showPn = !!v('showPn');
@@ -6691,10 +6971,11 @@ s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               s.seoDesc = v('seoDesc');
               s.seoImage = v('seoImage');
               s.imgStore = v('imgStore') === 'inline' ? 'inline' : 'files';
-              s.introFx = v('introFx') === 'fade' ? 'fade' : 'none';
+              s.introFx = ['fade', 'rise', 'stagger', 'type'].includes(v('introFx')) ? v('introFx') : 'none';
               s.introMs = +v('introMs') || 800;
               s.formUrl = v('formUrl');
               s.formKey = v('formKey');
+              s.sheetUrl = v('sheetUrl');
               s.msgOk = v('msgOk') || '留言已送出，謝謝你！';
               const lines = (n) =>
                 $(`[name=${n}]`, d)
