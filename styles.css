@@ -4528,48 +4528,65 @@
         white-space: nowrap;
       }
     
-      /* 手機編輯：文章預設收合 */
+      /* 編輯模式：文章／草稿預設收合，點標題再展開 */
       .le-fold {
         display: none;
       }
-      @media (max-width: 999px) {
-        body.is-edit article.le > .le-fold {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 10px;
-          width: 100%;
-          min-height: 48px;
-          padding: 8px 4px;
-          border: 0;
-          background: transparent;
-          color: inherit;
-          font: inherit;
-          text-align: left;
-          cursor: pointer;
-          scroll-margin-top: 110px;
-        }
-        .le-fold b {
-          min-width: 0;
-          overflow-wrap: anywhere;
-        }
-        .le-fold small {
-          flex: none;
-          color: var(--mut);
-        }
-        body.is-edit article.le.open > .le-fold {
-          border-bottom: 1px solid var(--line);
-          margin-bottom: 10px;
-          color: var(--ac);
-        }
-        /* 收合時只留標題列與勾選框（批次操作仍可用） */
-        body.is-edit article.le:has(> .le-fold):not(.open) > :not(.le-fold):not(.row),
-        body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck) {
-          display: none !important;
-        }
-        body.is-edit article.le:has(> .le-fold):not(.open) > .row {
-          margin-bottom: 0 !important;
-        }
+      body.is-edit article.le > .le-fold {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        background: color-mix(in srgb, var(--soft) 55%, var(--card));
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        scroll-margin-top: 110px;
+      }
+      body.is-edit article.le > .le-fold:hover {
+        border-color: var(--ac);
+      }
+      .le-fold b {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-weight: 700;
+      }
+      .le-fold small {
+        flex: none;
+        color: var(--mut);
+        font-size: var(--fs-sm);
+      }
+      body.is-edit article.le.open > .le-fold {
+        border-color: var(--ac);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        margin-bottom: 0;
+        color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 10%, var(--card));
+      }
+      /* 收合時只留標題列與勾選框（批次操作仍可用） */
+      body.is-edit article.le:has(> .le-fold):not(.open) > :not(.le-fold):not(.row),
+      body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck) {
+        display: none !important;
+      }
+      body.is-edit article.le:has(> .le-fold):not(.open) > .row {
+        margin: 6px 0 0 !important;
+        padding-left: 4px;
+      }
+      body.is-edit article.le.open {
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        padding: 0 12px 12px;
+        background: var(--card);
+      }
+      body.is-edit article.le.le-draft.open {
+        border-style: dashed;
       }
     
       .thpick {
@@ -4923,4 +4940,36 @@ body.has-preview-bar .dhead {
 }
 .dock .dock-st {
   white-space: nowrap;
+}
+
+
+/* 首頁服務搜尋 */
+.svc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.svc-search {
+  flex: 1 1 220px;
+  min-width: min(100%, 220px);
+  max-width: 360px;
+}
+.svc-search input {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

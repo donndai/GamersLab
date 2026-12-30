@@ -21,7 +21,8 @@
           LAST_TOUCH = 0, /* 本機自動存檔時間 */
           LAST_DRAFT = 0, /* 草稿自動存檔時間 */
           view = 'card',
-          flt = '';
+          flt = '',
+          svcQ = ''; /* 首頁服務關鍵字搜尋 */
 
         const LK = () => {
           const t = S.site.noticeSecs[ntab];
@@ -764,12 +765,106 @@ ${vids}
 `;
         }
         /* sitemap.xml：保留原有網址，文章頁的部分整批換新 */
-        function sitemapXml(old, list) {
+        
+        function serviceShareable() {
+          return (S.items || []).filter((i) => i.status !== 'hidden' && /^[\w-]+$/.test(i.id) && (i.title || '').trim());
+        }
+        function serviceShareHtml(i) {
+          const q = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+            base = siteBase(),
+            url = base + 'share/s-' + i.id + '.html',
+            brand = S.site.brand || S.site.title || '',
+            head = i.title || '服務',
+            title = head + (brand ? '｜' + brand : ''),
+            desc = String(i.sub || i.intro || i.price || '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 90),
+            usable = (u) => u && !String(u).startsWith('data:'),
+            rel = (u) => (/^https?:/.test(u) ? u : '../' + u),
+            pic = [i.cover, ...((i.sections || []).flatMap((s) => s.imgs || []))].find(usable) || '',
+            image = /^https?:/.test(pic) ? pic : base + (pic || 'og-image.jpg'),
+            body = (i.sections || [])
+              .map((s) => {
+                const imgs = (s.imgs || [])
+                  .filter(usable)
+                  .map((u) => `<img src="${q(rel(u))}" alt="${q(s.h || head)}" loading="lazy">`)
+                  .join('\n');
+                return `<section><h2>${q(s.h || '')}</h2>${rich(s.body || '')}${imgs}</section>`;
+              })
+              .join('\n'),
+            ld = JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: head,
+              description: desc,
+              provider: { '@type': 'Organization', name: brand },
+              url,
+              image,
+            }).replace(/</g, '\\u003c');
+          return `<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${q(title)}</title>
+<meta name="description" content="${q(desc)}">
+<link rel="canonical" href="${q(url)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${q(title)}">
+<meta property="og:description" content="${q(desc)}">
+<meta property="og:url" content="${q(url)}">
+<meta property="og:image" content="${q(image)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${q(title)}">
+<meta name="twitter:description" content="${q(desc)}">
+<meta name="twitter:image" content="${q(image)}">
+<script type="application/ld+json">${ld}</script>
+<style>
+body{margin:0;font:16px/1.7 system-ui,sans-serif;color:#222;background:#f8f4eb}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.6rem;margin:0 0 8px}
+.sub{color:#5c6a75;margin:0 0 18px}
+section{margin:22px 0;padding-top:12px;border-top:1px solid #cbd6dc}
+img{max-width:100%;height:auto;border-radius:6px}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid #cbd6dc;font-size:14px}
+a{color:#3a678e}
+</style>
+<main>
+<p><a href="../">← ${q(brand || '回到網站')}</a></p>
+<article>
+<h1>${q(head)}</h1>
+${i.sub ? `<p class="sub">${q(i.sub)}</p>` : ''}
+${i.intro ? rich(i.intro) : ''}
+${i.time || i.price ? `<p class="sub">${q([i.time, i.price].filter(Boolean).join(' · '))}</p>` : ''}
+${body}
+</article>
+<footer><a href="../#/s/${q(i.id)}">在網站中查看此服務</a></footer>
+</main>
+`;
+        }
+        function sitemapXml(old, articles, services) {
           const base = siteBase(),
             keep = (old.match(/<url>[\s\S]*?<\/url>/g) || []).filter((u) => !u.includes('/share/'));
-          if (!keep.length) keep.push(`<url>\n    <loc>${base}</loc>\n  </url>`);
-          const added = list.map(({ e }) => `<url>\n    <loc>${base}share/${e.id}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.date) ? `\n    <lastmod>${e.date}</lastmod>` : ''}\n  </url>`);
-          return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ${[...keep, ...added].join('\n  ')}\n</urlset>\n`;
+          if (!keep.length) keep.push(`<url>
+    <loc>${base}</loc>
+  </url>`);
+          const art = (articles || []).map(
+              ({ e }) =>
+                `<url>
+    <loc>${base}share/${e.id}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.date) ? `
+    <lastmod>${e.date}</lastmod>` : ''}
+  </url>`,
+            ),
+            svc = (services || []).map(
+              (i) => `<url>
+    <loc>${base}share/s-${i.id}.html</loc>
+  </url>`,
+            );
+          return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  ${[...keep, ...art, ...svc].join('\n  ')}
+</urlset>
+`;
         }
         async function gitSha(text) {
           const body = new TextEncoder().encode(text),
@@ -787,16 +882,15 @@ ${vids}
             all = await gh(`/git/trees/${head.tree.sha}?recursive=1`),
             old = new Map((all.tree || []).filter((t) => t.type === 'blob' && /^share\/[\w-]+\.html$/.test(t.path)).map((t) => [t.path, t.sha])),
             tree = [];
-          for (const x of shareable()) {
-            const path = `share/${x.e.id}.html`,
-              content = shareHtml(x);
-            if (old.get(path) !== (await gitSha(content))) tree.push({ path, mode: '100644', type: 'blob', content });
-            old.delete(path);
+          const pages = [...shareable().map((x) => ({ path: `share/${x.e.id}.html`, content: shareHtml(x) })), ...serviceShareable().map((i) => ({ path: `share/s-${i.id}.html`, content: serviceShareHtml(i) }))];
+          for (const x of pages) {
+            if (old.get(x.path) !== (await gitSha(x.content))) tree.push({ path: x.path, mode: '100644', type: 'blob', content: x.content });
+            old.delete(x.path);
           }
           old.forEach((_, path) => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
           const map = (all.tree || []).find((t) => t.path === 'sitemap.xml'),
             mapOld = map ? undr64((await gh(`/git/blobs/${map.sha}`)).content) : '',
-            mapNew = sitemapXml(mapOld, shareable());
+            mapNew = sitemapXml(mapOld, shareable(), serviceShareable());
           if (!map || map.sha !== (await gitSha(mapNew))) tree.push({ path: 'sitemap.xml', mode: '100644', type: 'blob', content: mapNew });
           if (!tree.length) return;
           const nt = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) }),
@@ -1881,14 +1975,38 @@ ${vids}
             sub = route() || routePage();
           m('og:title', document.title, true);
           m('twitter:title', document.title);
-          if (!sub) {
-            m('description', st.seoDesc);
-            m('og:description', st.seoDesc, true);
-            m('twitter:description', st.seoDesc);
+          let desc = st.seoDesc || '',
+            image = st.seoImage || '',
+            canon = base;
+          const sid = route(),
+            it = sid && itemOf(sid),
+            pid = routePage(),
+            pg = pid && pageOf(pid),
+            eid = deepId(),
+            en = pg && eid && (pg.entries || []).find((x) => x.id === eid);
+          if (it) {
+            desc = String(it.sub || it.intro || desc)
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 120);
+            if (it.cover && !String(it.cover).startsWith('data:')) image = /^https?:/.test(it.cover) ? it.cover : base.replace(/\/?$/, '/') + it.cover.replace(/^\//, '');
+            canon = base.replace(/\/?$/, '/') + 'share/s-' + it.id + '.html';
+          } else if (en) {
+            desc = plainTxt(txtOf(en)).replace(/\s+/g, ' ').trim().slice(0, 120) || desc;
+            const th = thumbOf(en);
+            if (th && !String(th).startsWith('data:')) image = /^https?:/.test(th) ? th : base.replace(/\/?$/, '/') + th.replace(/^\//, '');
+            if ((S.site.shared || []).includes(en.id)) canon = base.replace(/\/?$/, '/') + 'share/' + en.id + '.html';
+          } else if (!sub) {
+            desc = st.seoDesc || desc;
           }
-          if (st.seoImage) {
-            m('og:image', st.seoImage, true);
-            m('twitter:image', st.seoImage);
+          if (desc) {
+            m('description', desc);
+            m('og:description', desc, true);
+            m('twitter:description', desc);
+          }
+          if (image) {
+            m('og:image', image, true);
+            m('twitter:image', image);
           }
           let cn = document.head.querySelector('link[rel="canonical"]');
           if (!cn) {
@@ -1896,8 +2014,8 @@ ${vids}
             cn.rel = 'canonical';
             document.head.appendChild(cn);
           }
-          cn.href = base;
-          m('og:url', base, true);
+          cn.href = canon;
+          m('og:url', canon, true);
           let ld = document.getElementById('ld-org');
           if (!ld) {
             ld = document.createElement('script');
@@ -2548,8 +2666,10 @@ ${vids}
             list = draftsAll().filter((d) => d.page === p.id && !d.del && !posted.has(d.id));
           return list
             .map((d) => {
-              const at = `data-dr="${esc(d.id)}"`;
-              return `<article class="le le-draft"><p class="hint">草稿（${d.s && d.s === d.t ? '已同步到雲端' : '有修改尚未同步'}）</p><div class="row" style="flex-wrap:wrap"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期" style="max-width:170px">${wc(d.body)}<select ${at} data-f="cat" aria-label="草稿分類" style="max-width:200px"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%;margin-top:8px"><textarea ${at} data-f="body" rows="8" placeholder="文章內容（「- 」開頭會變成項目符號）" aria-label="草稿內容" style="width:100%;margin-top:8px">${esc(d.body)}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></article>`;
+              const at = `data-dr="${esc(d.id)}"`,
+                open = leOpen === d.id || leOpen === 'draft:' + d.id;
+              if (!d.blocks) d.blocks = [];
+              return `<article class="le le-draft ${open ? 'open' : ''}" data-dr="${esc(d.id)}"><button type="button" class="le-fold" data-act="lefold" data-id="draft:${esc(d.id)}" aria-expanded="${open}"><b>${esc(d.title || '（未命名草稿）')}</b><small>草稿${d.s && d.s === d.t ? ' · 已同步' : ' · 未同步'}</small></button><p class="hint">草稿（${d.s && d.s === d.t ? '已同步到雲端' : '有修改尚未同步'}）</p><div class="row" style="flex-wrap:wrap"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期" style="max-width:170px">${wc(txtOf(d))}<select ${at} data-f="cat" aria-label="草稿分類" style="max-width:200px"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%;margin-top:8px"><textarea ${at} data-f="body" rows="6" placeholder="文章開頭（可再加文字框／圖片框）" aria-label="草稿內容" style="width:100%;margin-top:8px">${esc(d.body)}</textarea>${blocksEdit(d, 'd', d.id)}<div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></article>`;
             })
             .join('');
         }
@@ -2797,28 +2917,49 @@ ${vids}
           return box;
         };
         function blocksEdit(e, at, k) {
-          const at2 = `data-pk="${at}" data-k="${k}"`,
+          /* at === 'd' 時 k 為草稿 id，其餘為分頁索引 + 文章索引 */
+          const isDr = at === 'd',
+            at2 = isDr ? `data-dr="${esc(k)}"` : `data-pk="${at}" data-k="${k}"`,
+            mown = isDr ? `bd${k}` : `b${at}.${k}`,
             rows = (e.blocks || [])
               .map(
                 (b, n) =>
-                  `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="b${at}.${k}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${b.t === 'media' ? '圖片框' : '文字框'}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < e.blocks.length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${
+                  `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="${mown}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${b.t === 'media' ? '圖片框' : '文字框'}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < (e.blocks || []).length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${
                     b.t === 'media'
-                      ? `${mediaEdit(b, `b${at}.${k}`, n, e.title)}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${mediaBtns(`b${at}.${k}`, n)}</div>`
-                      : `<textarea data-bk="${n}" ${at2} rows="4" placeholder="段落文字（「- 」開頭會變成項目符號）" aria-label="段落文字">${esc(b.text)}</textarea>`
+                      ? mediaEdit(b, mown, n, e.title || '')
+                      : `<textarea data-bk="${n}" ${at2} rows="5" placeholder="段落文字（「- 」開頭會變成項目符號）" aria-label="段落文字">${esc(b.text || '')}</textarea>`
                   }</div>`,
               )
               .join('');
           return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button></div></div>`;
         }
+        let DRAFT_CTX = null; /* entryAt 若指向草稿，afterEntryEdit 用來存回同一份列表 */
         const entryAt = (el) => {
+          if (!el || !el.dataset) return null;
+          DRAFT_CTX = null;
+          if (el.dataset.dr) {
+            const list = draftsAll(),
+              d = list.find((x) => x.id === el.dataset.dr);
+            if (d) DRAFT_CTX = { list, d };
+            return d || null;
+          }
           const pg = S.site.pages[+el.dataset.pk];
           return pg && pg.entries[+el.dataset.k];
         };
+        function afterEntryEdit(pg) {
+          if (DRAFT_CTX) {
+            DRAFT_CTX.d.t = Date.now();
+            draftsSave(DRAFT_CTX.list);
+            softLog(pg || pageOf(DRAFT_CTX.d.page));
+            return;
+          }
+          touch();
+          softLog(pg);
+        }
         function blockShift(en, from, to) {
           if (!en || from === to || to < 0 || to >= en.blocks.length) return;
           en.blocks.splice(to, 0, ...en.blocks.splice(from, 1));
-          touch();
-          softLog();
+          afterEntryEdit();
         }
         document.addEventListener('input', (ev) => {
           const t = ev.target;
@@ -2826,7 +2967,7 @@ ${vids}
           const en = entryAt(t);
           if (!en) return;
           en.blocks[+t.dataset.bk].text = t.value;
-          touch();
+          afterEntryEdit();
         });
         /* 段落拖曳：用自己的資料類型，避免和圖片上傳的拖放混在一起 */
         let bkFrom = null;
@@ -2840,7 +2981,10 @@ ${vids}
         });
         const bkTarget = (ev) => {
           const to = bkFrom && ev.target.closest && ev.target.closest('.bk');
-          return to && to.dataset.pk === bkFrom.dataset.pk && to.dataset.k === bkFrom.dataset.k ? to : null;
+          if (!to || !bkFrom) return null;
+          if (bkFrom.dataset.dr || to.dataset.dr)
+            return to.dataset.dr && to.dataset.dr === bkFrom.dataset.dr ? to : null;
+          return to.dataset.pk === bkFrom.dataset.pk && to.dataset.k === bkFrom.dataset.k ? to : null;
         };
         ['dragover', 'drop'].forEach((type) =>
           document.addEventListener(
@@ -3189,7 +3333,18 @@ ${vids}
             at = Math.min(ntab, Math.max(ns.length - 1, 0)),
             cur = ns[at],
             nb = s.noticeBox || {},
-            list = S.items.filter((i) => (EDIT || i.status !== 'hidden') && (!flt || i.tags.includes(flt)));
+            list = S.items.filter((i) => {
+              if (!EDIT && i.status === 'hidden') return false;
+              if (flt && !(i.tags || []).includes(flt)) return false;
+              const q = (svcQ || '').trim().toLowerCase();
+              if (!q) return true;
+              const words = q.split(/\s+/).filter(Boolean),
+                tagNames = (i.tags || [])
+                  .map((id) => ((S.tags || []).find((t) => t.id === id) || {}).name || '')
+                  .join(' '),
+                hay = `${i.title || ''} ${i.sub || ''} ${i.intro || ''} ${i.price || ''} ${i.time || ''} ${tagNames}`.toLowerCase();
+              return words.every((w) => hay.includes(w));
+            });
           const cl = (cur && cur.links) || [],
             hb = s.heroBtns || (s.heroBtns = []),
             boardOn = EDIT || ns.some((x) => x.tab || x.h || x.body || (x.sections && x.sections.length) || x.links.length),
@@ -3260,14 +3415,16 @@ ${vids}
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${latestPosts()}
           ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
  </div>
- ${S.tags.length ? `<div class="fchips"><button data-act="flt" data-id="" class="${!flt ? 'on' : ''}">全部</button>${S.tags.map((t) => `<button data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}">${esc(t.name)}</button>`).join('')}</div>` : ''}
+ <div class="svc-tools"><label class="svc-search"><span class="sr-only">搜尋服務</span><input id="svcq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋服務（名稱、說明…）" aria-label="搜尋服務" value="${esc(svcQ)}"></label>
+ ${S.tags.length ? `<div class="fchips" role="group" aria-label="服務分類"><button type="button" data-act="flt" data-id="" class="${!flt ? 'on' : ''}" aria-pressed="${!flt}">全部</button>${S.tags.map((t) => `<button type="button" data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}" aria-pressed="${flt === t.id}">${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
+ ${!list.length && (svcQ || flt) ? `<p class="empty" role="status">沒有符合「${esc(svcQ || ((S.tags.find((t) => t.id === flt) || {}).name || ''))}」的服務</p>` : ''}
  ${body}
  ${qbar}
  </div></section>${games()}${reviews()}${faqMsg()}${footer()}`;
@@ -3369,6 +3526,18 @@ ${vids}
             return it && it.sections[k];
           }
           if (own[0] === 'b') {
+            if (own[1] === 'd') {
+              /* bd{draftId}：草稿的圖片框（沿用 DRAFT_CTX，避免 async 選圖後改到過期物件） */
+              const id = own.slice(2);
+              if (!DRAFT_CTX || !DRAFT_CTX.list || !DRAFT_CTX.list.some((x) => x.id === id)) {
+                const list = draftsAll(),
+                  d0 = list.find((x) => x.id === id);
+                if (d0) DRAFT_CTX = { list, d: d0 };
+              }
+              const d = DRAFT_CTX && DRAFT_CTX.list.find((x) => x.id === id);
+              if (d) DRAFT_CTX.d = d;
+              return d && (d.blocks || [])[k];
+            }
             const [pi, ei] = own.slice(1).split('.').map(Number),
               en = S.site.pages[pi] && S.site.pages[pi].entries[ei];
             return en && (en.blocks || [])[k];
@@ -3743,15 +3912,51 @@ ${vids}
         /* 面板開啟時：背景設為 inert（鍵盤與讀屏軟體進不去）、焦點移進面板；關閉後還給原本的按鈕 */
         let lastFocus = null;
         const INERT_SEL = ['#app', '#mbar', '#mdock', '#cartfab'];
+        let a11yPanel = null,
+          a11yTrap = null;
+        function a11yFocusables(panel) {
+          return $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', panel).filter(
+            (el) => el.offsetParent !== null || el === panel,
+          );
+        }
         function a11yOpen(panel) {
           if (!lastFocus) lastFocus = document.activeElement;
           INERT_SEL.forEach((q) => $$(q).forEach((e) => e.setAttribute('inert', '')));
+          a11yPanel = panel || null;
+          if (a11yTrap) {
+            document.removeEventListener('keydown', a11yTrap, true);
+            a11yTrap = null;
+          }
           if (panel) {
             panel.setAttribute('tabindex', '-1');
             panel.focus({ preventScroll: true });
+            a11yTrap = (e) => {
+              if (e.key !== 'Tab' || !a11yPanel) return;
+              const list = a11yFocusables(a11yPanel);
+              if (!list.length) {
+                e.preventDefault();
+                a11yPanel.focus({ preventScroll: true });
+                return;
+              }
+              const first = list[0],
+                last = list[list.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            };
+            document.addEventListener('keydown', a11yTrap, true);
           }
         }
         function a11yClose() {
+          if (a11yTrap) {
+            document.removeEventListener('keydown', a11yTrap, true);
+            a11yTrap = null;
+          }
+          a11yPanel = null;
           INERT_SEL.forEach((q) => $$(q).forEach((e) => e.removeAttribute('inert')));
           const f = lastFocus;
           lastFocus = null;
@@ -3900,8 +4105,25 @@ ${vids}
             if (lp) logRefresh(lp);
           } else if (EDIT && e.target.dataset && (e.target.dataset.vid !== undefined || e.target.dataset.led === 'date')) softLog();
         });
-        let logQT = 0;
+        let logQT = 0,
+          svcQT = 0;
         document.addEventListener('input', (e) => {
+          if (e.target.id === 'svcq') {
+            clearTimeout(svcQT);
+            svcQT = setTimeout(() => {
+              svcQ = e.target.value;
+              const keep = e.target.selectionStart;
+              R();
+              const el = $('#svcq');
+              if (el) {
+                el.focus();
+                try {
+                  el.setSelectionRange(keep, keep);
+                } catch (x) {}
+              }
+            }, 180);
+            return;
+          }
           if (e.target.id !== 'logq') return;
           const p = pageOf(routePage());
           if (!p) return;
@@ -4980,14 +5202,17 @@ ${inqQuoteHtml()}
             b.setAttribute('aria-pressed', 'true');
             paintLikes();
           },
-          lefold: (b, e, i) => {
-            /* 手機編輯：一次只展開一篇；只切換樣式，不重畫 */
+                    lefold: (b, e, i) => {
+            /* 編輯模式：一次只展開一篇，預設收合 */
             leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
             $$('article.le > .le-fold').forEach((h) => {
-              const on = h.dataset.id === leOpen;
-              h.parentElement.classList.toggle('open', on);
+              const on = h.dataset.id === leOpen,
+                art = h.parentElement,
+                titleEl = art.querySelector('[data-ed="let"]') || art.querySelector('input[data-f="title"]');
+              art.classList.toggle('open', on);
               h.setAttribute('aria-expanded', on);
-              h.querySelector('b').textContent = h.parentElement.querySelector('[data-ed="let"]').textContent.trim() || '（未命名）';
+              const t = titleEl ? (titleEl.value !== undefined ? titleEl.value : titleEl.textContent).trim() : '';
+              h.querySelector('b').textContent = t || (String(h.dataset.id || '').indexOf('draft:') === 0 ? '（未命名草稿）' : '（未命名）');
             });
             if (leOpen) b.scrollIntoView({ block: 'start' });
           },
@@ -5038,7 +5263,8 @@ ${inqQuoteHtml()}
           dradd: (b, e, i) => {
             const pg = S.site.pages[+b.dataset.pk];
             const id = uid();
-            if (pg && draftsSave([{ id, page: pg.id, date: todayISO(), title: '', body: '', cat: '', t: Date.now() }, ...draftsAll()])) {
+            if (pg && draftsSave([{ id, page: pg.id, date: todayISO(), title: '', body: '', cat: '', blocks: [], t: Date.now() }, ...draftsAll()])) {
+              leOpen = 'draft:' + id;
               softLog(pg);
               const el = document.querySelector(`input[data-dr="${id}"][data-f="title"]`);
               if (el) el.focus();
@@ -5510,8 +5736,17 @@ ${inqQuoteHtml()}
             o.imgs = o.imgs || [];
             o.vids = o.vids || [];
             const m = +b.dataset.m,
+              own = b.dataset.own || '',
               done = () => {
-                if (/^[pn]/.test(b.dataset.own || '')) stampBoard();
+                if (/^[pn]/.test(own)) stampBoard();
+                if (own.slice(0, 2) === 'bd') {
+                  if (DRAFT_CTX && DRAFT_CTX.list) {
+                    DRAFT_CTX.d.t = Date.now();
+                    draftsSave(DRAFT_CTX.list);
+                    softLog(pageOf(DRAFT_CTX.d.page));
+                  } else softLog();
+                  return;
+                }
                 touch();
                 softLog();
               };
@@ -5574,10 +5809,7 @@ ${inqQuoteHtml()}
               n = +b.dataset.n;
             if (!en) return;
             const list = (en.blocks = en.blocks || []),
-              done = () => {
-                touch();
-                softLog();
-              };
+              done = () => afterEntryEdit();
             if (a === 'bkup' || a === 'bkdown') blockShift(en, n, n + (a === 'bkup' ? -1 : 1));
             else if (a === 'bkdel') {
               if (confirm('確定刪除這個段落？')) {
@@ -5602,11 +5834,11 @@ ${inqQuoteHtml()}
                 draftDrop(d.id);
                 softLog(pg);
               }
-            } else if (!d.title.trim() && !d.body.trim()) {
+            } else if (!d.title.trim() && !d.body.trim() && !(d.blocks || []).some((b) => (b.text || '').trim() || (b.imgs || []).length || (b.vids || []).length)) {
               toast('草稿還是空的，先寫一點內容再發布');
             } else if (confirm('發布這篇草稿？下次上傳變更後訪客就看得到。')) {
               const { page, t, s, ...en } = d;
-              pg.entries.push({ ...en, date: en.date || todayISO(), tag: '', imgs: [], vids: [] });
+              pg.entries.push({ ...en, date: en.date || todayISO(), tag: '', imgs: [], vids: [], blocks: en.blocks || [] });
               touch();
               softLog(pg);
               toast('已移到文章列表，上傳變更後訪客就看得到');
@@ -6332,26 +6564,56 @@ s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               S = norm(JSON.parse(cached));
             } catch (e) {}
           }
-          let loadFail = false;
+          let loadFail = false,
+            guestCache = null,
+            usedGuestCache = false;
+          try {
+            guestCache = JSON.parse(localStorage.getItem('sv-guest-ok') || 'null');
+          } catch (e) {
+            guestCache = null;
+          }
           for (let n = 0; !S && n < 2; n++) {
             try {
               const r = await fetch('data.json', { cache: 'no-store' });
-              if (r.ok) S = norm(await r.json());
-              else if (r.status === 404) break;
+              if (r.ok) {
+                S = norm(await r.json());
+                try {
+                  localStorage.setItem('sv-guest-ok', JSON.stringify({ t: Date.now(), data: S }));
+                } catch (e) {}
+              } else if (r.status === 404) break;
               else loadFail = true;
             } catch (e) {
               loadFail = true;
             }
             if (!S && loadFail && n < 1) await new Promise((ok) => setTimeout(ok, 1200));
           }
-          /* 訪客遇到載入失敗：顯示提示與重試，而不是範例內容（本機 file:// 預覽與已登入的管理者除外） */
+          /* 訪客載入失敗：優先用本機上次成功快取，並顯示時間；沒有快取才只顯示錯誤 */
           if (!S && loadFail && !GHc && location.protocol !== 'file:') {
-            $('#app').innerHTML =
-              '<div class="wrap" style="padding:96px 0;text-align:center"><h2 style="margin:0 0 12px">暫時無法載入內容</h2><p style="color:var(--mut);margin:0 0 24px;line-height:1.8">網站資料沒有成功載入，可能是網路不穩或服務暫時異常。<br>請稍後再試一次。</p><button type="button" class="btn pri" onclick="location.reload()">重新載入</button></div>';
-            addEventListener('online', () => location.reload(), { once: true });
-            return;
+            if (guestCache && guestCache.data && Array.isArray(guestCache.data.items)) {
+              try {
+                S = norm(guestCache.data);
+                usedGuestCache = true;
+              } catch (e) {
+                S = null;
+              }
+            }
+            if (!S) {
+              const when = guestCache && guestCache.t
+                ? `<br>本機上次成功載入：${new Date(guestCache.t).toLocaleString('zh-TW', { hour12: false })}`
+                : '';
+              $('#app').innerHTML =
+                `<div class="wrap" style="padding:96px 0;text-align:center"><h2 style="margin:0 0 12px">暫時無法載入內容</h2><p style="color:var(--mut);margin:0 0 24px;line-height:1.8">網站資料沒有成功載入，可能是網路不穩或服務暫時異常。${when}<br>請稍後再試一次。</p><button type="button" class="btn pri" onclick="location.reload()">重新載入</button></div>`;
+              addEventListener('online', () => location.reload(), { once: true });
+              return;
+            }
           }
           if (!S) S = norm(sample());
+          if (usedGuestCache) {
+            setTimeout(() => {
+              const t = guestCache && guestCache.t ? new Date(guestCache.t).toLocaleString('zh-TW', { hour12: false }) : '';
+              toast(t ? `目前顯示離線快取（上次成功：${t}）` : '目前顯示離線快取，內容可能不是最新');
+            }, 400);
+          }
           const initJson = JSON.stringify(S);
           DSIZE = initJson.length;
           hpush(initJson);
