@@ -4876,3 +4876,51 @@ p.tl.th {
 }
 .rel a:hover span, .rel a:focus-visible span { text-decoration: underline; }
 .rel small { color: var(--mut); white-space: nowrap; }
+
+
+/* 登入後切換「訪客預覽」時的提示列 */
+.preview-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: var(--sand);
+  border-bottom: 2px solid var(--cta);
+  font: 500 var(--fs-md) var(--sans);
+  box-shadow: var(--sh2);
+  text-align: center;
+}
+.preview-bar strong {
+  color: var(--cta);
+  font-weight: 700;
+}
+.preview-bar .btn.pri {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: var(--navy);
+}
+body.has-preview-bar {
+  padding-top: 52px;
+}
+body.has-preview-bar .dhead {
+  top: 52px;
+}
+@media (max-width: 999px) {
+  body.has-preview-bar {
+    padding-top: calc(var(--mb-h, 52px) + 52px + env(safe-area-inset-top, 0px));
+  }
+  body.has-preview-bar .mbar {
+    top: 52px;
+  }
+}
+.dock .dock-st {
+  white-space: nowrap;
+}

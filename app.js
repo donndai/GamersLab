@@ -18,6 +18,8 @@
           GHc = null,
           EDIT = false,
           DIRTY = false,
+          LAST_TOUCH = 0, /* 本機自動存檔時間 */
+          LAST_DRAFT = 0, /* 草稿自動存檔時間 */
           view = 'card',
           flt = '';
 
@@ -437,6 +439,7 @@
           H.p = n;
           S = norm(JSON.parse(H.a[n]));
           DIRTY = true;
+          LAST_TOUCH = Date.now();
           try {
             localStorage.setItem('sv-state', H.a[n]);
             localStorage.setItem('sv-dirty', '1');
@@ -445,8 +448,15 @@
           R();
           toast(d < 0 ? '已復原上一步' : '已重做');
         }
+        function fmtClock(ts) {
+          if (!ts) return '';
+          const d = new Date(ts),
+            p = (n) => String(n).padStart(2, '0');
+          return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        }
         function touch() {
           DIRTY = true;
+          LAST_TOUCH = Date.now();
           let j;
           try {
             j = JSON.stringify(S);
@@ -461,6 +471,7 @@
             hpush(j);
           }
           dock();
+          paintPreviewBar();
         }
         async function gh(path, opt = {}, raw, repo) {
           const c = GHc;
@@ -1840,6 +1851,7 @@ ${vids}
           renderFab();
           renderThemeUI();
           dock();
+          paintPreviewBar();
           renderSysbar();
           if (EDIT)
             $$('[data-ed][data-ph]:not([aria-label])').forEach((el) => {
@@ -2169,7 +2181,7 @@ ${vids}
           }
           st.sel = new Set();
           touch();
-          R();
+          softLog(pg);
           toast(`已${{ del: '刪除', move: '移動', hide: '隱藏', show: '公開' }[op]} ${n} 篇，可按「復原」撤銷`);
         }
         document.addEventListener('change', (e) => {
@@ -2215,12 +2227,56 @@ ${vids}
             nd.parentNode.replaceChild(f, nd);
           });
         }
+        function currentLogPage() {
+          const pid = routePage(),
+            p = pid && pageOf(pid);
+          return p && p.kind === 'log' ? p : null;
+        }
+        /** 只重畫專欄列表／分頁／草稿，保留捲動位置，避免整頁閃爍 */
         function logRefresh(p) {
-          const r = logParts(p, S.site.pages.indexOf(p));
-          $('#logtabs').innerHTML = r.tabs;
-          $('#logl').innerHTML = r.list;
-          $('#logcnt').textContent = r.cnt;
+          if (!p || !$('#logl')) {
+            R();
+            return;
+          }
+          const y = scrollY,
+            x = scrollX,
+            at = S.site.pages.indexOf(p),
+            r = logParts(p, at),
+            tabs = $('#logtabs'),
+            list = $('#logl'),
+            cnt = $('#logcnt'),
+            drafts = $('#logdrafts'),
+            cats = $('.lg-cats');
+          if (tabs) tabs.innerHTML = r.tabs;
+          if (list) list.innerHTML = r.list;
+          if (cnt) cnt.textContent = r.cnt;
+          if (drafts) drafts.innerHTML = EDIT ? draftBox(p) : '';
+          if (cats && EDIT) {
+            cats.innerHTML =
+              '<b>分類</b>' +
+              (p.cats || [])
+                .map(
+                  (c, m) =>
+                    `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`,
+                )
+                .join('') +
+              `<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button>`;
+          }
+          $$('.lg-view .le-ic').forEach((btn) => {
+            btn.classList.toggle('on', btn.dataset.v === logView());
+          });
           logMark(p);
+          scrollTo(x, y);
+        }
+        /** 在專欄頁用局部更新；否則整頁重繪 */
+        function softLog(p) {
+          p = p || currentLogPage();
+          if (p && $('#logl')) {
+            logRefresh(p);
+            return true;
+          }
+          R();
+          return false;
         }
         /* 草稿：只存在這台瀏覽器的 sv-drafts，不放進 S，所以不會上傳 */
         const draftsAll = () => {
@@ -2233,7 +2289,9 @@ ${vids}
         function draftsSave(list) {
           try {
             localStorage.setItem('sv-drafts', JSON.stringify(list));
+            LAST_DRAFT = Date.now();
             setTimeout(paintSync);
+            dock();
             return true;
           } catch (e) {
             toast('草稿儲存失敗：瀏覽器暫存空間已滿，請先把內容複製備份');
@@ -2524,7 +2582,7 @@ ${vids}
             if (!el && LOGS[p.id]) {
               /* 被目前的分類或搜尋篩掉時，清除條件再找一次 */
               LOGS[p.id].cat = LOGS[p.id].q = '';
-              R();
+              logRefresh(p);
               el = document.getElementById('log-' + id);
             }
             /* 單篇檢視時停在頁面頂端，保留返回按鈕 */
@@ -2760,7 +2818,7 @@ ${vids}
           if (!en || from === to || to < 0 || to >= en.blocks.length) return;
           en.blocks.splice(to, 0, ...en.blocks.splice(from, 1));
           touch();
-          R();
+          softLog();
         }
         document.addEventListener('input', (ev) => {
           const t = ev.target;
@@ -3074,7 +3132,7 @@ ${vids}
             tools = EDIT
               ? `<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
               : '';
-          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1><span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span><button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? draftBox(p) : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
+          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1><span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span><button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? `<div id="logdrafts">${draftBox(p)}</div>` : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
         }
         function pageDetail(p) {
           const at = S.site.pages.indexOf(p);
@@ -3840,7 +3898,7 @@ ${vids}
             /* 只更新分類頁籤與文章清單；整頁重畫會讓「＋ 新增分類」的點擊失效 */
             const lp = S.site.pages[+e.target.dataset.pk];
             if (lp) logRefresh(lp);
-          } else if (EDIT && e.target.dataset && (e.target.dataset.vid !== undefined || e.target.dataset.led === 'date')) R();
+          } else if (EDIT && e.target.dataset && (e.target.dataset.vid !== undefined || e.target.dataset.led === 'date')) softLog();
         });
         let logQT = 0;
         document.addEventListener('input', (e) => {
@@ -4511,6 +4569,26 @@ ${inqQuoteHtml()}
             };
           return `<nav class="pn ${EDIT ? '' : 'fix'}" aria-label="上一個與下一個服務">${mk(a[k - 1], 'p')}${mk(a[k + 1], 'n')}</nav>`;
         };
+        function paintPreviewBar() {
+          let bar = $('#preview-bar');
+          if (!GHc || EDIT) {
+            if (bar) bar.remove();
+            document.body.classList.remove('has-preview-bar');
+            return;
+          }
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'preview-bar';
+            bar.className = 'preview-bar';
+            bar.setAttribute('role', 'status');
+            document.body.appendChild(bar);
+          }
+          document.body.classList.add('has-preview-bar');
+          bar.innerHTML =
+            '<span>目前是<strong>訪客預覽</strong>：看到的會是訪客畫面，編輯控件已隱藏。' +
+            (DIRTY ? '你有尚未上傳的修改，預覽已包含本機內容。' : '') +
+            '</span><button type="button" class="btn sm pri" data-act="mode">繼續編輯</button>';
+        }
         function dock() {
           const d = $('.dock');
           if (!d) return;
@@ -4522,7 +4600,16 @@ ${inqQuoteHtml()}
           d.hidden = false;
           const mb = DSIZE / 1048576,
             cls = mb > 3 ? 'bad' : mb > 1.5 ? 'warn' : '';
-          d.innerHTML = `<span>${DIRTY ? '有尚未上傳的修改' : '內容已是最新'}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span><button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步草稿筆記</button><button class="btn sm" data-act="mode">${EDIT ? '預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          const status = !EDIT
+            ? '訪客預覽中'
+            : DIRTY
+              ? '有尚未上傳的修改' + (LAST_TOUCH ? ` · 本機已存 ${fmtClock(LAST_TOUCH)}` : '')
+              : '內容已是最新' + (LAST_TOUCH ? ` · 上次本機存檔 ${fmtClock(LAST_TOUCH)}` : '');
+          const draftHint = LAST_DRAFT
+            ? `<span class="dsz" title="草稿只存在這台瀏覽器與私人同步，不會進公開的 data.json">草稿 ${fmtClock(LAST_DRAFT)}</span>`
+            : '';
+          d.innerHTML = `<span class="dock-st" title="${EDIT ? '修改會先存在這台瀏覽器；按「上傳到 GitHub」後訪客才看得到' : '這是訪客看到的樣子；按「繼續編輯」才能改內容'}">${status}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span>${draftHint}<button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步草稿筆記</button><button class="btn sm ${EDIT ? '' : 'pri'}" data-act="mode" title="${EDIT ? '切換成訪客視圖（可檢查版面，不能編輯）' : '回到編輯模式'}">${EDIT ? '訪客預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          paintPreviewBar();
         }
 
         /* ---------- 互動 ---------- */
@@ -4870,7 +4957,9 @@ ${inqQuoteHtml()}
               leOpen = id; /* 新增的文章直接展開 */
               pg.entries.push({ id, date: todayISO(), title: '', body: '', tag: '', cat: cur && cur !== '__none' ? cur : '', imgs: [], vids: [] });
               touch();
-              R();
+              softLog(pg);
+              const fold = document.querySelector('.le-fold[data-id="' + id + '"]');
+              if (fold) fold.scrollIntoView({ block: 'start' });
             }
           },
           thpick: (b, e, i) => {
@@ -4908,7 +4997,7 @@ ${inqQuoteHtml()}
             if (en) {
               en.hidden = !en.hidden;
               touch();
-              R();
+              softLog(pg);
               toast(en.hidden ? '已隱藏這篇，上傳變更後訪客就看不到' : '已改為公開，上傳變更後訪客就看得到');
             }
           },
@@ -4930,7 +5019,7 @@ ${inqQuoteHtml()}
               localStorage.setItem('sv-logview', logViewPref);
             } catch (e) {}
             if (deepId()) history.replaceState(null, '', '#/p/' + b.dataset.id);
-            R();
+            softLog(pageOf(b.dataset.id));
           },
           author: (b, e, i) => {
             const n = prompt('撰稿者名稱（顯示在每篇文章下方）', authorName());
@@ -4950,7 +5039,7 @@ ${inqQuoteHtml()}
             const pg = S.site.pages[+b.dataset.pk];
             const id = uid();
             if (pg && draftsSave([{ id, page: pg.id, date: todayISO(), title: '', body: '', cat: '', t: Date.now() }, ...draftsAll()])) {
-              R();
+              softLog(pg);
               const el = document.querySelector(`input[data-dr="${id}"][data-f="title"]`);
               if (el) el.focus();
             }
@@ -4961,7 +5050,7 @@ ${inqQuoteHtml()}
               const [removed] = pg.entries.splice(+b.dataset.k, 1);
               if (removed) draftDrop(removed.id);
               touch();
-              R();
+              softLog(pg);
             }
           },
           logcat: (b, e, i) => {
@@ -4977,7 +5066,7 @@ ${inqQuoteHtml()}
             if (p) {
               p.cats.push({ id: uid(), name: '' });
               touch();
-              R();
+              softLog(p);
               const ins = $$('.lg-cat input');
               if (ins.length) ins[ins.length - 1].focus();
             }
@@ -4990,14 +5079,14 @@ ${inqQuoteHtml()}
               p.cats.splice(+b.dataset.m, 1);
               if (LOGS[p.id] && LOGS[p.id].cat === c.id) LOGS[p.id].cat = '';
               touch();
-              R();
+              softLog(p);
             }
           },
           catmv: (b, e, i) => {
             const p = S.site.pages[+b.dataset.pk];
             if (p && mvList(p.cats, +b.dataset.m, +b.dataset.d)) {
               touch();
-              R();
+              softLog(p);
             }
           },
           logmore: (b, e, i) => {
@@ -5367,6 +5456,7 @@ ${inqQuoteHtml()}
           mode: (b, e, i) => {
             EDIT = !EDIT;
             R();
+            toast(EDIT ? '已回到編輯模式' : '訪客預覽：畫面與訪客相同，按「繼續編輯」可再改');
           },
           logout: (b, e, i) => {
             if (!DIRTY || confirm('還有尚未上傳的修改，登出後這些修改會留在這台瀏覽器。確定登出？')) {
@@ -5423,7 +5513,7 @@ ${inqQuoteHtml()}
               done = () => {
                 if (/^[pn]/.test(b.dataset.own || '')) stampBoard();
                 touch();
-                R();
+                softLog();
               };
             if (a === 'imgadd')
               pickMany(900, (us) => {
@@ -5462,19 +5552,19 @@ ${inqQuoteHtml()}
             if (a === 'aladd') {
               (en.links = en.links || []).push({ icon: '', label: '', href: '' });
               touch();
-              R();
+              softLog(pg);
               flDlg(en.links, en.links.length - 1, '文章連結');
             } else if (a === 'alink') flDlg(en.links, +b.dataset.l, '文章連結');
             else if (a === 'lethumb')
               pickMany(900, (us) => {
                 firstBox(en).imgs.unshift(...us);
                 touch();
-                R();
+                softLog(pg);
               });
             else {
               leOpen = en.id;
               logViewPref = 'full';
-              R();
+              softLog(pg);
               const el = document.querySelector(`article[data-k="${b.dataset.k}"][data-pk="${b.dataset.pk}"]`);
               if (el) el.scrollIntoView({ block: 'start' });
             }
@@ -5486,7 +5576,7 @@ ${inqQuoteHtml()}
             const list = (en.blocks = en.blocks || []),
               done = () => {
                 touch();
-                R();
+                softLog();
               };
             if (a === 'bkup' || a === 'bkdown') blockShift(en, n, n + (a === 'bkup' ? -1 : 1));
             else if (a === 'bkdel') {
@@ -5510,7 +5600,7 @@ ${inqQuoteHtml()}
             if (a === 'drdel') {
               if (confirm('確定刪除這篇草稿？刪除後無法復原。')) {
                 draftDrop(d.id);
-                R();
+                softLog(pg);
               }
             } else if (!d.title.trim() && !d.body.trim()) {
               toast('草稿還是空的，先寫一點內容再發布');
@@ -5518,7 +5608,7 @@ ${inqQuoteHtml()}
               const { page, t, s, ...en } = d;
               pg.entries.push({ ...en, date: en.date || todayISO(), tag: '', imgs: [], vids: [] });
               touch();
-              R();
+              softLog(pg);
               toast('已移到文章列表，上傳變更後訪客就看得到');
             }
           }
