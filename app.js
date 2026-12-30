@@ -696,7 +696,17 @@
                 .filter((v) => typeof v === 'string' && /^https?:/.test(v))
                 .map((v) => `<p><a href="${q(v)}" rel="noopener">觀看影片</a></p>`)
                 .join(''),
-            blocks = (e.blocks || []).map((x) => (x.t === 'img' ? img(x.src) : x.t === 'media' ? vidLinks(x.vids) + (x.imgs || []).map(img).join('\n') : rich(x.text))).join('\n'),
+            blocks = (e.blocks || [])
+              .map((x) =>
+                x.t === 'hr'
+                  ? '<hr>'
+                  : x.t === 'img'
+                    ? img(x.src) + (x.cap ? `<p><em>${q(x.cap)}</em></p>` : '')
+                    : x.t === 'media'
+                      ? vidLinks(x.vids) + (x.imgs || []).map(img).join('\n') + (x.cap ? `<p><em>${q(x.cap)}</em></p>` : '')
+                      : rich(x.text),
+              )
+              .join('\n'),
             vids = (e.vids || [])
               .map((v) => (typeof v === 'string' ? v : v && (v.url || v.id)))
               .filter(Boolean)
@@ -1775,7 +1785,10 @@ ${body}
           const line = (x, c = '') => `<p class="tl${c}">${x.trim() ? bold(x) : '<br>'}</p>`;
           for (const l of String(t || '').split('\n')) {
             let m;
-            if ((m = /^\s*[-•]\s+(.*)/.exec(l))) {
+            if (/^\s*---\s*$/.test(l) || /^\s*\*\*\*\s*$/.test(l)) {
+              close();
+              h += '<hr class="thr">';
+            } else if ((m = /^\s*[-•]\s+(.*)/.exec(l))) {
               group('ul', '<ul>');
               h += `<li>${bold(m[1])}</li>`;
             } else if ((m = /^>\s?(.*)/.exec(l))) {
@@ -1784,7 +1797,13 @@ ${body}
             } else if ((m = /^!\s(.*)/.exec(l))) {
               group('box', '<div class="tbox">');
               h += line(m[1]);
-            } else if ((m = /^#\s(.*)/.exec(l))) {
+            } else if ((m = /^###\s+(.*)/.exec(l))) {
+              close();
+              h += `<h4 class="tl th3">${bold(m[1])}</h4>`;
+            } else if ((m = /^##\s+(.*)/.exec(l))) {
+              close();
+              h += `<h3 class="tl th2">${bold(m[1])}</h3>`;
+            } else if ((m = /^#\s+(.*)/.exec(l))) {
               close();
               h += line(m[1], ' th');
             } else {
@@ -2239,8 +2258,12 @@ ${body}
               last = ym;
               out += `<div class="le-m">${ym ? ym.replace('-', ' 年 ') + ' 月' : '未設定日期'}</div>`;
             }
+            if (EDIT && lePrev === e.id) {
+              out += `<article class="le open le-previewing" data-pk="${at}" data-k="${k}"><div class="le-prev-bar"><span>訪客預覽中（隱藏編輯控件）</span><button type="button" class="btn sm pri" data-act="leprev" data-id="${esc(e.id)}">結束預覽</button></div><h3>${esc(e.title || '（未命名）')}</h3><div class="le-b">${rich(e.body)}${blocksView(e)}</div>${artFoot(e, at, k)}</article>`;
+              return;
+            }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${blocksEdit(e, at, k)}<div class="stool">${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${blocksEdit(e, at, k)}<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}<button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}" aria-pressed="${lePrev === e.id}">${lePrev === e.id ? '結束預覽' : '訪客預覽'}</button><button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -2396,27 +2419,7 @@ ${body}
           R();
           return false;
         }
-        /* 草稿：只存在這台瀏覽器的 sv-drafts，不放進 S，所以不會上傳 */
-        const draftsAll = () => {
-          try {
-            return JSON.parse(localStorage.getItem('sv-drafts')) || [];
-          } catch (e) {
-            return [];
-          }
-        };
-        function draftsSave(list) {
-          try {
-            localStorage.setItem('sv-drafts', JSON.stringify(list));
-            LAST_DRAFT = Date.now();
-            setTimeout(paintSync);
-            dock();
-            return true;
-          } catch (e) {
-            toast('草稿儲存失敗：瀏覽器暫存空間已滿，請先把內容複製備份');
-            return false;
-          }
-        }
-        /* ---------- 草稿雲端同步（私人專案） ---------- */
+        /* 草稿／筆記：本機 localStorage + 私人專案 site-drafts 同步（同一套流程） */
         const DRAFT_REPO = 'site-drafts';
         const dr64 = (str) => {
           let bin = '';
@@ -2424,11 +2427,11 @@ ${body}
           return btoa(bin);
         };
         const undr64 = (x) => new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-        /* t = 最後修改時間，s = 上次同步時的 t；刪除的草稿留下 del 記號，避免又從雲端跑回來 */
+        /* t = 最後修改時間，s = 上次同步時的 t；刪除留下 del，避免又從雲端跑回來 */
         const gone = (d) => ({ id: d.id, page: d.page, del: true, t: Date.now(), s: d.s });
-        const draftDrop = (id) => draftsSave(draftsAll().map((d) => (d.id === id && !d.del ? gone(d) : d)));
-        function draftMerge(local, remote) {
-          const map = new Map(remote.map((r) => [r.id, { ...r, s: r.t }]));
+        function privateMerge(local, remote, fields) {
+          const map = new Map(remote.map((r) => [r.id, { ...r, s: r.t }])),
+            cmp = fields || ['title', 'body', 'date', 'cat'];
           local.forEach((x) => {
             const l = { ...x, t: x.t || 1 },
               r = map.get(l.id);
@@ -2437,127 +2440,177 @@ ${body}
             if (r.t === l.s || (r.del && l.del)) return map.set(l.id, l);
             if (l.del) return; /* 另一台改過內容：保留內容，不刪除 */
             if (r.del) return map.set(l.id, l);
-            if (['title', 'body', 'date', 'cat'].every((f) => l[f] === r[f])) return;
+            const same = cmp.every((f) => JSON.stringify(l[f] ?? '') === JSON.stringify(r[f] ?? ''));
+            if (same) return;
             const id = uid();
-            map.set(id, { ...l, id, s: undefined, title: l.title + '（衝突副本）' });
+            map.set(id, { ...l, id, s: undefined, title: (l.title || '') + '（衝突副本）' });
           });
           return [...map.values()];
         }
-        let draftBusy = false;
-        async function draftSync(quiet) {
-          const say = quiet ? () => {} : toast;
-          if (!GHc) return say('請先登入 GitHub');
-          if (draftBusy) return;
-          draftBusy = true;
-          say('正在同步草稿…');
-          try {
-            const info = await gh('', {}, false, DRAFT_REPO);
-            if (info.private !== true) throw new Error(DRAFT_REPO + ' 不是私人專案，已停止同步');
-            let file = null;
+        /* 同步期間本機又改過的項目要保留最新內容 */
+        function privateApplyRemote(before, out, allFn) {
+          const was = new Map(before.map((d) => [d.id, d])),
+            done = new Map(out.map((d) => [d.id, { ...d, s: d.t }]));
+          allFn().forEach((d) => {
+            const old = was.get(d.id);
+            if (!old || old.t !== d.t) done.set(d.id, { ...d, s: (done.get(d.id) || {}).t });
+          });
+          return [...done.values()];
+        }
+        function privateStore(cfg) {
+          /* cfg: key, file, root, label, fields, onSave, afterMerge?, shown? */
+          let busy = false;
+          const all = () => {
             try {
-              file = await gh('/contents/drafts.json', {}, false, DRAFT_REPO);
+              return JSON.parse(localStorage.getItem(cfg.key)) || [];
             } catch (e) {
-              if (e.status !== 404) throw e;
+              return [];
             }
-            if (file && file.encoding !== 'base64') throw new Error('drafts.json 太大，無法讀取');
-            const remote = file ? JSON.parse(undr64(file.content)).drafts : [];
-            const before = draftsAll();
-            let merged = draftMerge(before, remote);
-            /* 已經上傳到網站的文章，從草稿專案移除內容 */
-            if (!DIRTY) {
-              const posted = new Set(S.site.pages.flatMap((pg) => (pg.entries || []).map((e) => e.id)));
-              merged = merged.map((d) => (!d.del && posted.has(d.id) ? gone(d) : d));
-            }
-            const out = merged.map(({ s, ...d }) => ({ ...d, t: d.t || 1 }));
-            if (!file || JSON.stringify(remote) !== JSON.stringify(out)) await gh(
-              '/contents/drafts.json',
-              { method: 'PUT', body: JSON.stringify({ message: '同步草稿', content: dr64(JSON.stringify({ drafts: out }, null, 1)), ...(file ? { sha: file.sha } : {}) }) },
-              false,
-              DRAFT_REPO,
-            );
-            /* 同步期間又打的字要留下來 */
-            const was = new Map(before.map((d) => [d.id, d])),
-              done = new Map(out.map((d) => [d.id, { ...d, s: d.t }]));
-            draftsAll().forEach((d) => {
-              const old = was.get(d.id);
-              if (!old || old.t !== d.t) done.set(d.id, { ...d, s: (done.get(d.id) || {}).t });
-            });
-            const shown = (l) => JSON.stringify(l.filter((d) => !d.del).map((d) => [d.id, d.title, d.body, d.date, d.cat, d.s === d.t]));
-            const changed = shown(draftsAll()) !== shown([...done.values()]);
-            if (draftsSave([...done.values()])) {
-              /* 畫面內容有變才重畫，避免打斷正在打的字 */
-              if (changed) R();
-              say('草稿已同步');
+          };
+          const save = (list) => {
+            try {
+              localStorage.setItem(cfg.key, JSON.stringify(list));
+              if (cfg.onSave) cfg.onSave(list);
+              setTimeout(paintSync);
               return true;
-            }
-          } catch (e) {
-            say(
-              e.status === 404
-                ? '找不到 ' + DRAFT_REPO + '，請確認權杖有勾選這個專案'
-                : e.status === 409 || e.status === 422
-                  ? '雲端草稿剛被更新，請再按一次同步'
-                  : '同步失敗：' + e.message,
-            );
-          } finally {
-            draftBusy = false;
-          }
-        }
-        /* ---------- 開發筆記（私人，存在 site-drafts 的 notes.json） ---------- */
-        const NOTE_STATE = [['todo', '待辦'], ['doing', '進行中'], ['done', '已完成'], ['note', '紀錄']];
-        const notesAll = () => {
-          try {
-            return JSON.parse(localStorage.getItem('sv-notes')) || [];
-          } catch (e) {
-            return [];
-          }
-        };
-        function notesSave(list) {
-          try {
-            localStorage.setItem('sv-notes', JSON.stringify(list));
-            setTimeout(paintSync);
-            return true;
-          } catch (e) {
-            toast('筆記儲存失敗：瀏覽器暫存空間已滿，請先複製備份');
-            return false;
-          }
-        }
-        let noteBusy = false;
-        async function notesSync(quiet) {
-          if (!GHc) return quiet ? false : toast('請先登入 GitHub');
-          if (noteBusy) return;
-          noteBusy = true;
-          try {
-            const info = await gh('', {}, false, DRAFT_REPO);
-            if (info.private !== true) throw new Error(DRAFT_REPO + ' 不是私人專案，已停止同步');
-            let file = null;
-            try {
-              file = await gh('/contents/notes.json', {}, false, DRAFT_REPO);
             } catch (e) {
-              if (e.status !== 404) throw e;
+              toast(cfg.label + '儲存失敗：瀏覽器暫存空間已滿，請先把內容複製備份');
+              return false;
             }
-            if (file && file.encoding !== 'base64') throw new Error('notes.json 太大，無法讀取');
-            const before = notesAll(),
-              remote = file ? JSON.parse(undr64(file.content)).notes : [],
-              out = draftMerge(before, remote).map(({ s, ...n }) => ({ ...n, t: n.t || 1 }));
-            if (!file || JSON.stringify(remote) !== JSON.stringify(out)) await gh(
-              '/contents/notes.json',
-              { method: 'PUT', body: JSON.stringify({ message: '同步開發筆記', content: dr64(JSON.stringify({ notes: out }, null, 1)), ...(file ? { sha: file.sha } : {}) }) },
-              false,
-              DRAFT_REPO,
-            );
-            const was = new Map(before.map((n) => [n.id, n])),
-              done = new Map(out.map((n) => [n.id, { ...n, s: n.t }]));
-            notesAll().forEach((n) => {
-              const old = was.get(n.id);
-              if (!old || old.t !== n.t) done.set(n.id, { ...n, s: (done.get(n.id) || {}).t });
-            });
-            if (notesSave([...done.values()])) return true;
-          } catch (e) {
-            if (!quiet) toast(e.status === 409 || e.status === 422 ? '雲端筆記剛被更新，請再按一次同步' : '同步失敗：' + e.message);
-          } finally {
-            noteBusy = false;
+          };
+          const drop = (id) => save(all().map((d) => (d.id === id && !d.del ? gone(d) : d)));
+          async function sync(quiet) {
+            const say = quiet ? () => {} : toast;
+            if (!GHc) return say('請先登入 GitHub');
+            if (busy) return;
+            busy = true;
+            say('正在同步' + cfg.label + '…');
+            try {
+              const info = await gh('', {}, false, DRAFT_REPO);
+              if (info.private !== true) throw new Error(DRAFT_REPO + ' 不是私人專案，已停止同步');
+              let file = null;
+              try {
+                file = await gh('/contents/' + cfg.file, {}, false, DRAFT_REPO);
+              } catch (e) {
+                if (e.status !== 404) throw e;
+              }
+              if (file && file.encoding !== 'base64') throw new Error(cfg.file + ' 太大，無法讀取');
+              const remote = file ? JSON.parse(undr64(file.content))[cfg.root] || [] : [],
+                before = all();
+              let merged = privateMerge(before, remote, cfg.fields);
+              if (cfg.afterMerge) merged = cfg.afterMerge(merged);
+              const out = merged.map(({ s, ...d }) => ({ ...d, t: d.t || 1 }));
+              if (!file || JSON.stringify(remote) !== JSON.stringify(out))
+                await gh(
+                  '/contents/' + cfg.file,
+                  {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                      message: '同步' + cfg.label,
+                      content: dr64(JSON.stringify({ [cfg.root]: out }, null, 1)),
+                      ...(file ? { sha: file.sha } : {}),
+                    }),
+                  },
+                  false,
+                  DRAFT_REPO,
+                );
+              const done = privateApplyRemote(before, out, all),
+                shown =
+                  cfg.shown ||
+                  ((l) =>
+                    JSON.stringify(
+                      l
+                        .filter((d) => !d.del)
+                        .map((d) => [d.id, d.title, d.body, d.date, d.cat, d.s === d.t, d.blocks && d.blocks.length]),
+                    )),
+                changed = shown(all()) !== shown(done);
+              if (save(done)) {
+                if (changed && cfg.onChanged) cfg.onChanged();
+                say(cfg.label + '已同步');
+                return true;
+              }
+            } catch (e) {
+              say(
+                e.status === 404
+                  ? '找不到 ' + DRAFT_REPO + '，請確認權杖有勾選這個專案'
+                  : e.status === 409 || e.status === 422
+                    ? '雲端' + cfg.label + '剛被更新，請再按一次同步'
+                    : '同步失敗：' + e.message,
+              );
+            } finally {
+              busy = false;
+            }
           }
+          return { all, save, drop, sync };
         }
+        const draftStore = privateStore({
+          key: 'sv-drafts',
+          file: 'drafts.json',
+          root: 'drafts',
+          label: '草稿',
+          fields: ['title', 'body', 'date', 'cat', 'blocks'],
+          onSave: () => {
+            LAST_DRAFT = Date.now();
+            dock();
+          },
+          afterMerge: (merged) => {
+            /* 已發布到網站的文章，從草稿專案移除內容（未上傳公開內容時才清） */
+            if (DIRTY) return merged;
+            const posted = new Set((S.site.pages || []).flatMap((pg) => (pg.entries || []).map((e) => e.id)));
+            return merged.map((d) => (!d.del && posted.has(d.id) ? gone(d) : d));
+          },
+          onChanged: () => R(),
+        });
+        const noteStore = privateStore({
+          key: 'sv-notes',
+          file: 'notes.json',
+          root: 'notes',
+          label: '筆記',
+          fields: ['title', 'body', 'cat'],
+          onSave: () => {},
+        });
+        const draftsAll = () => draftStore.all();
+        const draftsSave = (list) => draftStore.save(list);
+        const draftDrop = (id) => draftStore.drop(id);
+        const draftSync = (quiet) => draftStore.sync(quiet);
+        const draftMerge = (local, remote) => privateMerge(local, remote, ['title', 'body', 'date', 'cat', 'blocks']);
+        const NOTE_STATE = [
+          ['todo', '待辦'],
+          ['doing', '進行中'],
+          ['done', '已完成'],
+          ['note', '紀錄'],
+        ];
+        const notesAll = () => noteStore.all();
+        const notesSave = (list) => noteStore.save(list);
+        const notesSync = (quiet) => noteStore.sync(quiet);
+        /* 匯入備份：補回缺少或已刪除的草稿／筆記，本機較新的內容保留 */
+        function privateRestore(local, saved, save) {
+          if (!Array.isArray(saved)) return;
+          const map = new Map(local.map((x) => [x.id, x]));
+          saved.forEach((b) => {
+            const l = map.get(b.id);
+            if (b.del) return;
+            if (!l || l.del || (b.t || 0) > (l.t || 0)) map.set(b.id, { ...b, s: undefined, t: l && l.del ? Date.now() : b.t || Date.now() });
+          });
+          save([...map.values()]);
+        }
+        /* 草稿與筆記的同步狀態 */
+        const unsynced = () => draftsAll().some((d) => d.t !== d.s) || notesAll().some((n) => n.t !== n.s);
+        function paintSync() {
+          const b = document.querySelector('[data-act="syncall"]');
+          if (!b) return;
+          const todo = unsynced();
+          b.classList.toggle('pri', todo);
+          b.title = todo ? '有草稿或筆記尚未同步' : '草稿與筆記都已同步';
+        }
+        async function syncAll(quiet) {
+          const a = await draftSync(true),
+            b = await notesSync(true);
+          paintSync();
+          if (!quiet) toast(a && b ? '草稿與筆記已同步' : '草稿／筆記同步失敗，請確認網路與權杖有勾選 ' + DRAFT_REPO);
+          return a && b;
+        }
+
         function noteDlg() {
           const d = modal(
             '開發筆記',
@@ -2633,33 +2686,6 @@ ${body}
           });
           draw();
         }
-        /* 匯入備份：補回缺少或已刪除的草稿／筆記，本機較新的內容保留 */
-        function privateRestore(local, saved, save) {
-          if (!Array.isArray(saved)) return;
-          const map = new Map(local.map((x) => [x.id, x]));
-          saved.forEach((b) => {
-            const l = map.get(b.id);
-            if (b.del) return;
-            if (!l || l.del || (b.t || 0) > (l.t || 0)) map.set(b.id, { ...b, s: undefined, t: l && l.del ? Date.now() : b.t || Date.now() });
-          });
-          save([...map.values()]);
-        }
-        /* 草稿與筆記的同步狀態 */
-        const unsynced = () => draftsAll().some((d) => d.t !== d.s) || notesAll().some((n) => n.t !== n.s);
-        function paintSync() {
-          const b = document.querySelector('[data-act="syncall"]');
-          if (!b) return;
-          const todo = unsynced();
-          b.classList.toggle('pri', todo);
-          b.title = todo ? '有草稿或筆記尚未同步' : '草稿與筆記都已同步';
-        }
-        async function syncAll(quiet) {
-          const a = await draftSync(true),
-            b = await notesSync(true);
-          paintSync();
-          if (!quiet) toast(a && b ? '草稿與筆記已同步' : '草稿／筆記同步失敗，請確認網路與權杖有勾選 ' + DRAFT_REPO);
-          return a && b;
-        }
         function draftBox(p) {
           /* 已發布的草稿留作備份；若用「復原」撤銷發布，它會重新出現 */
           const posted = new Set((p.entries || []).map((e) => e.id)),
@@ -2690,7 +2716,8 @@ ${body}
         /* 文章專屬連結：#/p/分頁/文章 */
         const deepId = () => (/^#\/p\/[\w-]+\/([\w-]+)/.exec(location.hash) || [])[1] || '';
         let deepDone = '',
-          leOpen = ''; /* 手機編輯時目前展開的文章 */
+          leOpen = '', /* 編輯時目前展開的文章 */
+          lePrev = ''; /* 就地訪客預覽中的文章 id */
         addEventListener('hashchange', () => (deepDone = ''));
         function deepShow(p) {
           const id = deepId();
@@ -2892,13 +2919,15 @@ ${body}
         const blocksView = (e) =>
           (e.blocks || [])
             .map((b) =>
-              b.t === 'media'
-                ? mediaView(b, e.title)
-                : b.t === 'img'
-                  ? mediaView({ imgs: [b.src] }, e.title)
-                  : (b.text || '').trim()
-                    ? rich(b.text)
-                    : '',
+              b.t === 'hr'
+                ? '<hr class="thr">'
+                : b.t === 'media'
+                  ? mediaView(b, e.title)
+                  : b.t === 'img'
+                    ? mediaView({ imgs: [b.src], cap: b.cap }, e.title)
+                    : (b.text || '').trim()
+                      ? rich(b.text)
+                      : '',
             )
             .join('');
         /* 舊文章轉換：原本的圖片、影片放進第一個圖片框，順序和原本顯示的一樣 */
@@ -2921,17 +2950,25 @@ ${body}
           const isDr = at === 'd',
             at2 = isDr ? `data-dr="${esc(k)}"` : `data-pk="${at}" data-k="${k}"`,
             mown = isDr ? `bd${k}` : `b${at}.${k}`,
+            lab = (b) => (b.t === 'media' ? '圖片框' : b.t === 'hr' ? '分隔線' : '文字框'),
+            ph =
+              '段落文字\n# 大標　## 中標　### 小標\n- 項目　> 引用　! 提示框　--- 分隔線\n**粗體**',
             rows = (e.blocks || [])
-              .map(
-                (b, n) =>
-                  `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="${mown}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${b.t === 'media' ? '圖片框' : '文字框'}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < (e.blocks || []).length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${
-                    b.t === 'media'
-                      ? mediaEdit(b, mown, n, e.title || '')
-                      : `<textarea data-bk="${n}" ${at2} rows="5" placeholder="段落文字（「- 」開頭會變成項目符號）" aria-label="段落文字">${esc(b.text || '')}</textarea>`
-                  }</div>`,
-              )
+              .map((b, n) => {
+                let body = '';
+                if (b.t === 'media') {
+                  body =
+                    mediaEdit(b, mown, n, e.title || '') +
+                    `<input type="text" data-cap="${n}" ${at2} value="${esc(b.cap || '')}" placeholder="圖片說明（選填，顯示在圖片下方）" aria-label="圖片說明" class="bk-cap">`;
+                } else if (b.t === 'hr') {
+                  body = '<hr class="thr" aria-hidden="true"><p class="hint" style="margin:6px 0 0">訪客會看到一條分隔線</p>';
+                } else {
+                  body = `<textarea data-bk="${n}" ${at2} rows="5" placeholder="${esc(ph)}" aria-label="段落文字">${esc(b.text || '')}</textarea>`;
+                }
+                return `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="${mown}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${lab(b)}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < (e.blocks || []).length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${body}</div>`;
+              })
               .join('');
-          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button></div></div>`;
+          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button><button type="button" class="btn sm" data-act="bkhr" ${at2}>＋ 分隔線</button></div><p class="hint" style="margin:8px 0 0">提示：文字可用「# 標題」「## 中標」「- 清單」「> 引用」「--- 分隔」；圖片框可拖曳排序，並可填圖說。</p></div>`;
         }
         let DRAFT_CTX = null; /* entryAt 若指向草稿，afterEntryEdit 用來存回同一份列表 */
         const entryAt = (el) => {
@@ -2946,15 +2983,30 @@ ${body}
           const pg = S.site.pages[+el.dataset.pk];
           return pg && pg.entries[+el.dataset.k];
         };
-        function afterEntryEdit(pg) {
+        function afterEntryEdit(pg, opts) {
+          const rerender = !opts || opts.rerender !== false;
           if (DRAFT_CTX) {
             DRAFT_CTX.d.t = Date.now();
             draftsSave(DRAFT_CTX.list);
-            softLog(pg || pageOf(DRAFT_CTX.d.page));
+            if (rerender) softLog(pg || pageOf(DRAFT_CTX.d.page));
+            else dock();
             return;
           }
-          touch();
-          softLog(pg);
+          if (rerender) {
+            touch();
+            softLog(pg);
+          } else {
+            /* 打字中只寫入本機、不重畫 DOM，保留 Ctrl+Z */
+            DIRTY = true;
+            LAST_TOUCH = Date.now();
+            try {
+              const j = JSON.stringify(S);
+              localStorage.setItem('sv-state', j);
+              localStorage.setItem('sv-dirty', '1');
+              DSIZE = j.length;
+            } catch (e) {}
+            dock();
+          }
         }
         function blockShift(en, from, to) {
           if (!en || from === to || to < 0 || to >= en.blocks.length) return;
@@ -2963,11 +3015,36 @@ ${body}
         }
         document.addEventListener('input', (ev) => {
           const t = ev.target;
-          if (!EDIT || !t.matches || !t.matches('textarea[data-bk]')) return;
-          const en = entryAt(t);
-          if (!en) return;
-          en.blocks[+t.dataset.bk].text = t.value;
-          afterEntryEdit();
+          if (!EDIT || !t.matches) return;
+          if (t.matches('textarea[data-bk]')) {
+            const en = entryAt(t);
+            if (!en) return;
+            en.blocks[+t.dataset.bk].text = t.value;
+            afterEntryEdit(null, { rerender: false });
+            return;
+          }
+          if (t.matches('input[data-cap]')) {
+            const en = entryAt(t);
+            if (!en || !en.blocks) return;
+            const b = en.blocks[+t.dataset.cap];
+            if (!b) return;
+            b.cap = t.value;
+            afterEntryEdit(null, { rerender: false });
+          }
+        });
+        document.addEventListener('focusout', (ev) => {
+          const t = ev.target;
+          if (!EDIT || !t.matches) return;
+          if (t.matches('textarea[data-bk], input[data-cap]')) {
+            /* 離開欄位時再推一次歷史並刷新，方便工具列狀態正確 */
+            entryAt(t);
+            if (DRAFT_CTX) afterEntryEdit(null, { rerender: true });
+            else if (DIRTY) {
+              try {
+                hpush(JSON.stringify(S));
+              } catch (e) {}
+            }
+          }
         });
         /* 段落拖曳：用自己的資料類型，避免和圖片上傳的拖放混在一起 */
         let bkFrom = null;
@@ -3552,19 +3629,21 @@ ${body}
           return null;
         }
         function mediaView(o, h) {
-          const imgs = o.imgs || [];
+          const imgs = o.imgs || [],
+            cap = (o.cap || '').trim(),
+            capHtml = cap ? `<figcaption class="img-cap">${esc(cap)}</figcaption>` : '';
           return (
             vidCar({ vids: o.vids, h }) +
             (imgs.length > 1
-              ? carHtml(
+              ? `<figure class="media-fig">${carHtml(
                   imgs.map(
                     (u, m) =>
-                      `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(h, m, imgs.length)}" loading="lazy" decoding="async"></div>`,
+                      `<div class="car-s ${m ? '' : 'on'}"><img src="${esc(u)}" alt="${imgAlt(cap || h, m, imgs.length)}" loading="lazy" decoding="async"></div>`,
                   ),
                   (h || '圖片') + '圖片輪播',
-                )
+                )}${capHtml}</figure>`
               : imgs.length
-                ? `<div class="simg"><img src="${esc(imgs[0])}" alt="${imgAlt(h, 0, 1)}" loading="lazy"></div>`
+                ? `<figure class="media-fig"><div class="simg"><img src="${esc(imgs[0])}" alt="${imgAlt(cap || h, 0, 1)}" loading="lazy"></div>${capHtml}</figure>`
                 : '')
           );
         }
@@ -5217,9 +5296,16 @@ ${inqQuoteHtml()}
             b.setAttribute('aria-pressed', 'true');
             paintLikes();
           },
-                    lefold: (b, e, i) => {
+                    leprev: (b, e, i) => {
+            const id = b.dataset.id;
+            lePrev = lePrev === id ? '' : id;
+            if (lePrev) leOpen = lePrev.replace(/^draft:/, '');
+            softLog();
+          },
+          lefold: (b, e, i) => {
             /* 編輯模式：一次只展開一篇，預設收合 */
             leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
+            if (leOpen !== lePrev) lePrev = '';
             $$('article.le > .le-fold').forEach((h) => {
               const on = h.dataset.id === leOpen,
                 art = h.parentElement,
@@ -5819,7 +5905,7 @@ ${inqQuoteHtml()}
               if (el) el.scrollIntoView({ block: 'start' });
             }
           }
-          else if (/^bk(up|down|del|text|img)$/.test(a)) {
+          else if (/^bk(up|down|del|text|img|hr)$/.test(a)) {
             const en = entryAt(b),
               n = +b.dataset.n;
             if (!en) return;
@@ -5835,7 +5921,10 @@ ${inqQuoteHtml()}
               list.push({ t: 'text', text: '' });
               done();
             } else if (a === 'bkimg') {
-              list.push({ t: 'media', imgs: [], vids: [] });
+              list.push({ t: 'media', imgs: [], vids: [], cap: '' });
+              done();
+            } else if (a === 'bkhr') {
+              list.push({ t: 'hr' });
               done();
             }
           }

@@ -164,7 +164,7 @@
       }
       @media (min-width: 1000px) {
         .mdrawer {
-          display: none !important;
+          display: none;
         }
       }
       .md-bg {
@@ -490,9 +490,12 @@
         .cta,
         .btn,
         .fchips button,
-        .link.lk {
-          animation: none !important;
-          transition: none !important;
+        .link.lk,
+        .le-ic,
+        .card,
+        .add {
+          animation: none;
+          transition: none;
         }
       }
 
@@ -538,8 +541,8 @@
       .fchips button {
         position: relative;
         overflow: hidden;
-        border: 1px solid var(--line);
-        background: color-mix(in srgb, var(--soft) 65%, var(--card));
+        border: 1px solid transparent;
+        background: transparent;
         color: var(--ink);
         border-radius: var(--r);
         padding: 5px 14px;
@@ -553,19 +556,18 @@
           color 0.16s ease,
           box-shadow 0.16s ease;
       }
-      .fchips button:hover {
-        border-color: var(--ac);
-        background: color-mix(in srgb, var(--ac) 11%, var(--card));
+      .fchips button:hover,
+      .fchips button:focus-visible {
+        border-color: transparent;
+        background: color-mix(in srgb, currentColor 14%, transparent);
         color: var(--ink);
         transform: translateY(-1px);
       }
       .fchips button.on {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-        box-shadow:
-          inset 0 -2px 0 var(--cta),
-          0 2px 6px rgba(35, 44, 51, 0.14);
+        background: var(--ac-fill);
+        color: var(--on-ac);
+        border-color: transparent;
+        box-shadow: none;
       }
 
       .tag {
@@ -881,7 +883,7 @@
       /* 頁尾 */
       .ft {
         margin-top: 30px;
-        padding: 44px 0 70px !important;
+        padding: 44px 0 70px;
         border-top: 2px solid var(--ac);
         background: var(--navy);
         color: var(--sand);
@@ -1168,9 +1170,9 @@
         align-items: center;
       }
       .links.ed {
-        display: grid !important;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) !important;
-        gap: 12px !important;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 12px;
       }
 
       /* 遊戲 UI 風格科技感布告欄 */
@@ -1974,7 +1976,7 @@
           padding-bottom: 110px;
         }
         .ft {
-          padding-bottom: 100px !important;
+          padding-bottom: 100px;
         }
         .dh-nav {
           display: none;
@@ -2392,7 +2394,7 @@
           flex: none;
         }
         .board .bp .row {
-          flex-wrap: wrap !important;
+          flex-wrap: wrap;
         }
         .board .bp .ns .row .ed {
           min-width: 100%;
@@ -3108,7 +3110,7 @@
         border: 1px dashed var(--ac);
         border-radius: var(--r);
         background: var(--card);
-        color: var(--mut) !important;
+        color: var(--mut);
         min-height: 44px;
       }
       .mf-fake.tall {
@@ -3689,7 +3691,7 @@
       }
       @media (max-width: 999px) {
         .sb-tab {
-          display: none !important;
+          display: none;
         }
         .sysbar {
           inset: 0;
@@ -4215,8 +4217,8 @@
       .board .bd-fold,
       .le-ic,
       .le-share {
-        border: 0 !important;
-        box-shadow: none !important;
+        border: 0;
+        box-shadow: none;
         background: transparent;
         border-radius: var(--r);
         transition: background-color 0.15s;
@@ -4237,7 +4239,7 @@
       .le-ic.on,
       .le-share:hover,
       .le-share:active {
-        background: color-mix(in srgb, currentColor 14%, transparent) !important;
+        background: color-mix(in srgb, currentColor 14%, transparent);
       }
       .le-ic {
         display: inline-flex;
@@ -4382,35 +4384,40 @@
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%28-90%2012%2012%29%22/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205.5L15.3586%2011.8586A0.2%200.2%200%200%201%2015.3586%2012.1414L9%2018.5%22%20transform%3D%22rotate%28-90%2012%2012%29%22/%3E%3C/svg%3E");
       }
-      /* 標籤與分類：和首頁一樣的方角 */
-      .le-t,
-      .le summary .le-t,
-      .lg-tab,
-      .lg-head .lg-s input {
-        border-radius: var(--r) !important;
+      /* 標籤與分類：和首頁一樣的方角（基礎樣式已用 var(--r)，此處只補強特例） */
+      .le summary .le-t {
+        border-radius: var(--r);
       }
       /* 分類編輯：只留外框 */
       .lg-cat input,
       .lg-cat .btn {
-        border: 0 !important;
-        box-shadow: none !important;
+        border: 0;
+        box-shadow: none;
         background: transparent;
       }
       /* 頁面上的次要按鈕一律無外框（主要按鈕與對話框維持原樣） */
-      .btn:not(.pri):not(dialog .btn),
-      #app .add,
-      #z-games button,
+      #app .btn:not(.pri):not(.dg),
+      #z-games .gx .btn,
       #z-games .fi {
-        border-color: transparent !important;
-        box-shadow: none !important;
+        border-color: transparent;
+        box-shadow: none;
         background: transparent;
       }
-      .btn:not(.pri):not(dialog .btn):hover,
-      .btn:not(.pri):not(dialog .btn):focus-visible,
-      #app .add:hover,
-      #z-games button:hover,
+      #app .btn:not(.pri):not(.dg):hover,
+      #app .btn:not(.pri):not(.dg):focus-visible,
+      #z-games .gx .btn:hover,
       #z-games .fi:hover {
-        background: color-mix(in srgb, currentColor 14%, transparent) !important;
+        border-color: transparent;
+        background: color-mix(in srgb, currentColor 14%, transparent);
+      }
+      /* 危險按鈕仍保留淡框提示 */
+      #app .btn.dg {
+        border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+        background: transparent;
+      }
+      #app .btn.dg:hover {
+        background: color-mix(in srgb, var(--danger) 10%, var(--card));
+        border-color: var(--danger);
       }
       #tip {
         position: fixed;
@@ -4431,28 +4438,18 @@
         display: inline-flex;
         gap: 2px;
       }
-      /* 服務篩選：未選取的不加外框 */
-      .fchips button:not(.on) {
-        border-color: transparent !important;
-        box-shadow: none !important;
-        background: transparent;
-      }
-      .fchips button:not(.on):hover,
-      .fchips button:not(.on):focus-visible {
-        background: color-mix(in srgb, currentColor 14%, transparent) !important;
-      }
-    
-      /* 服務卡片上的工具鈕：去掉外框，保留半透明底讓圖片上看得清楚 */
+      /* 服務卡片上的工具鈕：去掉外框，滑過時用主題色 */
       #z-list .mv button {
-        border-color: transparent !important;
-        box-shadow: none !important;
+        border-color: transparent;
+        box-shadow: none;
+        background: color-mix(in srgb, var(--card) 70%, transparent);
       }
       #z-list .mv button:hover,
       #z-list .mv button:focus-visible {
-        background: var(--ac-fill) !important;
-        color: var(--on-ac) !important;
+        background: var(--ac-fill);
+        color: var(--on-ac);
       }
-    
+
       .bk-img {
         display: block;
         max-width: 100%;
@@ -4488,18 +4485,25 @@
       }
     
       /* 內文：不加段落間距，行數與編輯時一致 */
-      p.tl {
-        margin: 0 !important;
+      .le p.tl,
+      .sec p.tl,
+      .ns p.tl,
+      .detail p.tl {
+        margin: 0;
         min-height: 1lh;
         white-space: pre-wrap;
       }
-      p.tl + ul,
-      ul + p.tl {
-        margin-top: 0 !important;
+      .le p.tl + ul,
+      .le ul + p.tl,
+      .sec p.tl + ul,
+      .sec ul + p.tl {
+        margin-top: 0;
       }
-      ul:has(+ p.tl),
-      p.tl ~ ul {
-        margin-bottom: 0 !important;
+      .le ul:has(+ p.tl),
+      .le p.tl ~ ul,
+      .sec ul:has(+ p.tl),
+      .sec p.tl ~ ul {
+        margin-bottom: 0;
       }
     
       /* 專欄／日誌頁加寬（編輯與瀏覽相同） */
@@ -4573,10 +4577,10 @@
       /* 收合時只留標題列與勾選框（批次操作仍可用） */
       body.is-edit article.le:has(> .le-fold):not(.open) > :not(.le-fold):not(.row),
       body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck) {
-        display: none !important;
+        display: none;
       }
       body.is-edit article.le:has(> .le-fold):not(.open) > .row {
-        margin: 6px 0 0 !important;
+        margin: 6px 0 0;
         padding-left: 4px;
       }
       body.is-edit article.le.open {
@@ -4668,9 +4672,10 @@
       /* 圖片框上下各留一行 */
       .le-c > .simg,
       .le-c > .car,
-      .le-c > img.bk-img {
-        margin-top: 1.8em !important;
-        margin-bottom: 1.8em !important;
+      .le-c > img.bk-img,
+      .le-c > .media-fig {
+        margin-top: 1.8em;
+        margin-bottom: 1.8em;
       }
       .le-ic.lk {
         gap: 4px;
@@ -4860,7 +4865,7 @@
         /* 功能列取代原本的頁首與首頁行動按鈕 */
         body.has-top .dhead,
         body.has-top .hero {
-          display: none !important;
+          display: none;
         }
       }
     /* 文章／區塊標題大小（網站設定可調） */
@@ -5002,7 +5007,6 @@ body.has-preview-bar .sysbar {
 }
 body.has-preview-bar .dock {
   z-index: 56;
-  display: flex !important;
 }
 @media (max-width: 999px) {
   body.has-preview-bar {
@@ -5011,4 +5015,62 @@ body.has-preview-bar .dock {
   body.has-preview-bar .mbar {
     top: var(--preview-h);
   }
+}
+
+
+/* 文章區塊：圖說、分隔線、就地預覽、存檔提示 */
+.img-cap,
+figcaption.img-cap {
+  display: block;
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--mut);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.media-fig {
+  margin: 12px 0;
+}
+.thr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+.bk-cap {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 38px;
+  box-sizing: border-box;
+}
+.le-save {
+  flex: 1;
+  min-width: 140px;
+  color: var(--mut);
+  font-size: var(--fs-sm);
+}
+.le-prev-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--ac);
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--ac) 8%, var(--card));
+  color: var(--ac);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+article.le-previewing {
+  border: 1px solid var(--ac);
+}
+.tl.th2 {
+  font: 700 1.25em/1.35 var(--serif);
+  margin: 1.1em 0 0.4em;
+}
+.tl.th3 {
+  font: 700 1.1em/1.35 var(--serif);
+  margin: 1em 0 0.35em;
 }
