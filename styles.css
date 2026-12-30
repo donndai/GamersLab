@@ -2777,7 +2777,7 @@
         flex: 0 1 320px;
       }
       .lg-head .lg-s input {
-        border-radius: 999px;
+        border-radius: var(--r);
       }
       .lg-head.open .lg-btn {
         display: none;
@@ -3484,7 +3484,7 @@
         border: 1px solid var(--line);
         background: var(--card);
         color: var(--ink);
-        border-radius: 999px;
+        border-radius: var(--r);
         padding: 4px 12px;
         font: inherit;
         font-size: var(--fs-sm);
@@ -4077,7 +4077,7 @@
       .le-t {
         padding: 1px 10px;
         border: 1px solid var(--ac);
-        border-radius: 999px;
+        border-radius: var(--r);
         color: var(--ac);
         font-size: var(--fs-sm);
       }
@@ -4132,7 +4132,7 @@
         border: 1px solid var(--line);
         background: var(--card);
         color: var(--ink);
-        border-radius: 999px;
+        border-radius: var(--r);
         padding: 6px 14px;
         font: inherit;
         cursor: pointer;
@@ -4958,7 +4958,7 @@ p.tl.th {
   min-height: 40px;
   height: 40px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: var(--r);
   padding: 8px 40px 8px 14px;
   border: 1px solid var(--line);
   background: var(--card);
@@ -4970,7 +4970,7 @@ p.tl.th {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--r);
   padding: 0 16px;
 }
 .sr-only {
