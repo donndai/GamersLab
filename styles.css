@@ -4907,13 +4907,47 @@ p.tl.th {
   color: var(--ink);
   font: inherit;
 }
-.svc-tools .fchips button {
-  min-height: 40px;
-  box-sizing: border-box;
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.fchips button {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
   border-radius: var(--r);
-  padding: 0 16px;
+  background: transparent;
+  color: var(--mut);
+  font: 500 var(--fs-sm) var(--sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fchips button:hover {
+  border-color: color-mix(in srgb, var(--ac) 45%, var(--line));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ac) 8%, transparent);
+}
+/* 選中＝主要按鈕造型 */
+.fchips button.on,
+.fchips button[aria-pressed='true'] {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--ac) 55%, var(--line));
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 25%, transparent);
+}
+.svc-tools .fchips button {
+  min-height: 36px;
+  padding: 0 14px;
 }
 .sr-only {
   position: absolute;
@@ -5177,4 +5211,17 @@ body.fx-amb-softglow #app {
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-type-caret::after { animation: none; opacity: 0; }
+}
+
+/* 次要按鈕（對比 .btn.pri） */
+.btn.sec {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--mut);
+  font-weight: 500;
+}
+.btn.sec:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ac) 40%, var(--line));
+  background: color-mix(in srgb, var(--ac) 6%, var(--card));
 }

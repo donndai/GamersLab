@@ -3582,45 +3582,87 @@ ${body}
         function sheetScriptTpl() {
           return `/**
  * 遊人工作室｜表單 → Google 試算表
- * 用法：
- * 1. 開一個新的 Google 試算表，第一列標題建議：
- *    時間 | 類型 | 姓名 | Email | 公司 | 遊戲 | 類型 | 階段 | 需求 | 時程 | 補充 | 報價總額 | 報價明細 | 留言全文 | 來源網址
- * 2. 擴充功能 → Apps Script，貼上本程式碼
- * 3. 把下方 SPREADSHEET_ID 改成試算表網址裡 /d/ 與 /edit 之間的那串
- * 4. 部署 → 新增部署 → 類型選「網頁應用程式」
- *    - 執行身分：我
- *    - 具有存取權的使用者：任何人
- * 5. 部署後複製「網頁應用程式網址」，貼回網站「Google 試算表接收網址」
+ * 對應欄位（請與第一列標題一致，可自行微調名稱但順序請保持）：
+ * A 收到時間 | B 狀態 | C 姓名 | D E-mail | E 主旨 | F 遊戲／專案 | G 預估金額 | H 內容 | I 我的備註
+ *
+ * 設定步驟：
+ * 1. 試算表第一列請使用上述標題（你目前的「客戶紀錄表」已符合）
+ * 2. 擴充功能 → Apps Script，貼上本程式（覆蓋舊的）
+ * 3. 把 SPREADSHEET_ID 改成網址 /d/ 與 /edit 之間的 ID
+ * 4. 部署 → 新增部署 → 網頁應用程式
+ *    執行身分：我／存取權：任何人
+ * 5. 每次改過程式都要「管理部署 → 編輯 → 新版本」再部署
+ * 6. 把網頁應用程式網址貼回網站「Google 試算表接收網址」
  */
 var SPREADSHEET_ID = '請填試算表ID';
-var SHEET_NAME = ''; // 留空＝使用第一個工作表
+var SHEET_NAME = ''; // 留空＝第一個工作表
+
+function parseParams_(e) {
+  var p = {};
+  if (e && e.parameter) {
+    Object.keys(e.parameter).forEach(function (k) {
+      p[k] = e.parameter[k];
+    });
+  }
+  if (e && e.postData && e.postData.contents) {
+    try {
+      var raw = e.postData.contents;
+      if ((e.postData.type || '').indexOf('json') >= 0) {
+        var j = JSON.parse(raw);
+        Object.keys(j).forEach(function (k) { p[k] = j[k]; });
+      } else if (raw && raw.charAt(0) === '{') {
+        var j2 = JSON.parse(raw);
+        Object.keys(j2).forEach(function (k) { p[k] = j2[k]; });
+      }
+    } catch (err) {}
+  }
+  return p;
+}
 
 function doPost(e) {
   try {
-    var p = (e && e.parameter) ? e.parameter : {};
+    var p = parseParams_(e);
     var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
     if (!sh) throw new Error('找不到工作表');
+
+    // 若完全空白才寫表頭（不覆蓋你已有的標題列）
     if (sh.getLastRow() === 0) {
-      sh.appendRow(['時間','類型','姓名','Email','公司','遊戲','遊戲類型','開發階段','需求','希望時程','補充','報價總額','報價明細','留言全文','來源網址']);
+      sh.appendRow(['收到時間','狀態','姓名','E-mail','主旨','遊戲／專案','預估金額','內容','我的備註']);
     }
+
+    var kind = p.kind || '';
+    var status = kind === 'inquiry' ? '新洽詢' : (kind === 'message' ? '新留言' : '新訊息');
+    var subject = p._subject || p.subject || (kind === 'message' ? '網站留言' : '網站洽詢');
+    var game = p.game || '';
+    var total = p.total || '';
+    // 內容：優先完整 message，並附上結構化欄位方便閱讀
+    var parts = [];
+    if (p.message) parts.push(String(p.message));
+    else {
+      if (p.need) parts.push('需求：' + p.need);
+      if (p.when) parts.push('時程：' + p.when);
+      if (p.extra) parts.push('補充：' + p.extra);
+      if (p.items) parts.push('報價明細：' + p.items);
+      if (p.gtype) parts.push('遊戲類型：' + p.gtype);
+      if (p.stage) parts.push('開發階段：' + p.stage);
+      if (p.company) parts.push('公司／團隊：' + p.company);
+    }
+    if (p.page) parts.push('來源：' + p.page);
+    var body = parts.join('\\n');
+
     sh.appendRow([
       new Date(),
-      p.kind || '',
+      status,
       p.name || '',
       p.email || '',
-      p.company || '',
-      p.game || '',
-      p.gtype || '',
-      p.stage || '',
-      p.need || '',
-      p.when || '',
-      p.extra || '',
-      p.total || '',
-      p.items || '',
-      p.message || '',
-      p.page || ''
+      subject,
+      game,
+      total,
+      body,
+      '' // 我的備註：留給你手動填
     ]);
+
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -3630,6 +3672,7 @@ function doPost(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 }
+
 function doGet() {
   return ContentService
     .createTextOutput(JSON.stringify({ ok: true, service: 'gamerslab-form-sheet' }))
@@ -6619,6 +6662,7 @@ ${inqQuoteHtml()}
             d.append('kind', 'message');
             d.append('page', location.href);
             if (!d.get('message') && d.get('text')) d.append('message', d.get('text'));
+            if (!d.get('_subject')) d.append('_subject', '網站留言');
             const r = await postForm(d);
             if (!r.ok) throw new Error();
             f.reset();
