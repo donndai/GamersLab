@@ -1911,8 +1911,42 @@ ${body}
         function applyBtnFx(fx = S.site.btnFx) {
           FX_LIST.forEach(([k]) => document.body.classList.toggle('fx-' + k, (fx || []).includes(k)));
         }
+        let revealObs = null;
+        function applyReveal() {
+          const on = !!(S.site && S.site.scrollReveal);
+          document.body.classList.toggle('has-reveal', on);
+          if (revealObs) {
+            revealObs.disconnect();
+            revealObs = null;
+          }
+          if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            $$('.reveal-pending').forEach((el) => el.classList.remove('reveal-pending'));
+            return;
+          }
+          const nodes = $$('#app .zone, #app .card, #app .sec, #app .le, #app .rc, #app .gc, #app .faq details, #app .board');
+          nodes.forEach((el) => {
+            if (el.closest('.dock, .sysbar, .mdrawer, dialog')) return;
+            el.classList.add('reveal-pending');
+          });
+          revealObs = new IntersectionObserver(
+            (ents) => {
+              ents.forEach((en) => {
+                if (!en.isIntersecting) return;
+                en.target.classList.add('reveal-on');
+                en.target.classList.remove('reveal-pending');
+                revealObs.unobserve(en.target);
+              });
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+          );
+          nodes.forEach((el) => el.classList.contains('reveal-pending') && revealObs.observe(el));
+        }
         function applyFonts(b = S.site.fontBody, h = S.site.fontHead) {
-          const need = [...new Set([b, h].filter((f) => f && f !== 'Noto Sans TC'))];
+          const customs = S.customFonts || [],
+            byName = (n) => customs.find((f) => f.name === n),
+            isGoogle = (n) => n && (PRESET.includes(n) || (byName(n) && byName(n).source !== 'url')),
+            isUrl = (n) => n && byName(n) && byName(n).source === 'url' && byName(n).url,
+            needG = [...new Set([b, h].filter(isGoogle))];
           let l = $('#fl2');
           if (!l) {
             l = document.createElement('link');
@@ -1920,13 +1954,39 @@ ${body}
             l.rel = 'stylesheet';
             document.head.appendChild(l);
           }
-          const href = need.length
+          const href = needG.length
             ? 'https://fonts.googleapis.com/css2?' +
-              need.map((f) => 'family=' + f.replace(/ /g, '+')).join('&') +
+              needG.map((f) => 'family=' + encodeURIComponent(f).replace(/%20/g, '+')).join('&') +
               '&display=swap'
             : '';
           if ((l.getAttribute('href') || '') !== href)
             href ? l.setAttribute('href', href) : l.removeAttribute('href');
+          /* 自訂檔案／外連 CSS：寫進 #fl-custom */
+          let fc = $('#fl-custom');
+          if (!fc) {
+            fc = document.createElement('style');
+            fc.id = 'fl-custom';
+            document.head.appendChild(fc);
+          }
+          const faces = [];
+          [b, h].filter(isUrl).forEach((n) => {
+            const f = byName(n),
+              u = String(f.url || '').trim();
+            if (!u) return;
+            if (/\.css(\?|$)/i.test(u) || /^https?:\/\/fonts\./i.test(u)) {
+              let lk = document.querySelector(`link[data-cf="${CSS.escape(n)}"]`);
+              if (!lk) {
+                lk = document.createElement('link');
+                lk.rel = 'stylesheet';
+                lk.dataset.cf = n;
+                document.head.appendChild(lk);
+              }
+              if (lk.getAttribute('href') !== u) lk.setAttribute('href', u);
+            } else {
+              faces.push(`@font-face{font-family:"${n.replace(/"/g, '')}";src:url("${u.replace(/"/g, '')}") format("woff2");font-display:swap;}`);
+            }
+          });
+          fc.textContent = faces.join('');
           const st = document.documentElement.style;
           st.setProperty(
             '--sans',
@@ -1942,6 +2002,7 @@ ${body}
           applyFonts();
           applyBtnFx();
           applyTheme();
+          requestAnimationFrame(applyReveal);
           document.body.setAttribute('style', pageStyle(S.site.zones || {}));
           const id = route(),
             it = id && itemOf(id),
@@ -5774,6 +5835,9 @@ ${inqQuoteHtml()}
           tags: (b, e, i) => {
             tagsDlg();
           },
+          hero: (b, e, i) => {
+            heroManageDlg();
+          },
           site: (b, e, i) => {
             siteDlg();
           },
@@ -6328,11 +6392,12 @@ ${inqQuoteHtml()}
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
         const SYS_TOOLS = [
           ['tags', '管理標籤', '服務分類與篩選標籤'],
+          ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
           ['disc', '折扣方案', '設定可套用的優惠'],
           ['theme', '主題配色管理', '新增、調整與預覽配色'],
+          ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
           ['site', '網站與按鈕特效設定', '字體、特效、SEO、表單、統計'],
-          ['devnote', '開發筆記', '私人進度與待辦清單'],
-          ['imgclean', '清理未使用的圖片', '刪除 images/ 裡沒被用到的檔案'],
+          ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
         ];
         function renderSysbar() {
           let sb = $('#sysbar');
@@ -6357,7 +6422,7 @@ ${inqQuoteHtml()}
             curP = routePage(),
             linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)) || (S.site.heroBtns || []).some((h) => !h.inq && h.href === '#/p/' + id),
             hb = S.site.heroBtns || (S.site.heroBtns = []),
-            hbHtml = `<div class="sb-sec">行動按鈕</div><p class="hint" style="margin:0 0 8px">第 1 個按鈕會醒目顯示，電腦版固定在功能列最右邊。用 ↑↓ 調整順序。</p><div class="sb-list">${hb.map((x, k) => `<div class="sb-hb"><div class="sb-hb-r"><span class="sb-hb-n">${k + 1}</span><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="第 ${k + 1} 個按鈕文字"></div><div class="sb-hb-r"><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="-1" aria-label="往前移" ${k ? '' : 'disabled'}>↑</button><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="1" aria-label="往後移" ${k < hb.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`).join('')}<button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`,
+            hbHtml = '',
             pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式頁面：可分類、可搜尋，像部落格</small></button><button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
           const top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0;
           sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${hbHtml}${pgHtml}</div>`;
@@ -6535,7 +6600,56 @@ ${inqQuoteHtml()}
             }
           });
         }
-        function siteDlg() {
+        
+        function heroManageDlg() {
+          const draw = (d) => {
+            const hb = S.site.heroBtns || (S.site.heroBtns = []);
+            $('#hb-list', d).innerHTML =
+              hb
+                .map(
+                  (x, k) =>
+                    `<div class="trow" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="按鈕文字" style="flex:1;min-width:120px"><div class="row" style="flex-wrap:wrap;gap:4px"><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="-1" aria-label="往前移" ${k ? '' : 'disabled'}>↑</button><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="1" aria-label="往後移" ${k < hb.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`,
+                )
+                .join('') || '<p class="hint">尚未新增行動按鈕。</p>';
+          };
+          const d = modal(
+            '行動按鈕',
+            '<p class="hint">第 1 個按鈕會醒目顯示；電腦版可固定在畫面側邊。可連到網址、內部分頁，或直接開啟洽詢表單。</p><div id="hb-list"></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>',
+            '完成',
+            () => {
+              touch();
+              R();
+            },
+          );
+          draw(d);
+          const refresh = () => {
+            draw(d);
+            renderSysbar();
+          };
+          d._heroRefresh = refresh;
+          /* hadd/hdel/hmv/hhref 會 R()，對話框需手動重繪 */
+          const obs = new MutationObserver(() => {});
+          d.addEventListener(
+            'click',
+            (e) => {
+              const b = e.target.closest('[data-act]');
+              if (!b) return;
+              const a = b.dataset.act;
+              if (a === 'hadd' || a === 'hdel' || a === 'hmv') {
+                setTimeout(() => {
+                  if (d.isConnected) draw(d);
+                }, 0);
+              } else if (a === 'hhref') {
+                /* hhref opens another modal; after it closes redraw */
+                setTimeout(() => {
+                  if (d.isConnected) draw(d);
+                }, 300);
+              }
+            },
+            true,
+          );
+        }
+function siteDlg() {
           const s = S.site,
             fx = s.btnFx || [],
             an = s.analytics || {};
@@ -6549,8 +6663,11 @@ ${inqQuoteHtml()}
             ].join('');
           const d = modal(
             '網站與按鈕特效設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
+            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
+<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
  <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>
+ <div class="fl">進站／捲動互動<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 區塊隨捲動依序浮現（尊重「減少動態」設定）</label><p class="hint" style="margin:6px 0 0">開啟後，服務卡片、文章、布告欄等進入視窗時會淡入上移。之後若要進階特效，可再擴充同一套觀察器。</p></div>
   <div class="fl">搜尋與分享資訊（SEO）<p class="hint" style="margin:4px 0 8px">Google 搜尋會採用這裡的內容；LINE、Facebook 等分享預覽只讀 index.html 裡的固定標籤，改完請按下方「複製 SEO 標籤」貼進 index.html。</p>${inp('seoTitle', s.seoTitle, '首頁標題（留空＝使用網站標題）')}<textarea name="seoDesc" rows="3" maxlength="160" placeholder="搜尋結果顯示的說明文字（建議 80 字內）" style="margin-top:8px">${esc(s.seoDesc || '')}</textarea>${inp('seoImage', s.seoImage, '分享縮圖網址（建議 1200×630，需為完整 https:// 網址）')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="seocopy">複製 SEO 標籤</button></div></div>
 ${fl('圖片存放方式', `<select name="imgStore" style="width:100%"><option value="files" ${s.imgStore === 'inline' ? '' : 'selected'}>存成檔案，放在 images/ 資料夾（建議，網站載入較快）</option><option value="inline" ${s.imgStore === 'inline' ? 'selected' : ''}>直接存在 data.json（圖片多了會變慢）</option></select>${(() => {
             const st = inlineImgStats();
@@ -6563,6 +6680,8 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               const v = (n) => $(`[name=${n}]`, d).value.trim();
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
+              s.scrollReveal = $('[name=scrollReveal]', d).checked;
+              S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
             s.showPn = !!v('showPn');
             s.showRel = !!v('showRel');
@@ -6591,10 +6710,49 @@ s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
           );
           const fb = $('[name=fontBody]', d),
             fh = $('[name=fontHead]', d),
-            pv = () => applyFonts(fb.value || '', fh.value || '');
+            pv = () => applyFonts(fb.value || '', fh.value || ''),
+            cfList = () => {
+              const box = $('#cf-list', d);
+              if (!box) return;
+              const list = S.customFonts || [];
+              box.innerHTML = list.length
+                ? list
+                    .map(
+                      (f, i) =>
+                        `<div class="trow"><span style="flex:1"><b>${esc(f.name)}</b> <small class="hint">${f.source === 'url' ? '網址' : 'Google'} ${f.url ? '· ' + esc(f.url) : ''}</small></span><button type="button" class="btn sm dg" data-cf-rm="${i}">移除</button></div>`,
+                    )
+                    .join('')
+                : '<p class="hint" style="margin:0">尚未加入自訂字型。</p>';
+              /* 重建選單選項以含自訂字型 */
+              const body = fb.value,
+                head = fh.value;
+              fb.innerHTML = fopt(body);
+              fh.innerHTML = fopt(head);
+            };
+          cfList();
           fb.addEventListener('change', pv);
           fh.addEventListener('change', pv);
           d.addEventListener('close', () => applyFonts());
+          d.addEventListener('click', (e) => {
+            if (e.target.dataset.cfAdd !== undefined || e.target.closest('[data-cf-add]')) {
+              const name = $('[name=cfName]', d).value.trim(),
+                source = $('[name=cfSource]', d).value,
+                url = $('[name=cfUrl]', d).value.trim();
+              if (!name) return toast('請填字型名稱');
+              if (PRESET.includes(name)) return toast('這個名稱已在預設清單中');
+              if ((S.customFonts || []).some((f) => f.name === name)) return toast('已有同名自訂字型');
+              if (source === 'url' && !url) return toast('請填字型檔或 CSS 網址');
+              S.customFonts = [...(S.customFonts || []), { name, source, url: source === 'url' ? url : '' }];
+              $('[name=cfName]', d).value = '';
+              $('[name=cfUrl]', d).value = '';
+              cfList();
+              toast('已加入，可在上方選單選用');
+            } else if (e.target.dataset.cfRm !== undefined) {
+              const i = +e.target.dataset.cfRm;
+              S.customFonts = (S.customFonts || []).filter((_, n) => n !== i);
+              cfList();
+            }
+          });
         }
         function loginDlg() {
           let sv = {};

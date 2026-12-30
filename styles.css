@@ -5074,3 +5074,23 @@ article.le-previewing {
   font: 700 1.1em/1.35 var(--serif);
   margin: 1em 0 0.35em;
 }
+
+
+/* 捲動依序浮現（網站設定可開關） */
+body.has-reveal .reveal-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+body.has-reveal .reveal-on {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.has-reveal .reveal-pending,
+  body.has-reveal .reveal-on {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
