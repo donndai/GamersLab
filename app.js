@@ -3422,8 +3422,10 @@ ${body}
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
  </div>
- <div class="svc-tools"><label class="svc-search"><span class="sr-only">搜尋服務</span><input id="svcq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋服務（名稱、說明…）" aria-label="搜尋服務" value="${esc(svcQ)}"></label>
- ${S.tags.length ? `<div class="fchips" role="group" aria-label="服務分類"><button type="button" data-act="flt" data-id="" class="${!flt ? 'on' : ''}" aria-pressed="${!flt}">全部</button>${S.tags.map((t) => `<button type="button" data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}" aria-pressed="${flt === t.id}">${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
+ <div class="svc-tools">
+ ${S.tags.length ? `<div class="fchips" role="group" aria-label="服務分類"><button type="button" data-act="flt" data-id="" class="${!flt ? 'on' : ''}" aria-pressed="${!flt}">全部</button>${S.tags.map((t) => `<button type="button" data-act="flt" data-id="${t.id}" class="${flt === t.id ? 'on' : ''}" aria-pressed="${flt === t.id}">${esc(t.name)}</button>`).join('')}</div>` : '<span class="svc-tools-sp"></span>'}
+ <div class="lg-s svc-s"><input id="svcq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋服務" aria-label="搜尋服務" value="${esc(svcQ)}">${svcQ ? '<button type="button" class="lg-x" data-act="svcqclr" aria-label="清除搜尋">×</button>' : ''}</div>
+ </div>
  ${!list.length && (svcQ || flt) ? `<p class="empty" role="status">沒有符合「${esc(svcQ || ((S.tags.find((t) => t.id === flt) || {}).name || ''))}」的服務</p>` : ''}
  ${body}
  ${qbar}
@@ -4135,6 +4137,13 @@ ${body}
           }, 140);
         });
         document.addEventListener('keydown', (e) => {
+          if (e.target.id === 'svcq' && e.key === 'Escape' && e.target.value) {
+            svcQ = '';
+            R();
+            const el = $('#svcq');
+            if (el) el.focus();
+            return;
+          }
           if (e.target.id === 'logq' && e.key === 'Escape' && e.target.value) {
             e.target.value = '';
             e.target.dispatchEvent(new Event('input', { bubbles: true }));
@@ -4861,6 +4870,12 @@ ${inqQuoteHtml()}
           flt: (b, e, i) => {
             flt = b.dataset.id;
             R();
+          },
+          svcqclr: () => {
+            svcQ = '';
+            R();
+            const el = $('#svcq');
+            if (el) el.focus();
           },
           seocopy: async (b, e, i) => {
             const dlg = b.closest('dialog'),
