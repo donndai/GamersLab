@@ -44,10 +44,7 @@
             scrollReveal: false,
             revealStyle: 'rise',
             revealScope: 'all',
-            hoverFx: [],
-            hoverFxScope: 'cards',
             ambientFx: 'none',
-            chipStyle: 'classic',
             listTitle: '服務項目',
             boardTitle: '布告欄',
             heroBtns: [{ text: '先免費聊聊', href: '' }],
@@ -260,7 +257,7 @@
           const ds = d.site || {};
           if (!ds.noticeSecs && ds.notice) ds.noticeSecs = [{ h: '', body: ds.notice }];
           d.site = { ...b.site, ...ds };
-          d.site.btnFx = (Array.isArray(d.site.btnFx) ? d.site.btnFx : ['shine', 'press']).filter(
+          d.site.btnFx = [...new Set((Array.isArray(d.site.btnFx) ? d.site.btnFx : ['shine', 'press']).map((k) => (k === 'pulse' ? 'glow' : k)))].filter(
             (k) => k !== 'chamfer',
           );
           d.site.btnFxScope = ['all', 'pri', 'cta'].includes(d.site.btnFxScope) ? d.site.btnFxScope : 'all';
@@ -270,14 +267,9 @@
           d.site.revealScope = ['all', 'cards', 'log', 'board'].includes(d.site.revealScope)
             ? d.site.revealScope
             : 'all';
-          d.site.hoverFx = Array.isArray(d.site.hoverFx) ? d.site.hoverFx : [];
-          d.site.hoverFxScope = ['all', 'cards', 'log'].includes(d.site.hoverFxScope)
-            ? d.site.hoverFxScope
-            : 'cards';
           d.site.ambientFx = ['none', 'grain', 'softglow'].includes(d.site.ambientFx)
             ? d.site.ambientFx
             : 'none';
-          d.site.chipStyle = ['classic', 'outline'].includes(d.site.chipStyle) ? d.site.chipStyle : 'classic';
           d.site.theme = {
             id: 'coast',
             mode: 'auto',
@@ -1907,13 +1899,7 @@ ${body}
           ['glow', '呼吸光暈'],
           ['press', '點擊縮放'],
           ['corner', '角落準星'],
-          ['pulse', '主色脈衝'],
           ['soft', '柔和陰影'],
-        ];
-        const HOVER_FX_LIST = [
-          ['lift', '懸浮上移'],
-          ['edge', '邊框亮起'],
-          ['zoom', '圖片微放大'],
         ];
         const REVEAL_STYLES = [
           ['fade', '淡入'],
@@ -1926,6 +1912,7 @@ ${body}
           ['chipBorder', 'chip-border', '分類按鈕：邊框', false],
           ['chipShine', 'chip-shine', '分類按鈕：雷射掃光特效', true],
           ['chipFloat', 'chip-float', '分類按鈕：懸浮上移', true],
+          ['chipPress', 'chip-press', '分類按鈕：點擊縮放', true],
           ['cardFloat', 'card-float', '服務卡片：懸浮上移', true],
           ['priBorder', 'pri-border', '主要按鈕：邊框', false],
         ];
@@ -1936,23 +1923,13 @@ ${body}
           ['all', 'pri', 'cta'].forEach((s) => bd.classList.remove('fx-btn-' + s));
           bd.classList.add('fx-btn-' + (S.site.btnFxScope || 'all'));
         }
-        function applyHoverFx() {
-          const bd = document.body,
-            list = S.site.hoverFx || [];
-          HOVER_FX_LIST.forEach(([k]) => bd.classList.toggle('fx-hv-' + k, list.includes(k)));
-          ['all', 'cards', 'log'].forEach((s) => bd.classList.remove('fx-hv-scope-' + s));
-          bd.classList.add('fx-hv-scope-' + (S.site.hoverFxScope || 'cards'));
-        }
         function applyAmbientFx() {
           const bd = document.body,
             a = S.site.ambientFx || 'none';
           ['grain', 'softglow'].forEach((k) => bd.classList.toggle('fx-amb-' + k, a === k));
         }
         function applyChipStyle() {
-          const bd = document.body,
-            c = (S.site && S.site.chipStyle) || 'classic';
-          bd.classList.toggle('chip-classic', c === 'classic');
-          bd.classList.toggle('chip-outline', c === 'outline');
+          const bd = document.body;
           LOOK_LIST.forEach(([k, cl, , def]) => bd.classList.toggle(cl, S.site[k] ?? def));
         }
                 let revealObs = null,
@@ -2070,7 +2047,6 @@ ${body}
           ntab = Math.min(ntab, Math.max(S.site.noticeSecs.length - 1, 0));
           applyFonts();
           applyBtnFx();
-          applyHoverFx();
           applyAmbientFx();
           applyChipStyle();
           applyTheme();
@@ -6725,7 +6701,7 @@ ${inqQuoteHtml()}
           ['disc', '折扣方案', '設定可套用的優惠'],
           ['theme', '主題配色管理', '新增、調整與預覽配色'],
           ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
-          ['fx', '按鈕與特效', '按鈕特效、分類樣式、進站與捲動'],
+          ['fx', '按鈕與特效', '分類按鈕、主要按鈕、服務卡片、頁面動畫'],
           ['site', '網站設定', '字體、SEO、表單、試算表、統計'],
           ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
         ];
@@ -6985,14 +6961,11 @@ ${inqQuoteHtml()}
             fx = s.btnFx || [];
           const d = modal(
             '按鈕與特效',
-            `${fl('分類標籤樣式', `<select name="chipStyle"><option value="classic" ${(s.chipStyle || 'classic') === 'classic' ? 'selected' : ''}>經典實心（舊版）</option><option value="outline" ${s.chipStyle === 'outline' ? 'selected' : ''}>線框次要／選中強調</option></select>`)}
- <div class="fl">邊框、特效與懸浮（各自開關）<div class="pick">${LOOK_LIST.map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l}</label>`).join('')}</div></div>
-<div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕與標籤</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}
-</div>
- <div class="fl">卡片懸浮特效（可多選）<div class="pick">${HOVER_FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-hfx="${k}" ${(s.hoverFx || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-${fl('懸浮特效套用範圍', `<select name="hoverFxScope"><option value="cards" ${(s.hoverFxScope || 'cards') === 'cards' ? 'selected' : ''}>服務卡片</option><option value="log" ${s.hoverFxScope === 'log' ? 'selected' : ''}>專欄文章卡片</option><option value="all" ${s.hoverFxScope === 'all' ? 'selected' : ''}>卡片＋文章</option></select>`)}
-</div>
+            `<div class="fl"><b>分類按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['chipBorder', 'chipShine', 'chipFloat', 'chipPress'])}</div>
+<div class="fl"><b>主要按鈕與一般按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['priBorder'])}
+<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕（分類按鈕除外）</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}</div>
+<div class="fl"><b>服務卡片</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['cardFloat'])}</div>
  <div class="fl">捲動浮現<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 開啟區塊隨捲動浮現</label>
 ${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
 ${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
@@ -7008,15 +6981,12 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               $$('[data-look]', d).forEach((x) => (s[x.dataset.look] = x.checked));
               s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               s.btnFxScope = v('btnFxScope') || 'all';
-              s.hoverFx = $$('[data-hfx]:checked', d).map((x) => x.dataset.hfx);
-              s.hoverFxScope = v('hoverFxScope') || 'cards';
               s.scrollReveal = !!$('[name=scrollReveal]', d)?.checked;
               s.revealStyle = v('revealStyle') || 'rise';
               s.revealScope = v('revealScope') || 'all';
               s.ambientFx = v('ambientFx') || 'none';
               s.introFx = ['fade', 'rise', 'stagger', 'type'].includes(v('introFx')) ? v('introFx') : 'none';
               s.introMs = +v('introMs') || 800;
-              s.chipStyle = ['classic', 'outline'].includes(v('chipStyle')) ? v('chipStyle') : 'classic';
               touch();
               R();
             },
