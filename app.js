@@ -1,4 +1,4 @@
-      (() => {
+(() => {
         const $ = (s, e = document) => e.querySelector(s),
           $$ = (s, e = document) => [...e.querySelectorAll(s)],
           uid = () => Math.random().toString(36).slice(2, 9),
@@ -1921,6 +1921,14 @@ ${body}
           ['scale', '縮放淡入'],
           ['blur', '模糊變清晰'],
         ];
+        /* [設定鍵, class, 名稱, 預設值] */
+        const LOOK_LIST = [
+          ['chipBorder', 'chip-border', '分類按鈕：邊框', false],
+          ['chipShine', 'chip-shine', '分類按鈕：雷射掃光特效', true],
+          ['chipFloat', 'chip-float', '分類按鈕：懸浮上移', true],
+          ['cardFloat', 'card-float', '服務卡片：懸浮上移', true],
+          ['priBorder', 'pri-border', '主要按鈕：邊框', false],
+        ];
         function applyBtnFx(fx = S.site.btnFx) {
           const bd = document.body,
             list = fx || [];
@@ -1945,6 +1953,7 @@ ${body}
             c = (S.site && S.site.chipStyle) || 'classic';
           bd.classList.toggle('chip-classic', c === 'classic');
           bd.classList.toggle('chip-outline', c === 'outline');
+          LOOK_LIST.forEach(([k, cl, , def]) => bd.classList.toggle(cl, S.site[k] ?? def));
         }
                 let revealObs = null,
           revealRouteKey = null;
@@ -6977,7 +6986,8 @@ ${inqQuoteHtml()}
           const d = modal(
             '按鈕與特效',
             `${fl('分類標籤樣式', `<select name="chipStyle"><option value="classic" ${(s.chipStyle || 'classic') === 'classic' ? 'selected' : ''}>經典實心（舊版）</option><option value="outline" ${s.chipStyle === 'outline' ? 'selected' : ''}>線框次要／選中強調</option></select>`)}
- <div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+ <div class="fl">邊框、特效與懸浮（各自開關）<div class="pick">${LOOK_LIST.map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l}</label>`).join('')}</div></div>
+<div class="fl">按鈕特效（可多選）<div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
 ${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕與標籤</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}
 </div>
  <div class="fl">卡片懸浮特效（可多選）<div class="pick">${HOVER_FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-hfx="${k}" ${(s.hoverFx || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
@@ -6995,6 +7005,7 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
                 const el = $('[name=' + n + ']', d);
                 return el ? el.value.trim() : '';
               };
+              $$('[data-look]', d).forEach((x) => (s[x.dataset.look] = x.checked));
               s.btnFx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
               s.btnFxScope = v('btnFxScope') || 'all';
               s.hoverFx = $$('[data-hfx]:checked', d).map((x) => x.dataset.hfx);
