@@ -2143,7 +2143,7 @@ ${body}
             .join('');
           const d = modal(
             '區塊顯示與排序',
-            `<p class="hint">勾選＝顯示。用 ↑↓ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div>`,
+            `<p class="hint">勾選＝顯示。用 ↑↓ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div><div class="fl"><b>手機版上下移動按鈕</b><label><input type="checkbox" name="padShow" ${S.site.padShow ? 'checked' : ''}> 顯示按鈕</label>${fl('按一次移動', `<select name="padMode"><option value="block">下一個區塊</option><option value="px" ${S.site.padMode === 'px' ? 'selected' : ''}>固定距離</option></select>`)}${fl('固定距離（px）', `<input type="number" name="padPx" min="50" step="50" value="${S.site.padPx || 500}">`)}</div>`,
             '儲存',
             (d) => {
               S.site.blocks = $$('.blk-row', d).map((row) => ({
@@ -2151,6 +2151,9 @@ ${body}
                 show: $('[type=checkbox]', row).checked,
                 max: Math.max(0, parseInt($('[type=number]', row).value, 10) || 0),
               }));
+              S.site.padShow = $('[name=padShow]', d).checked;
+              S.site.padMode = $('[name=padMode]', d).value;
+              S.site.padPx = Math.max(50, parseInt($('[name=padPx]', d).value, 10) || 500);
               touch();
               R();
             },
@@ -2167,6 +2170,13 @@ ${body}
             bt.focus();
           });
         }
+        const phoneMQ = matchMedia('(max-width: 600px)');
+        function placeSearch() {
+          const s = $('#app .svc-s'),
+            bar = $('#app #z-list .bar');
+          if (phoneMQ.matches && s && bar) bar.append(s);
+        }
+        phoneMQ.addEventListener('change', () => S && R());
         function R() {
           document.documentElement.style.setProperty('--fs-title', ((S.site && S.site.titleSize) || 24) + 'px');
           if (!S) return;
@@ -2196,6 +2206,9 @@ ${body}
           document.body.classList.toggle('has-pn', !!it && !EDIT);
           document.body.classList.toggle('is-edit', !!EDIT);
           if (!it && !pg) arrangeBlocks();
+          placeSearch();
+          if (S.site.artSize) document.documentElement.style.setProperty('--art-fs', S.site.artSize + 'px');
+          else document.documentElement.style.removeProperty('--art-fs');
           cartTidy();
           renderFab();
           renderThemeUI();
@@ -2547,7 +2560,7 @@ ${body}
                 const i = pl.toLowerCase().indexOf(words.find((w) => pl.toLowerCase().includes(w)) || '\u0000');
                 if (i > 40) ex = '…' + pl.slice(i - 30, i + 60);
               }
-              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${entryBodyHtml(e)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
+              out += `<article class="le" id="log-${esc(e.id)}"><details ${words.length || e.id === deepId() ? 'open' : ''}><summary><h3>${esc(e.title || '（未命名）')}</h3>${cn ? `<span class="le-t">${esc(cn)}</span>` : ''}<span class="le-meta"><span>文 / <b>${esc(authorName())}</b></span><span>${esc(fmtDay(e.date))}</span><span>${wc(plainTxt(txtOf(e)))}</span></span>${ex ? `<span class="le-x">${esc(ex)}</span>` : ''}</summary><div class="le-c">${entryBodyHtml(e)}</div></details>${artFoot(e, at, 0, `<button type="button" class="le-share" data-act="lecopy" data-p="${esc(p.id)}" data-e="${esc(e.id)}" aria-label="分享文章（複製連結）" title="分享（複製連結）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.68 10.78L15.82 6.22"/><path d="M7.68 13.22L15.82 17.78"/></svg></button>`)}</article>`;
             }
           });
           if (one >= 0) {
@@ -3204,7 +3217,7 @@ ${body}
             .join('');
         }
         const artFoot = (e, at, k, share) =>
-          `<div class="le-f"><span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>${EDIT ? '' : `<span class="le-d">${wc(plainTxt(txtOf(e)))}</span>`}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${likeBtn(e.id)}${share || ''}</span></div>`;
+          `<div class="le-f">${EDIT ? `<span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>` : ''}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${likeBtn(e.id)}${share || ''}</span></div>`;
         function listItem(p, e, at, k, checked) {
           const u = thumbOf(e),
             cn = catName(p, e.cat),
@@ -6900,7 +6913,8 @@ ${inqQuoteHtml()}
               x.inq && S.site.formUrl
                 ? `<a class="${cls}" href="#" data-act="heroinq" data-k="${i}" data-ev="hero-${k + 1}">${esc(x.text)}</a>`
                 : `<a class="${cls}" href="${esc(x.href)}" ${/^#/.test(x.href) ? '' : 'target="_blank" rel="noopener"'} data-ev="hero-${k + 1}">${esc(x.text)}</a>`;
-            $('.md-acts', dock).innerHTML = acts.map(actHtml('md-act')).join('');
+            $('.md-scroll', dock).style.display = S.site.padShow ? '' : 'none';
+          $('.md-acts', dock).innerHTML = acts.map(actHtml('md-act')).join('');
             if (rest.length) bar.insertAdjacentHTML('beforeend', `<nav class="mb-links" aria-label="快速連結">${rest.map(actHtml('mb-link')).join('')}</nav>`);
           dock.classList.toggle('has-acts', acts.length > 0);
         }
@@ -6927,7 +6941,10 @@ ${inqQuoteHtml()}
               /* 連續快按時，從上一次的目的地往下算 */
               from = target !== null && Date.now() - at < 700 ? target : scrollY,
               list = stops(),
-              next = d > 0 ? list.find((y) => y > from + 8) : list.reverse().find((y) => y < from - 8);
+              jump = S.site.padMode === 'px' ? S.site.padPx || 500 : 0,
+              end = list[list.length - 1],
+              to = Math.max(0, Math.min(end, from + d * jump)),
+              next = jump ? (Math.abs(to - from) > 1 ? to : undefined) : d > 0 ? list.find((y) => y > from + 8) : list.reverse().find((y) => y < from - 8);
             if (next === undefined) return;
             target = next;
             at = Date.now();
@@ -7135,7 +7152,7 @@ function siteDlg() {
             ].join('');
           const d = modal(
             '網站設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章內文字級', `<select name="artSize"><option value="">預設</option>${[14, 15, 16, 17, 18, 20, 22].map((n) => `<option value="${n}" ${s.artSize === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
 <div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
 <p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
 ${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
@@ -7152,6 +7169,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
               S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
             s.showPn = !!v('showPn');
+              s.artSize = +v('artSize') || 0;
             s.showRel = !!v('showRel');
             s.relCount = +v('relCount') || 5;
               s.seoTitle = v('seoTitle');
