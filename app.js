@@ -2185,7 +2185,7 @@ ${body}
             acts = src
               .map((b, i) => `<button type="button" class="btn sm ${b.dataset.act === 'pgdel' ? 'dg' : ''}" data-run="${i}">${names[b.dataset.t] || names[b.dataset.act]}</button>`)
               .join(''),
-            goto = (s.pages || []).map((p) => `<button type="button" class="btn sm" data-go="${esc(p.id)}">前往「${esc(p.title || '未命名分頁')}」</button>`).join(''),
+            goto = (s.pages || []).map((p) => `<button type="button" class="btn sm" data-artpage="${esc(p.id)}">前往「${esc(p.title || '未命名分頁')}」</button>`).join(''),
             sel = (name, opts, cur) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`,
             yn = [['1', '顯示'], ['', '不顯示']];
           const d = modal(
@@ -2216,10 +2216,10 @@ ${body}
           );
           d.addEventListener('click', (e) => {
             const run = e.target.closest('[data-run]'),
-              go = e.target.closest('[data-go]');
+              go = e.target.closest('[data-artpage]');
             if (!run && !go) return;
             d.close();
-            if (go) location.hash = '#/p/' + go.dataset.go;
+            if (go) location.hash = '#/p/' + go.dataset.artpage;
             else setTimeout(() => src[+run.dataset.run].click());
           });
         }
