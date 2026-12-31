@@ -5185,3 +5185,22 @@ body.chip-press #app .fchips button:active { transform: scale(0.96) translateY(1
 .blk-name { flex: 1 1 100%; }
 .blk-h { margin-left: auto; }
 .blk-h input { width: 6em; }
+
+/* ===== 專欄文章版面 ===== */
+.le-meta { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--mut); font-size: var(--fs-sm); }
+.le-x { order: 4; }
+body:not(.is-edit) #app article.le { padding-left: clamp(20px, 5vw, 44px); padding-right: clamp(20px, 5vw, 44px); }
+#app .le-c { font-size: var(--art-fs, inherit); }
+
+/* ===== 手機版服務項目：分類三欄對齊、搜尋框在檢視切換右方 ===== */
+@media (max-width: 600px) {
+  #app .svc-tools .fchips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; width: 100%; }
+  #app .svc-tools .fchips button { width: 100%; padding-inline: 4px; justify-content: center; text-align: center; }
+  #app #z-list .bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  #app #z-list .bar .vsw { flex: none; }
+  #app #z-list .bar .svc-s { flex: 1 1 0; min-width: 0; width: auto; margin: 0; position: relative; }
+  #app #z-list .bar .svc-s input { width: 100%; min-width: 0; min-height: 40px; }
+}
+/* 長標題時，收合箭頭固定在右上角，不掉到下一行 */
+body:not(.is-edit) #app .le summary { position: relative; padding-right: 30px; }
+body:not(.is-edit) #app .le summary::after { position: absolute; right: 0; top: 6px; }
