@@ -5189,8 +5189,6 @@ body.chip-press #app .fchips button:active { transform: scale(0.96) translateY(1
 /* ===== 專欄文章版面 ===== */
 .le-meta { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--mut); font-size: var(--fs-sm); }
 .le-x { order: 4; }
-body:not(.is-edit) #app article.le { padding-left: clamp(20px, 5vw, 44px); padding-right: clamp(20px, 5vw, 44px); }
-body:not(.is-edit) #app article.le { padding-top: calc(clamp(20px, 5vw, 44px) - 5px); }
 #app .le-c { font-size: var(--art-fs, inherit); }
 
 /* ===== 手機版服務項目：分類三欄對齊、搜尋框在檢視切換右方 ===== */
@@ -5211,6 +5209,19 @@ body:not(.is-edit) #app .le summary::after { position: absolute; right: 0; top: 
 body.is-edit #app :is(article.le, .le-fold) { border-color: transparent !important; box-shadow: none !important; }
 
 /* ===== 底色開關、一般分頁套用 ===== */
-body.art-nobg #app article.le { background: transparent; }
-body.art-pages #app .detail .sec { padding: clamp(20px, 5vw, 44px); font-size: var(--art-fs, inherit); }
-body.art-pages.art-nobg #app .detail .sec { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* ===== 專欄文章／一般分頁：底色開關、底色寬度、文字邊距 ===== */
+#app { --art-p: min(var(--art-pad, 44px), 7vw); }
+/* 寬度套在整個頁面容器，才能比預設更寬 */
+body.art-w:is(.art-log, .art-pages) #app .detail { max-width: min(var(--art-w), 100%); margin-inline: auto; box-sizing: border-box; }
+body:not(.is-edit) #app article.le { padding: calc(var(--art-p) - 5px) var(--art-p) 14px; }
+body.art-pages #app .detail .boxes { padding: var(--art-p) !important; font-size: var(--art-fs, inherit); }
+body.art-pages #app .detail .boxes .sec { padding-left: 0; padding-right: 0; }
+body.art-pages #app .detail .boxes .sec:first-child { padding-top: 0; margin-top: 0; }
+body.art-pages #app .detail .boxes .sec:first-child > h3 { margin-top: 0; }
+body.art-nobg #app article.le,
+body.art-nobg.art-pages #app .detail :is(.boxes, .boxes .sec) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
