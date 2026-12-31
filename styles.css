@@ -5274,3 +5274,158 @@ body:not(.card-shadow) #app .card:hover { border-color: var(--line); }
 #phone-pv { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px; background: rgba(10, 14, 18, 0.92); }
 #phone-pv .pv-bar { display: flex; gap: 16px; align-items: center; color: #fff; }
 #phone-pv iframe { flex: 1; min-height: 0; max-height: 860px; width: min(390px, 100%); border: 8px solid #222; border-radius: 28px; background: var(--bg); box-sizing: content-box; }
+
+
+/* ===== 編輯體驗：文章收合層級、批次、焦點、dock ===== */
+#app article.le .le-sum {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+#app article.le .le-sum .le-fold {
+  flex: 1;
+  min-width: 0;
+}
+#app article.le .le-sum .bulk-ck {
+  margin-top: 10px;
+  flex: none;
+}
+#app article.le .le-ed {
+  margin-top: 10px;
+  padding-top: 4px;
+}
+#app article.le .le-meta-ed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+#app article.le .le-meta-ed input[type="date"],
+#app article.le .le-meta-ed select {
+  max-width: 180px;
+}
+#app article.le .le-wc { margin: 0; }
+#app .bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px 0;
+}
+#app .bulk .hint { color: var(--mut); font-size: var(--fs-sm); }
+
+/* 焦點模式：收合側欄與次要噪音 */
+body.focus-mode.sb-open { }
+body.focus-mode #sysbar {
+  opacity: 0.35;
+  pointer-events: none;
+}
+body.focus-mode #sysbar .sb-tab {
+  pointer-events: auto;
+  opacity: 1;
+}
+body.focus-mode .dock .dock-more { display: none; }
+body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
+
+.dock-more {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+
+/* ===== 服務／分頁區塊收合編輯 ===== */
+#app .sec.sec-ed {
+  padding: 0;
+  overflow: hidden;
+}
+#app .sec.sec-ed > .sec-fold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#app .sec.sec-ed > .sec-fold:hover {
+  background: color-mix(in srgb, var(--ac) 6%, transparent);
+}
+#app .sec.sec-ed > .sec-fold b {
+  font: 700 var(--fs-lg) var(--serif);
+}
+#app .sec.sec-ed > .sec-fold small {
+  color: var(--mut);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#app .sec.sec-ed > .sec-fold::after {
+  content: '▸';
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  color: var(--mut);
+  font-size: 12px;
+}
+#app .sec.sec-ed {
+  position: relative;
+}
+#app .sec.sec-ed.open > .sec-fold::after {
+  content: '▾';
+}
+#app .sec.sec-ed .sec-body {
+  padding: 0 14px 14px;
+}
+#app .svc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#app .orow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+#app .orow-main,
+#app .orow-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+#app .orow-main input[data-of="name"] {
+  flex: 1 1 140px;
+  min-width: 120px;
+}
+#app .orow-main input[data-of="price"],
+#app .orow-main input[data-of="unit"],
+#app .orow-main input[data-of="orig"] {
+  width: 88px;
+  flex: 0 0 auto;
+}
+#app .orow-extra input[data-of="note"] {
+  flex: 1 1 160px;
+  min-width: 120px;
+}
+#app .plan-ed {
+  margin-top: 10px;
+}

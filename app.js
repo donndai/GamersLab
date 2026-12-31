@@ -2604,7 +2604,7 @@ ${body}
           if (EDIT && res.length) {
             const n = st.sel.size,
               off = n ? '' : 'disabled';
-            out += `<div class="bulk" data-id="${esc(p.id)}"><label><input type="checkbox" data-ball ${n === res.length ? 'checked' : ''}> 全選</label><span class="bulk-n">已選 ${n} 篇</span><button type="button" class="btn sm" data-act="bulk" data-op="hide" ${off}>隱藏</button><button type="button" class="btn sm" data-act="bulk" data-op="show" ${off}>公開</button><select class="bulk-cat" aria-label="移到分類" ${off}><option value="">移到分類…</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name || '未命名')}</option>`).join('')}<option value="__none">未分類</option></select><button type="button" class="btn sm dg" data-act="bulk" data-op="del" ${off}>刪除</button></div>`;
+            out += `<div class="bulk ${bulkMode ? 'bulk-on' : ''}" data-id="${esc(p.id)}"><button type="button" class="btn sm ${bulkMode ? 'pri' : ''}" data-act="bulktoggle" aria-pressed="${bulkMode}">${bulkMode ? '結束批次' : '批次選取'}</button>${bulkMode ? `<label><input type="checkbox" data-ball ${n === res.length && n ? 'checked' : ''}> 全選</label><span class="bulk-n">已選 ${n} 篇</span><button type="button" class="btn sm" data-act="bulk" data-op="hide" ${off}>隱藏</button><button type="button" class="btn sm" data-act="bulk" data-op="show" ${off}>公開</button><select class="bulk-cat" aria-label="移到分類" ${off}><option value="">移到分類…</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name || '未命名')}</option>`).join('')}<option value="__none">未分類</option></select><button type="button" class="btn sm dg" data-act="bulk" data-op="del" ${off}>刪除</button>` : '<span class="hint" style="margin:0">需要一次改多篇時再開啟</span>'}</div>`;
           }
           const lv = [],
             asList = logView() === 'list';
@@ -2625,7 +2625,24 @@ ${body}
               return;
             }
             if (EDIT) {
-              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${leOpen === e.id ? 'open' : ''}" data-pk="${at}" data-k="${k}"><button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${leOpen === e.id}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${e.hidden ? '　隱藏中' : ''}</small></button><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''}> 選取</label><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期" style="max-width:170px">${wc(plainTxt(txtOf(e)))}<select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類" style="max-width:200px"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}" title="點一下切換">${e.hidden ? '顯示狀態：隱藏中' : '顯示狀態：公開'}</button><span class="hint" style="margin:0">${e.hidden ? '訪客看不到這篇' : '日期會自動由新到舊排列'}</span></div><h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>${blocksEdit(e, at, k)}<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">選擇縮圖</button>` : ''}<button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}" aria-pressed="${lePrev === e.id}">${lePrev === e.id ? '結束預覽' : '訪客預覽'}</button><button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除這篇</button></div>${artFoot(e, at, k)}</article>`;
+              const open = leOpen === e.id,
+                cn = catName(p, e.cat);
+              out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${open ? 'open' : ''}" data-pk="${at}" data-k="${k}">` +
+                `<div class="le-sum">` +
+                  (bulkMode ? `<label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''} aria-label="選取文章"></label>` : '') +
+                  `<button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${open}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${cn ? ' · ' + esc(cn) : ''}${e.hidden ? ' · 隱藏' : ''}</small></button>` +
+                `</div>` +
+                (open
+                  ? `<div class="le-ed">` +
+                      `<div class="le-meta-ed"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}">${e.hidden ? '隱藏中' : '公開'}</button><span class="hint le-wc">${wc(plainTxt(txtOf(e)))}</span></div>` +
+                      `<h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3>` +
+                      `<div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>` +
+                      `${blocksEdit(e, at, k)}` +
+                      `<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span><button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}">訪客預覽</button>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除</button></div>` +
+                      `${artFoot(e, at, k)}` +
+                    `</div>`
+                  : '') +
+                `</article>`;
             } else {
               const cn = catName(p, e.cat),
                 pl = plainTxt(e.body);
@@ -3058,7 +3075,7 @@ ${body}
               const at = `data-dr="${esc(d.id)}"`,
                 open = leOpen === d.id || leOpen === 'draft:' + d.id;
               if (!d.blocks) d.blocks = [];
-              return `<article class="le le-draft ${open ? 'open' : ''}" data-dr="${esc(d.id)}"><button type="button" class="le-fold" data-act="lefold" data-id="draft:${esc(d.id)}" aria-expanded="${open}"><b>${esc(d.title || '（未命名草稿）')}</b><small>草稿${d.s && d.s === d.t ? ' · 已同步' : ' · 未同步'}</small></button><p class="hint">草稿（${d.s && d.s === d.t ? '已同步到雲端' : '有修改尚未同步'}）</p><div class="row" style="flex-wrap:wrap"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期" style="max-width:170px">${wc(txtOf(d))}<select ${at} data-f="cat" aria-label="草稿分類" style="max-width:200px"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%;margin-top:8px"><textarea ${at} data-f="body" rows="6" placeholder="文章開頭（可再加文字框／圖片框）" aria-label="草稿內容" style="width:100%;margin-top:8px">${esc(d.body)}</textarea>${blocksEdit(d, 'd', d.id)}<div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></article>`;
+              return `<article class="le le-draft ${open ? 'open' : ''}" data-dr="${esc(d.id)}"><div class="le-sum"><button type="button" class="le-fold" data-act="lefold" data-id="draft:${esc(d.id)}" aria-expanded="${open}"><b>${esc(d.title || '（未命名草稿）')}</b><small>草稿${d.s && d.s === d.t ? ' · 已同步' : ' · 未同步'}</small></button></div>${open ? `<div class="le-ed"><p class="hint">草稿只存在本機與私人同步，發布後才會進公開網站。</p><div class="le-meta-ed"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期"><select ${at} data-f="cat" aria-label="草稿分類"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><span class="hint le-wc">${wc(txtOf(d))}</span></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%"><textarea ${at} data-f="body" rows="6" placeholder="文章開頭（可再加文字框／圖片框）" aria-label="草稿內容" style="width:100%;margin-top:8px">${esc(d.body)}</textarea>${blocksEdit(d, 'd', d.id)}<div class="stool"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></div>` : ''}</article>`;
             })
             .join('');
         }
@@ -3080,7 +3097,11 @@ ${body}
         const deepId = () => (/^#\/p\/[\w-]+\/([\w-]+)/.exec(location.hash) || [])[1] || '';
         let deepDone = '',
           leOpen = '', /* 編輯時目前展開的文章 */
-          lePrev = ''; /* 就地訪客預覽中的文章 id */
+          lePrev = '', /* 就地訪客預覽中的文章 id */
+          bulkMode = false, /* 專欄批次選取模式 */
+          focusMode = false, /* 寫作焦點：隱藏側欄與次要控件 */
+          dockMore = false, /* 底部「更多」展開 */
+          secOpenKey = ''; /* 服務／分頁區塊：目前展開的區塊鍵（i:0 或 p:分頁索引:區塊索引） */
         addEventListener('hashchange', () => (deepDone = ''));
         function deepShow(p) {
           const id = deepId();
@@ -3910,13 +3931,20 @@ function doGet() {
               );
           const secHtml = EDIT
             ? secs
-                .map(
-                  (x, k) =>
-                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+                .map((x, k) => {
+                  const key = 'p:' + at + ':' + k,
+                    open = secOpenKey === key || (secOpenKey === '' && secs.length === 1),
+                    snip = plainTxt(x.body).replace(/\s+/g, ' ').slice(0, 48);
+                  return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}">` +
+                    `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
+                    (open
+                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
   ${mediaEdit(x, 'p' + at, k, x.h)}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1">↓</button>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除區塊</button></div></section>`,
-                )
+  <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1" title="下移">↓</button>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
+                      : '') +
+                    `</section>`;
+                })
                 .join('')
             : visSecs
                 .map(
@@ -4234,13 +4262,20 @@ function doGet() {
   }${selBlock(i)}
  </div>`;
           }
-          const secEdit = (
-            x,
-            k,
-          ) => `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+          const secEdit = (x, k) => {
+            const key = 'i:' + k,
+              open = secOpenKey === key || (secOpenKey === '' && i.sections.length === 1),
+              snip = plainTxt(x.body).replace(/\s+/g, ' ').slice(0, 48);
+            return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
+              `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
+              (open
+                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
   ${mediaEdit(x, 'i', k, x.h)}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1">↓</button>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span style="margin-left:auto;font-size:13px">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除區塊</button></div></section>`;
+  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1" title="下移">↓</button>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
+                : '') +
+              `</section>`;
+          };
           return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span ${E('it', '服務名稱')}>${esc(i.title)}</span></h1>
  <details class="eds dset"><summary>服務設定：圖示、封面、內文底色、區塊範本</summary><div style="margin-top:12px">
  <div class="fl">圖示（顯示在卡片上方色塊左側與服務頁標題前）<div class="row"><button class="btn sm" data-act="icon" data-t="item">${i.icon ? ic(i.icon) + ' 更換圖示' : '＋ 選擇圖示'}</button></div></div>
@@ -4258,7 +4293,7 @@ function doGet() {
  <div class="boxes" style="${zs(S.site.bodyBg)}">${i.sections.map(secEdit).join('')}<div style="padding:14px 0"><button class="btn" data-act="sadd">＋ 新增內容區塊</button></div></div>
  ${planEditor(i)}${selBlock(i)}
  
- <div class="row" style="margin-top:30px"><a class="btn pri" href="#/">完成</a><button class="btn" data-act="istatus" data-id="${i.id}">顯示狀態：${i.status === 'hidden' ? '隱藏中' : i.status === 'soon' ? '尚未開始' : '正常'}</button><button class="btn dg" data-act="del">刪除這個服務</button></div></div>`;
+ <div class="svc-foot"><a class="btn pri" href="#/">完成並返回</a><button class="btn" data-act="istatus" data-id="${i.id}" title="切換：正常 → 尚未開始 → 隱藏">狀態：${i.status === 'hidden' ? '隱藏中' : i.status === 'soon' ? '尚未開始' : '正常'}</button><button class="btn dg" data-act="del">刪除服務</button></div></div>`;
         }
 
         async function histDlg() {
@@ -4459,9 +4494,9 @@ function doGet() {
           return `<section class="calc" id="calc-sel"><h3>報價試算：選擇方案與加購</h3>${pl.length ? `<div class="og"><div class="ol">方案（可複選）</div>${pl.map((p) => optBtn(i, 'plans', p, (c.plans || {})[p.id] || 0)).join('')}</div>` : ''}${ad.length ? `<div class="og"><div class="ol">加購（可複選）</div>${ad.map((a) => optBtn(i, 'addons', a, (c.addons || {})[a.id] || 0)).join('')}</div>` : ''}${dsc ? `<div class="og"><div class="ol">折扣（符合條件才能使用）</div>${dsc}</div>` : ''}<div class="csub"><span>這項服務已選：<b>${money(sub)}</b></span><button type="button" class="btn sm pri" data-act="cartopen" data-ev="cart-open">查看試算單</button></div></section>`;
         }
         const optRow = (o, k, l) =>
-          `<div class="orow"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱（例如：中文演唱）' : '加購項目名稱'}"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" style="max-width:96px"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" style="max-width:72px"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價（可空）" style="max-width:110px"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）"><label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量（−/＋）</label><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}">✕</button></div>`;
+          `<div class="orow"><div class="orow-main"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱' : '加購名稱'}" aria-label="名稱"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" aria-label="價格"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" aria-label="單位"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價" aria-label="原價（可空）"></div><div class="orow-extra"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）" aria-label="備註"><label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1" title="下移">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}" title="刪除">✕</button></div></div>`;
         const planEditor = (i) =>
-          `<details class="eds dset" open><summary>方案與加購（報價試算器資料）</summary><div style="margin-top:12px"><p class="hint">勾選「可選數量（−/＋）」後，閱覽者可以直接按 ＋ / − 重複增加單位較小的服務數量。</p><div class="ol">方案（可複選）</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:14px">加購（可複選）</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
+          `<details class="eds dset"><summary>方案與加購（報價試算）${(i.plans || []).length + (i.addons || []).length ? ' · ' + ((i.plans || []).length + (i.addons || []).length) + ' 項' : ''}</summary><div class="plan-ed"><p class="hint">勾選「可選數量」後，訪客可用 −/＋ 調整數量。方案可複選。</p><div class="ol">方案</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:12px">加購</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
 
         function liveSel() {
           const it = I(),
@@ -5462,7 +5497,13 @@ ${inqQuoteHtml()}
           const draftHint = LAST_DRAFT
             ? `<span class="dsz" title="草稿只存在這台瀏覽器與私人同步，不會進公開的 data.json">草稿 ${fmtClock(LAST_DRAFT)}</span>`
             : '';
-          d.innerHTML = `<span class="dock-st" title="${EDIT ? '修改會先存在這台瀏覽器；按「上傳到 GitHub」後訪客才看得到' : '這是訪客看到的樣子；按「繼續編輯」才能改內容'}">${status}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢。超過 1.5MB 建議減少圖片或縮小圖片">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span>${draftHint}<button class="btn sm" data-act="undo" title="復原（Ctrl+Z）">復原</button><button class="btn sm" data-act="redo" title="重做（Ctrl+Shift+Z）">重做</button><button class="btn sm" data-act="hist">版本紀錄</button><button class="btn sm" data-act="bkcloud" title="放棄這台瀏覽器裡的修改，重新載入 GitHub 上的版本">重載雲端版</button><button class="btn sm" data-act="bkdl" title="把目前編輯器裡的內容下載成 .json 備份檔">下載備份</button><button class="btn sm" data-act="bkin" title="從備份檔還原內容（還原後需再按「上傳到 GitHub」才會公開）">匯入備份</button><button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳到 GitHub</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步草稿筆記</button><button class="btn sm ${EDIT ? '' : 'pri'}" data-act="mode" title="${EDIT ? '切換成訪客視圖（可檢查版面，不能編輯）' : '回到編輯模式'}">${EDIT ? '訪客預覽' : '繼續編輯'}</button><button class="btn sm" data-act="logout">登出</button>`;
+          d.innerHTML = `<span class="dock-st" title="${EDIT ? '修改會先存在這台瀏覽器；按「上傳到 GitHub」後訪客才看得到' : '這是訪客看到的樣子；按「繼續編輯」才能改內容'}">${status}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span>${draftHint}` +
+            (EDIT
+              ? `<button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步</button><button class="btn sm" data-act="mode" title="訪客視圖">訪客預覽</button><button class="btn sm ${focusMode ? 'pri' : ''}" data-act="focusmode" title="隱藏側欄與次要控件，專心寫作">${focusMode ? '結束焦點' : '焦點模式'}</button><button class="btn sm" data-act="dockmore" aria-expanded="${dockMore}">${dockMore ? '收起' : '更多'}</button>` +
+                (dockMore
+                  ? `<span class="dock-more"><button class="btn sm" data-act="undo" title="Ctrl+Z">復原</button><button class="btn sm" data-act="redo" title="Ctrl+Shift+Z">重做</button><button class="btn sm" data-act="hist">版本</button><button class="btn sm" data-act="bkcloud">重載雲端</button><button class="btn sm" data-act="bkdl">下載備份</button><button class="btn sm" data-act="bkin">匯入備份</button><button class="btn sm" data-act="logout">登出</button></span>`
+                  : '')
+              : `<button class="btn sm pri" data-act="mode">繼續編輯</button><button class="btn sm" data-act="logout">登出</button>`);
           paintPreviewBar();
         }
 
@@ -5584,18 +5625,38 @@ ${inqQuoteHtml()}
           sadd: (b, e, i) => {
             if (!i) return;
             i.sections.push(sec0());
+            secOpenKey = 'i:' + (i.sections.length - 1);
             touch();
             R();
           },
           sdel: (b, e, i) => {
             if (!i) return;
-            i.sections.splice(+b.dataset.k, 1);
+            const k = +b.dataset.k;
+            i.sections.splice(k, 1);
+            if (secOpenKey === 'i:' + k) secOpenKey = '';
+            else if (secOpenKey.startsWith('i:')) {
+              const n = +secOpenKey.slice(2);
+              if (n > k) secOpenKey = 'i:' + (n - 1);
+            }
             touch();
             R();
           },
+          secfold: (b, e, i) => {
+            const key = b.dataset.key || '';
+            secOpenKey = secOpenKey === key ? '' : key;
+            R();
+            if (secOpenKey) {
+              const el = document.querySelector(`.sec-fold[data-key="${CSS.escape(secOpenKey)}"]`);
+              if (el) el.scrollIntoView({ block: 'nearest' });
+            }
+          },
           smv: (b, e, i) => {
             if (!i) return;
-            if (mvList(i.sections, +b.dataset.k, +b.dataset.d)) {
+            const k = +b.dataset.k,
+              d = +b.dataset.d;
+            if (mvList(i.sections, k, d)) {
+              if (secOpenKey === 'i:' + k) secOpenKey = 'i:' + (k + d);
+              else if (secOpenKey === 'i:' + (k + d)) secOpenKey = 'i:' + k;
               touch();
               R();
             }
@@ -5783,27 +5844,43 @@ ${inqQuoteHtml()}
             }
           },
           psadd: (b, e, i) => {
-            const tabObj = S.site.pages[+b.dataset.pk];
+            const pk = +b.dataset.pk,
+              tabObj = S.site.pages[pk];
             if (tabObj) {
               tabObj.sections = tabObj.sections || [];
               tabObj.sections.push(sec0());
+              secOpenKey = 'p:' + pk + ':' + (tabObj.sections.length - 1);
               stampBoard();
               touch();
               R();
             }
           },
           psdel: (b, e, i) => {
-            const tabObj = S.site.pages[+b.dataset.pk];
+            const pk = +b.dataset.pk,
+              tabObj = S.site.pages[pk],
+              k = +b.dataset.k;
             if (tabObj && tabObj.sections) {
-              tabObj.sections.splice(+b.dataset.k, 1);
+              tabObj.sections.splice(k, 1);
+              const prefix = 'p:' + pk + ':';
+              if (secOpenKey === prefix + k) secOpenKey = '';
+              else if (secOpenKey.startsWith(prefix)) {
+                const n = +secOpenKey.slice(prefix.length);
+                if (n > k) secOpenKey = prefix + (n - 1);
+              }
               stampBoard();
               touch();
               R();
             }
           },
           psmv: (b, e, i) => {
-            const tabObj = S.site.pages[+b.dataset.pk];
-            if (tabObj && tabObj.sections && mvList(tabObj.sections, +b.dataset.k, +b.dataset.d)) {
+            const pk = +b.dataset.pk,
+              tabObj = S.site.pages[pk],
+              k = +b.dataset.k,
+              d = +b.dataset.d;
+            if (tabObj && tabObj.sections && mvList(tabObj.sections, k, d)) {
+              const prefix = 'p:' + pk + ':';
+              if (secOpenKey === prefix + k) secOpenKey = prefix + (k + d);
+              else if (secOpenKey === prefix + (k + d)) secOpenKey = prefix + k;
               stampBoard();
               touch();
               R();
@@ -5847,19 +5924,14 @@ ${inqQuoteHtml()}
             softLog();
           },
           lefold: (b, e, i) => {
-            /* 編輯模式：一次只展開一篇，預設收合 */
+            /* 編輯模式：一次只展開一篇；內容在 softLog 時才掛上 */
             leOpen = leOpen === b.dataset.id ? '' : b.dataset.id;
             if (leOpen !== lePrev) lePrev = '';
-            $$('article.le > .le-fold').forEach((h) => {
-              const on = h.dataset.id === leOpen,
-                art = h.parentElement,
-                titleEl = art.querySelector('[data-ed="let"]') || art.querySelector('input[data-f="title"]');
-              art.classList.toggle('open', on);
-              h.setAttribute('aria-expanded', on);
-              const t = titleEl ? (titleEl.value !== undefined ? titleEl.value : titleEl.textContent).trim() : '';
-              h.querySelector('b').textContent = t || (String(h.dataset.id || '').indexOf('draft:') === 0 ? '（未命名草稿）' : '（未命名）');
-            });
-            if (leOpen) b.scrollIntoView({ block: 'start' });
+            softLog();
+            if (leOpen) {
+              const el = document.querySelector(`article.le .le-fold[data-id="${CSS.escape(leOpen)}"]`);
+              if (el) el.scrollIntoView({ block: 'start' });
+            }
           },
           levis: (b, e, i) => {
             const pg = S.site.pages[+b.dataset.pk],
@@ -5904,6 +5976,29 @@ ${inqQuoteHtml()}
           },
           bulk: (b, e, i) => {
             bulkRun(b.dataset.op);
+          },
+          bulktoggle: (b, e, i) => {
+            bulkMode = !bulkMode;
+            if (!bulkMode) {
+              Object.keys(LOGS).forEach((id) => {
+                if (LOGS[id]) LOGS[id].sel = new Set();
+              });
+            }
+            softLog();
+          },
+          focusmode: (b, e, i) => {
+            focusMode = !focusMode;
+            document.body.classList.toggle('focus-mode', focusMode);
+            if (focusMode) {
+              document.body.classList.remove('sb-open');
+              dockMore = false;
+            }
+            dock();
+            toast(focusMode ? '焦點模式：側欄已收合，可專心編輯' : '已結束焦點模式');
+          },
+          dockmore: (b, e, i) => {
+            dockMore = !dockMore;
+            dock();
           },
           drsync: (b, e, i) => {
             draftSync();
@@ -6364,6 +6459,12 @@ ${inqQuoteHtml()}
           },
           mode: (b, e, i) => {
             EDIT = !EDIT;
+            if (!EDIT) {
+              focusMode = false;
+              dockMore = false;
+              bulkMode = false;
+            }
+            document.body.classList.toggle('focus-mode', focusMode);
             R();
             toast(EDIT ? '已回到編輯模式' : '訪客預覽：畫面與訪客相同，按「繼續編輯」可再改');
           },
@@ -7187,7 +7288,8 @@ ${inqQuoteHtml()}
             fx = s.btnFx || [];
           const d = modal(
             '按鈕與特效',
-            `<div class="fl"><b>分類按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['chipBorder', 'chipShine', 'chipFloat', 'chipPress'])}</div>
+            `<div class="fl"><b>快速預設</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" class="btn sm" data-fx-preset="minimal">極簡</button><button type="button" class="btn sm" data-fx-preset="game">遊戲 UI</button><button type="button" class="btn sm" data-fx-preset="full">全開</button></div><p class="hint" style="margin:6px 0 0">先套用一組，再微調下方開關。</p></div>
+<div class="fl"><b>分類按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['chipBorder', 'chipShine', 'chipFloat', 'chipPress'])}</div>
 <div class="fl"><b>主要按鈕與一般按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['priBorder'])}
 <div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
 ${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕（分類按鈕除外）</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}</div>
@@ -7217,6 +7319,45 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
               R();
             },
           );
+
+          d.addEventListener('click', (e) => {
+            const p = e.target.closest && e.target.closest('[data-fx-preset]');
+            if (!p) return;
+            const id = p.dataset.fxPreset;
+            const applyLook = (o) => {
+              LOOK_LIST.forEach(([k, , , def]) => {
+                const el = d.querySelector(`[data-look="${k}"]`);
+                const on = o[k] !== undefined ? o[k] : def;
+                if (el) el.checked = !!on;
+              });
+            };
+            const setFx = (list) => {
+              $$('[data-fx]', d).forEach((x) => (x.checked = list.includes(x.dataset.fx)));
+            };
+            if (id === 'minimal') {
+              applyLook({ chipBorder: false, chipShine: false, chipFloat: false, chipPress: false, cardFloat: false, cardShadow: false, priBorder: false });
+              setFx([]);
+              const sc = $('[name=scrollReveal]', d);
+              if (sc) sc.checked = false;
+              const amb = $('[name=ambientFx]', d);
+              if (amb) amb.value = 'none';
+              const intro = $('[name=introFx]', d);
+              if (intro) intro.value = 'none';
+              toast('已套用「極簡」');
+            } else if (id === 'game') {
+              applyLook({ chipBorder: false, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: false });
+              setFx(['shine', 'press']);
+              const scope = $('[name=btnFxScope]', d);
+              if (scope) scope.value = 'all';
+              toast('已套用「遊戲 UI」');
+            } else if (id === 'full') {
+              applyLook({ chipBorder: true, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: true });
+              setFx(['shine', 'glow', 'press', 'corner', 'soft']);
+              const sc = $('[name=scrollReveal]', d);
+              if (sc) sc.checked = true;
+              toast('已套用「全開」（仍可再微調）');
+            }
+          });
         }
 function siteDlg() {
           const s = S.site,
