@@ -2177,6 +2177,47 @@ ${body}
           if (phoneMQ.matches && s && bar) bar.append(s);
         }
         phoneMQ.addEventListener('change', () => S && R());
+        function artDlg() {
+          const s = S.site,
+            names = { leadd: '＋ 新增文章', dradd: '＋ 新增草稿', drsync: '同步草稿', lgs: '搜尋圖示', author: '撰稿者名稱', page: '分頁圖示', pgdel: '刪除此分頁' },
+            src = $$('#app .ed-tools button'),
+            acts = src
+              .map((b, i) => `<button type="button" class="btn sm ${b.dataset.act === 'pgdel' ? 'dg' : ''}" data-run="${i}">${names[b.dataset.t] || names[b.dataset.act]}</button>`)
+              .join(''),
+            goto = (s.pages || []).map((p) => `<button type="button" class="btn sm" data-go="${esc(p.id)}">前往「${esc(p.title || '未命名分頁')}」</button>`).join(''),
+            sel = (name, opts, cur) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`,
+            yn = [['1', '顯示'], ['', '不顯示']];
+          const d = modal(
+            '專欄文章編輯',
+            `<div class="fl"><b>目前頁面</b><div class="row" style="flex-wrap:wrap">${acts || goto || '尚未建立分頁'}</div><p class="hint">按這些按鈕會直接執行，下方尚未儲存的設定不會保留。</p></div>
+            ${fl('內文字級', sel('artSize', [['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])], s.artSize || ''))}
+            ${fl('白色底色', sel('artBg', yn, s.artBg === false ? '' : '1'))}
+            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與留白也套用到一般分頁</label>
+            ${fl('上一篇／下一篇', sel('showPn', yn, s.showPn === false ? '' : '1'))}
+            ${fl('延伸閱讀', sel('showRel', yn, s.showRel === false ? '' : '1'))}
+            ${fl('延伸閱讀篇數', sel('relCount', [[3, 3], [5, 5], [8, 8]], s.relCount || 5))}`,
+            '儲存',
+            (d) => {
+              const v = (n) => $(`[name=${n}]`, d).value;
+              s.artSize = +v('artSize') || 0;
+              s.artBg = !!v('artBg');
+              s.artPages = $('[name=artPages]', d).checked;
+              s.showPn = !!v('showPn');
+              s.showRel = !!v('showRel');
+              s.relCount = +v('relCount') || 5;
+              touch();
+              R();
+            },
+          );
+          d.addEventListener('click', (e) => {
+            const run = e.target.closest('[data-run]'),
+              go = e.target.closest('[data-go]');
+            if (!run && !go) return;
+            d.close();
+            if (go) location.hash = '#/p/' + go.dataset.go;
+            else setTimeout(() => src[+run.dataset.run].click());
+          });
+        }
         function R() {
           document.documentElement.style.setProperty('--fs-title', ((S.site && S.site.titleSize) || 24) + 'px');
           if (!S) return;
@@ -2207,6 +2248,8 @@ ${body}
           document.body.classList.toggle('is-edit', !!EDIT);
           if (!it && !pg) arrangeBlocks();
           placeSearch();
+          document.body.classList.toggle('art-nobg', S.site.artBg === false);
+          document.body.classList.toggle('art-pages', S.site.artPages !== false && !!pg && pg.kind !== 'log');
           if (S.site.artSize) document.documentElement.style.setProperty('--art-fs', S.site.artSize + 'px');
           else document.documentElement.style.removeProperty('--art-fs');
           cartTidy();
@@ -3821,7 +3864,7 @@ function doGet() {
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             r = logParts(p, at),
             tools = EDIT
-              ? `<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
+              ? `<div class="row ed-tools"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
               : '';
           return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1><span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span><button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? `<div id="logdrafts">${draftBox(p)}</div>` : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
         }
@@ -3861,7 +3904,7 @@ function doGet() {
                 )
                 .join('');
           const tools = EDIT
-            ? `<div class="row" style="margin-bottom:14px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
+            ? `<div class="row ed-tools"><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
             : '';
           return `<div class="detail"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
             ${
@@ -6277,6 +6320,7 @@ ${inqQuoteHtml()}
             );
           },
           blocks: () => blocksDlg(),
+          artdlg: () => artDlg(),
           fx: (b, e, i) => {
             fxDlg();
           },
@@ -6838,6 +6882,7 @@ ${inqQuoteHtml()}
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
         const SYS_TOOLS = [
           ['blocks', '區塊顯示與排序', '顯示／隱藏、順序、最高高度'],
+          ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
           ['tags', '管理標籤', '服務分類與篩選標籤'],
           ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
           ['disc', '折扣方案', '設定可套用的優惠'],
@@ -7152,8 +7197,7 @@ function siteDlg() {
             ].join('');
           const d = modal(
             '網站設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章內文字級', `<select name="artSize"><option value="">預設</option>${[14, 15, 16, 17, 18, 20, 22].map((n) => `<option value="${n}" ${s.artSize === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}${fl('文章下方：上一篇／下一篇', `<select name="showPn"><option value="1">顯示</option><option value="" ${s.showPn === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('文章下方：延伸閱讀', `<select name="showRel"><option value="1">顯示</option><option value="" ${s.showRel === false ? 'selected' : ''}>不顯示</option></select>`)}${fl('延伸閱讀篇數', `<select name="relCount">${[3, 5, 8].map((n) => `<option ${(s.relCount || 5) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
+            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
 <p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
 ${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
 ${fl('Google 試算表接收網址（Apps Script 網頁應用程式網址）', inp('sheetUrl', s.sheetUrl, 'https://script.google.com/macros/s/…/exec'))}
@@ -7168,10 +7212,6 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
               s.fontHead = v('fontHead');
               S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
-            s.showPn = !!v('showPn');
-              s.artSize = +v('artSize') || 0;
-            s.showRel = !!v('showRel');
-            s.relCount = +v('relCount') || 5;
               s.seoTitle = v('seoTitle');
               s.seoDesc = v('seoDesc');
               s.seoImage = v('seoImage');
