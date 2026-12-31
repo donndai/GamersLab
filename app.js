@@ -1917,6 +1917,7 @@ ${body}
           ['chipFloat', 'chip-float', '分類按鈕：懸浮上移', true],
           ['chipPress', 'chip-press', '分類按鈕：點擊縮放', true],
           ['cardFloat', 'card-float', '服務卡片：懸浮上移', true],
+          ['cardShadow', 'card-shadow', '服務卡片：外框陰影', true],
           ['priBorder', 'pri-border', '主要按鈕：邊框', false],
         ];
         function applyBtnFx(fx = S.site.btnFx) {
@@ -2221,6 +2222,25 @@ ${body}
             if (go) location.hash = '#/p/' + go.dataset.go;
             else setTimeout(() => src[+run.dataset.run].click());
           });
+        }
+        /* 手機檢視：用 390px 的內嵌頁面顯示，媒體查詢才會照手機版生效 */
+        const PHONE = window.parent !== window && /[?&]phone=1\b/.test(location.search);
+        function phonePreview() {
+          if ($('#phone-pv')) return;
+          const box = document.createElement('div'),
+            origin = location.origin === 'null' ? '*' : location.origin;
+          box.id = 'phone-pv';
+          box.innerHTML = `<div class="pv-bar"><span>手機檢視</span><button type="button" class="btn sm pri">回電腦檢視</button></div><iframe title="手機版預覽" src="${esc(location.pathname)}?phone=1${esc(location.hash)}"></iframe>`;
+          const frame = $('iframe', box),
+            send = (e) => {
+              if (e.source === frame.contentWindow && e.data === 'sv-phone-ready') frame.contentWindow.postMessage({ svPhone: S }, origin);
+            };
+          addEventListener('message', send);
+          $('button', box).addEventListener('click', () => {
+            removeEventListener('message', send);
+            box.remove();
+          });
+          document.body.append(box);
         }
         function R() {
           document.documentElement.style.setProperty('--fs-title', ((S.site && S.site.titleSize) || 24) + 'px');
@@ -2621,7 +2641,7 @@ ${body}
             /* 清單由新到舊：上一篇＝較舊，下一篇＝較新 */
             const nav = (x, label, cls) =>
               x ? `<a class="${cls}" href="#/p/${esc(p.id)}/${esc(x.e.id)}"><small>${label}</small><b>${esc(x.e.title || '（未命名）')}</b></a>` : '<span></span>';
-            if (S.site.showPn !== false) out += `<nav class="pn" aria-label="上一篇與下一篇">${nav(res[one + 1], '‹ 上一篇', 'prev')}${nav(res[one - 1], '下一篇 ›', 'next')}</nav>`;
+            if (S.site.showPn !== false) out += `<nav class="pn pn-art" aria-label="上一篇與下一篇">${nav(res[one + 1], '‹ 上一篇', 'prev')}${nav(res[one - 1], '下一篇 ›', 'next')}</nav>`;
             if (S.site.showRel !== false) out += relatedHtml(p, res[one].e);
           }
           if (lv.length) out += `<div class="lv">${lv.join('')}</div>`;
@@ -4011,7 +4031,7 @@ function doGet() {
           const body =
             view === 'card'
               ? `<div class="grid">${list.map(card).join('')}${EDIT ? `<button class="add" data-act="new">＋ 新增服務</button>` : ''}${!list.length && !EDIT ? '<div class="empty">目前沒有符合的服務項目</div>' : ''}</div>`
-              : `<div style="overflow-x:auto"><table><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr class="${i.status === 'soon' ? 'is-soon' : ''}"><td>${i.status === 'soon' && !EDIT ? `<span class="dim">${esc(i.title)}</span> <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : `<a href="#/s/${i.id}">${esc(i.title)}</a>${i.status === 'soon' ? ` <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : ''}${EDIT && i.status === 'hidden' ? ' <span class="seal-chip" style="background:#888;color:#fff">已隱藏</span>' : ''}`}</td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
+              : `<div style="overflow-x:auto"><table class="svc-table"><thead><tr><th>名稱</th><th>標籤</th><th>預計工時</th><th>價格範圍</th></tr></thead><tbody>${list.map((i) => `<tr class="${i.status === 'soon' ? 'is-soon' : ''}"><td>${i.status === 'soon' && !EDIT ? `<span class="dim">${esc(i.title)}</span> <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : `<a href="#/s/${i.id}">${esc(i.title)}</a>${i.status === 'soon' ? ` <span class="seal-chip" style="${sealVars(i)}">${esc(i.soonText || '尚未開始')}</span>` : ''}${EDIT && i.status === 'hidden' ? ' <span class="seal-chip" style="background:#888;color:#fff">已隱藏</span>' : ''}`}<span class="tb-tags">${tagHTML(i.tags)}</span></td><td>${tagHTML(i.tags)}</td><td>${esc(i.time)}</td><td>${esc(priceText(i))}</td></tr>`).join('')}</tbody></table>${EDIT ? '<button class="btn" data-act="new">＋ 新增服務</button>' : ''}</div>`;
 
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
@@ -6331,6 +6351,7 @@ ${inqQuoteHtml()}
             );
           },
           blocks: () => blocksDlg(),
+          phone: () => phonePreview(),
           artdlg: () => artDlg(),
           fx: (b, e, i) => {
             fxDlg();
@@ -6892,6 +6913,7 @@ ${inqQuoteHtml()}
         /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
         const SYS_TOOLS = [
+          ['phone', '手機／電腦檢視', '用手機寬度預覽目前頁面'],
           ['blocks', '區塊顯示與排序', '顯示／隱藏、順序、最高高度'],
           ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
           ['tags', '管理標籤', '服務分類與篩選標籤'],
@@ -6963,7 +6985,7 @@ ${inqQuoteHtml()}
           const inSub = !!(route() || routePage());
           bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
           const all = EDIT ? [] : heroVis().map((h, k) => ({ ...h, k })),
-              acts = all.slice(0, 1),
+              acts = S.site.dockShow === false ? [] : all.slice(0, 1),
               rest = all.slice(1);
             const actHtml = (cls) => ({ x, i, k }) =>
               x.inq && S.site.formUrl
@@ -6973,6 +6995,7 @@ ${inqQuoteHtml()}
           $('.md-acts', dock).innerHTML = acts.map(actHtml('md-act')).join('');
             if (rest.length) bar.insertAdjacentHTML('beforeend', `<nav class="mb-links" aria-label="快速連結">${rest.map(actHtml('mb-link')).join('')}</nav>`);
           dock.classList.toggle('has-acts', acts.length > 0);
+          document.body.classList.toggle('no-mdock', !acts.length && !S.site.padShow);
         }
         function bindScrollPad(pad) {
           let target = null,
@@ -7122,9 +7145,10 @@ ${inqQuoteHtml()}
           };
           const d = modal(
             '行動按鈕',
-            '<p class="hint">第 1 個按鈕會醒目顯示；電腦版可固定在畫面側邊。可連到網址、內部分頁，或直接開啟洽詢表單。</p><div id="hb-list"></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>',
+            `<p class="hint">第 1 個按鈕會醒目顯示；電腦版可固定在畫面側邊。可連到網址、內部分頁，或直接開啟洽詢表單。</p><label style="display:block;margin-bottom:10px"><input type="checkbox" name="dockShow" ${S.site.dockShow !== false ? 'checked' : ''}> 手機版顯示最下面的行動按鈕列</label><div id="hb-list"></div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="hadd">＋ 新增行動按鈕</button></div>`,
             '完成',
-            () => {
+            (d) => {
+              S.site.dockShow = $('[name=dockShow]', d).checked;
               touch();
               R();
             },
@@ -7167,7 +7191,7 @@ ${inqQuoteHtml()}
 <div class="fl"><b>主要按鈕與一般按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['priBorder'])}
 <div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
 ${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" ${(s.btnFxScope || 'all') === 'all' ? 'selected' : ''}>全部按鈕（分類按鈕除外）</option><option value="pri" ${s.btnFxScope === 'pri' ? 'selected' : ''}>僅主色／醒目按鈕</option><option value="cta" ${s.btnFxScope === 'cta' ? 'selected' : ''}>僅行動按鈕與 CTA</option></select>`)}</div>
-<div class="fl"><b>服務卡片</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['cardFloat'])}</div>
+<div class="fl"><b>服務卡片</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['cardFloat', 'cardShadow'])}</div>
  <div class="fl">捲動浮現<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" name="scrollReveal" ${s.scrollReveal ? 'checked' : ''}> 開啟區塊隨捲動浮現</label>
 ${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
 ${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
@@ -7346,6 +7370,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
           try {
             GHc = JSON.parse(localStorage.getItem('sv-gh'));
           } catch (e) {}
+          if (PHONE) GHc = null; /* 預覽框一律以訪客身分顯示，不寫入草稿 */
           let cached = null;
           try {
             cached = localStorage.getItem('sv-state');
@@ -7430,8 +7455,17 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
           }
           ensureMobileDrawer();
           R();
-          loadAnalytics();
-          track();
+          if (PHONE) {
+            addEventListener('message', (e) => {
+              if (e.source !== parent || !e.data || !e.data.svPhone) return;
+              S = e.data.svPhone;
+              R();
+            });
+            parent.postMessage('sv-phone-ready', location.origin === 'null' ? '*' : location.origin);
+          } else {
+            loadAnalytics();
+            track();
+          }
           /* 已登入：重新整理就自動抓下最新的草稿與筆記 */
           if (GHc) syncAll(true);
         })();
