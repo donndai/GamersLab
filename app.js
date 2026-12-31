@@ -1743,7 +1743,7 @@ ${body}
                 cls = 'fi' + (l.icon ? '' : ' tx'),
                 inner = l.icon ? ic(l.icon) : lab || '連結';
               return EDIT
-                ? `<button class="${cls}" data-act="fl" data-k="${k}" title="編輯連結">${inner}</button>`
+                ? `<span class="fl-item" data-flk="${k}" draggable="true" title="拖曳調整順序"><button class="${cls}" data-act="fl" data-k="${k}" title="編輯連結">${inner}</button></span>`
                 : isMailLink(l)
                   ? `<button type="button" class="${cls}" data-act="copymail" data-mail="${esc(getMailAddr(l))}" title="點擊複製 E-mail：${esc(getMailAddr(l))}" aria-label="複製 E-mail">${inner}</button>`
                   : `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener" title="${lab}" aria-label="${lab}">${inner}</a>`;
@@ -2471,11 +2471,12 @@ ${body}
             '專欄文章編輯',
             `<div class="fl"><b>目前頁面</b><div class="row" style="flex-wrap:wrap">${acts || goto || '尚未建立分頁'}</div><p class="hint">按這些按鈕會直接執行，下方尚未儲存的設定不會保留。</p></div>
             ${fl('內文字級', sel('artSize', [['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])], s.artSize || ''))}
-            ${fl('底色寬度', sel('artW', [['', '預設（全寬）'], ...[560, 640, 800, 960, 1100].map((n) => [n, n + ' px'])], s.artW || ''))}
+            ${fl('專欄分頁文字框寬度', sel('artWLog', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWLog || s.artW || ''))}
+            ${fl('一般分頁文字框寬度', sel('artWPage', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWPage || s.artW || ''))}
             ${fl('文字距離底色邊緣', sel('artPad', [['', '預設（44 px）'], ...[12, 20, 28, 36, 56, 72].map((n) => [n, n + ' px'])], s.artPad || ''))}
             ${fl('作者／日期與正文的間距', sel('artMetaGap', [['', '預設（20 px）'], ...[8, 12, 16, 20, 24, 32, 40, 48].map((n) => [n, n + ' px'])], s.artMetaGap || ''))}
             ${fl('白色底色', sel('artBg', yn, s.artBg === false ? '' : '1'))}
-            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色、寬度與邊距也套用到一般分頁</label>
+            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與邊距也套用到一般分頁</label>
             ${fl('上一篇／下一篇', sel('showPn', yn, s.showPn === false ? '' : '1'))}
             ${fl('延伸閱讀', sel('showRel', yn, s.showRel === false ? '' : '1'))}
             ${fl('延伸閱讀篇數', sel('relCount', [[3, 3], [5, 5], [8, 8]], s.relCount || 5))}`,
@@ -2484,7 +2485,10 @@ ${body}
               const v = (n) => $(`[name=${n}]`, d).value;
               s.artSize = +v('artSize') || 0;
               s.artBg = !!v('artBg');
-              s.artW = +v('artW') || 0;
+              s.artWLog = +v('artWLog') || 0;
+              s.artWPage = +v('artWPage') || 0;
+              /* 兩項相同時寫回 artW 以相容舊版；否則清空共用值 */
+              s.artW = s.artWLog && s.artWLog === s.artWPage ? s.artWLog : 0;
               s.artPad = +v('artPad') || 0;
               s.artMetaGap = +v('artMetaGap') || 0;
               s.artPages = $('[name=artPages]', d).checked;
@@ -2553,20 +2557,26 @@ ${body}
           document.body.classList.toggle('is-edit', !!EDIT);
           if (!it && !pg) arrangeBlocks();
           placeSearch();
-          document.body.classList.toggle('art-w', !!S.site.artW);
           document.body.classList.toggle('art-log', !!pg && pg.kind === 'log');
           document.body.classList.toggle('art-nobg', S.site.artBg === false);
           document.body.classList.toggle('art-pages', S.site.artPages !== false && !!pg && pg.kind !== 'log');
-          ['w', 'pad'].forEach((k) => {
-            const n = S.site[k === 'w' ? 'artW' : 'artPad'];
-            if (n) document.documentElement.style.setProperty('--art-' + k, n + 'px');
-            else document.documentElement.style.removeProperty('--art-' + k);
-          });
+          /* 專欄／一般分頁寬度可分開設定；舊的 artW 當兩者的後備值 */
+          const root = document.documentElement;
+          const wLog = S.site.artWLog || S.site.artW || 0;
+          const wPage = S.site.artWPage || S.site.artW || 0;
+          if (wLog) root.style.setProperty('--art-w-log', wLog + 'px');
+          else root.style.removeProperty('--art-w-log');
+          if (wPage) root.style.setProperty('--art-w-page', wPage + 'px');
+          else root.style.removeProperty('--art-w-page');
+          if (S.site.artW) root.style.setProperty('--art-w', S.site.artW + 'px');
+          else root.style.removeProperty('--art-w');
+          if (S.site.artPad) root.style.setProperty('--art-pad', S.site.artPad + 'px');
+          else root.style.removeProperty('--art-pad');
           if (S.site.artMetaGap)
-            document.documentElement.style.setProperty('--le-meta-gap', S.site.artMetaGap + 'px');
-          else document.documentElement.style.removeProperty('--le-meta-gap');
-          if (S.site.artSize) document.documentElement.style.setProperty('--art-fs', S.site.artSize + 'px');
-          else document.documentElement.style.removeProperty('--art-fs');
+            root.style.setProperty('--le-meta-gap', S.site.artMetaGap + 'px');
+          else root.style.removeProperty('--le-meta-gap');
+          if (S.site.artSize) root.style.setProperty('--art-fs', S.site.artSize + 'px');
+          else root.style.removeProperty('--art-fs');
           cartTidy();
           renderFab();
           renderThemeUI();
@@ -2861,7 +2871,15 @@ ${body}
             known = new Set(cats.map((c) => c.id)),
             base = (p.entries || [])
               .map((e, k) => ({ e, k }))
-              .filter(({ e }) => EDIT || (!e.hidden && (e.title || e.body.replace(/[-\s]/g, '') || e.imgs.length || (e.vids || []).length || (e.blocks || []).length)))
+              .filter(({ e }) => {
+                if (EDIT) return true;
+                if (e.hidden) return false;
+                const body = String(e.body || '').replace(/[-\s]/g, '');
+                const imgs = (e.imgs || []).length;
+                const vids = (e.vids || []).length;
+                const blocks = (e.blocks || []).length;
+                return !!(e.title || body || imgs || vids || blocks);
+              })
               .sort((a, b) => (b.e.date || '').localeCompare(a.e.date || '') || b.k - a.k),
             hit = ({ e }) =>
               !words.length ||
@@ -7232,6 +7250,48 @@ ${inqQuoteHtml()}
         document.addEventListener('dragend', () => {
           dragId = null;
           $$('.drag,.over').forEach((x) => x.classList.remove('drag', 'over'));
+        });
+
+        /* 頁尾連結拖曳排序 */
+        let flDrag = null;
+        const flItem = (e) => (EDIT && e.target.closest ? e.target.closest('.fl-item[data-flk]') : null);
+        document.addEventListener('dragstart', (e) => {
+          const el = flItem(e);
+          if (!el) return;
+          flDrag = +el.dataset.flk;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'fl:' + flDrag);
+          el.classList.add('drag');
+        });
+        document.addEventListener('dragover', (e) => {
+          if (flDrag == null) return;
+          const el = flItem(e);
+          if (!el) return;
+          e.preventDefault();
+          $$('.fl-item.over').forEach((x) => x.classList.remove('over'));
+          if (+el.dataset.flk !== flDrag) el.classList.add('over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (flDrag == null) return;
+          const el = flItem(e);
+          if (!el) return;
+          e.preventDefault();
+          const f = flDrag,
+            t = +el.dataset.flk,
+            a = S.site.foot.links || (S.site.foot.links = []);
+          flDrag = null;
+          if (f === t || f < 0 || t < 0) {
+            R();
+            return;
+          }
+          const [m] = a.splice(f, 1);
+          a.splice(t, 0, m);
+          touch();
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          flDrag = null;
+          $$('.fl-item.drag, .fl-item.over').forEach((x) => x.classList.remove('drag', 'over'));
         });
 
         let gDrag = null;

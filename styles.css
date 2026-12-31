@@ -853,6 +853,18 @@
         align-items: center;
         flex-wrap: wrap;
       }
+      .ft .ls .fl-item {
+        display: inline-flex;
+        cursor: grab;
+      }
+      .ft .ls .fl-item.drag {
+        opacity: 0.4;
+      }
+      .ft .ls .fl-item.over {
+        outline: 2px dashed var(--cta);
+        outline-offset: 3px;
+        border-radius: var(--r);
+      }
       .fi {
         min-width: 44px;
         height: 44px;
@@ -4458,11 +4470,12 @@
         white-space: nowrap;
       }
     
-      /* 編輯模式：文章／草稿預設收合，點標題再展開 */
+      /* 編輯模式：文章／草稿預設收合，點標題再展開（.le-fold 可能在 .le-sum 內） */
       .le-fold {
         display: none;
       }
-      body.is-edit article.le > .le-fold {
+      body.is-edit article.le > .le-fold,
+      body.is-edit article.le .le-sum > .le-fold {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -4479,7 +4492,8 @@
         cursor: pointer;
         scroll-margin-top: 110px;
       }
-      body.is-edit article.le > .le-fold:hover {
+      body.is-edit article.le > .le-fold:hover,
+      body.is-edit article.le .le-sum > .le-fold:hover {
         border-color: var(--ac);
       }
       .le-fold b {
@@ -4492,7 +4506,8 @@
         color: var(--mut);
         font-size: var(--fs-sm);
       }
-      body.is-edit article.le.open > .le-fold {
+      body.is-edit article.le.open > .le-fold,
+      body.is-edit article.le.open .le-sum > .le-fold {
         border-color: var(--ac);
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
@@ -4500,12 +4515,15 @@
         color: var(--ac);
         background: color-mix(in srgb, var(--ac) 10%, var(--card));
       }
-      /* 收合時只留標題列與勾選框（批次操作仍可用） */
+      /* 收合時只留標題列與勾選框；相容 .le-sum 包裝結構 */
       body.is-edit article.le:has(> .le-fold):not(.open) > :not(.le-fold):not(.row),
-      body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck) {
+      body.is-edit article.le:has(> .le-fold):not(.open) > .row > :not(.bulk-ck),
+      body.is-edit article.le:has(.le-sum > .le-fold):not(.open) > :not(.le-sum):not(.row),
+      body.is-edit article.le:has(.le-sum > .le-fold):not(.open) > .row > :not(.bulk-ck) {
         display: none;
       }
-      body.is-edit article.le:has(> .le-fold):not(.open) > .row {
+      body.is-edit article.le:has(> .le-fold):not(.open) > .row,
+      body.is-edit article.le:has(.le-sum > .le-fold):not(.open) > .row {
         margin: 6px 0 0;
         padding-left: 4px;
       }
@@ -5264,8 +5282,9 @@ body.is-edit #app :is(article.le, .le-fold) { border-color: transparent !importa
 
 /* ===== 專欄文章／一般分頁：底色開關、底色寬度、文字邊距 ===== */
 #app { --art-p: min(var(--art-pad, 44px), 7vw); }
-/* 寬度套在整個頁面容器，才能比預設更寬 */
-body.art-w:is(.art-log, .art-pages) #app .detail { max-width: min(var(--art-w), 100%); margin-inline: auto; box-sizing: border-box; }
+/* 專欄／一般分頁可分別設定內容寬度（未設定時沿用 .detail 預設 760px） */
+body.art-log #app .detail { max-width: min(var(--art-w-log, var(--art-w, 760px)), 100%); margin-inline: auto; box-sizing: border-box; }
+body.art-pages #app .detail { max-width: min(var(--art-w-page, var(--art-w, 760px)), 100%); margin-inline: auto; box-sizing: border-box; }
 body:not(.is-edit) #app article.le { padding: calc(var(--art-p) - 5px) var(--art-p) 14px; }
 body.art-pages #app .detail .boxes { padding: var(--art-p) !important; font-size: var(--art-fs, inherit); }
 body.art-pages #app .detail .boxes .sec { padding-left: 0; padding-right: 0; }
@@ -5558,4 +5577,88 @@ body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
 }
 .sysbar .sb-ctx-list .sb-i:first-child {
   border-left: 3px solid var(--ac);
+}
+
+
+/* ===== 專欄：作者列與正文間距（可在專欄設定調整） ===== */
+#app article.le .le-meta {
+  margin-bottom: var(--le-meta-gap, 20px);
+}
+#app article.le .le-c {
+  margin-top: 0;
+}
+#app article.le details[open] > summary {
+  margin-bottom: 0;
+}
+#app article.le details[open] > summary + .le-c,
+#app article.le details[open] .le-c {
+  margin-top: var(--le-meta-gap, 20px);
+}
+/* summary 內 meta 與下方展開內容 */
+body:not(.is-edit) #app article.le details > summary {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+body:not(.is-edit) #app article.le .le-meta {
+  margin-bottom: var(--le-meta-gap, 20px);
+}
+
+/* 標題層級更分明 */
+#app .le-c p.tl.th,
+#app .le-c h2.tl.th,
+#app article.le p.tl.th {
+  font: 700 1.45em/1.35 var(--serif);
+  margin: 1.25em 0 0.45em;
+  letter-spacing: 0.02em;
+}
+#app .le-c .tl.th2,
+#app article.le .tl.th2 {
+  font: 700 1.22em/1.35 var(--serif);
+  margin: 1.1em 0 0.4em;
+  color: var(--ink);
+}
+#app .le-c .tl.th3,
+#app article.le .tl.th3 {
+  font: 700 1.08em/1.4 var(--serif);
+  margin: 0.95em 0 0.35em;
+  color: color-mix(in srgb, var(--ink) 88%, var(--ac));
+}
+
+/* 文字框格式工具列 */
+.bk-fmt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.bk-fmt .btn.sm {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+
+/* 留言板：與搜尋框一致、去框線 */
+#app .mf input,
+#app .mf textarea,
+#mf input,
+#mf textarea {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: var(--r);
+}
+#app .mf input:focus,
+#app .mf textarea:focus,
+#mf input:focus,
+#mf textarea:focus {
+  border-color: color-mix(in srgb, var(--ac) 45%, transparent) !important;
+  background: var(--card);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac) 18%, transparent);
+}
+#app .mf-fake {
+  border-style: solid;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--mut);
 }
