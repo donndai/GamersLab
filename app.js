@@ -1268,8 +1268,11 @@ ${body}
             it.push(['rev', s.reviewsTitle || '回饋心得']);
           if (EDIT || (s.faq || []).some((x) => x.q.trim())) it.push(['faq', s.faqTitle || '常見問題']);
           if (EDIT || hasFormEndpoint()) it.push(['msg', s.msgTitle || '留言']);
-          return it;
-        };
+            /* 導覽列跟著區塊的顯示與順序 */
+            const order = blockList(),
+              pos = (k) => order.findIndex((b) => b.k === (k === 'top' ? 'intro' : k));
+            return it.filter(([k]) => EDIT || order[pos(k)].show).sort((a, b) => pos(a[0]) - pos(b[0]));
+          };
 
         function nav() {
           const it = navItems();
@@ -2041,6 +2044,129 @@ ${body}
           st.setProperty('--serif', (h ? `"${h}",` : '') + '"Noto Serif TC","Songti TC",serif');
         }
 
+        /* ---------- 首頁區塊：顯示／順序／最高高度 ---------- */
+        const BLOCKS = [
+          ['intro', '基本資訊（標題、說明、行動按鈕）'],
+          ['board', '布告欄'],
+          ['latest', '最新文章'],
+          ['list', '服務項目'],
+          ['games', '合作單位／遊戲'],
+          ['rev', '服務回饋'],
+          ['faq', '常見問題'],
+          ['msg', '留言'],
+        ];
+        function blockList() {
+          const saved = (Array.isArray(S.site.blocks) ? S.site.blocks : []).filter((b) => b && BLOCKS.some(([k]) => k === b.k));
+          const all = saved.concat(BLOCKS.filter(([k]) => !saved.some((b) => b.k === k)).map(([k]) => ({ k })));
+          return all.map((b) => ({ k: b.k, show: b.show !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
+        }
+        function arrangeBlocks() {
+          const app = $('#app'),
+            top = $('#z-top', app);
+          if (!top) return;
+          const wrap = $('.wrap', top),
+            board = [$('#z-board', wrap), $('.board', wrap)],
+            latest = [$('#z-latest', wrap), $('.latest', wrap)],
+            parts = {
+              board,
+              latest,
+              intro: [...wrap.children].filter((el) => !board.includes(el) && !latest.includes(el)),
+              list: [$('#z-list', app)],
+              games: [$('#z-games', app)],
+              rev: [$('#z-rev', app)],
+              faq: [$('#z-faq', app)],
+              msg: [$('#z-msg', app)],
+            };
+          const mark = document.createComment('blocks'),
+            fm = $('#z-faqmsg', app),
+            topStyle = top.getAttribute('style') || '',
+            fmStyle = (fm && fm.getAttribute('style')) || '';
+          top.before(mark);
+          const make = (cls, style) => {
+            const sec = document.createElement('section'),
+              w = document.createElement('div');
+            sec.className = cls;
+            sec.setAttribute('style', style);
+            w.className = 'wrap';
+            sec.append(w);
+            return sec;
+          };
+          const out = [];
+          let topSec = null,
+            fmSec = null;
+          blockList().forEach((b) => {
+            const els = parts[b.k].filter(Boolean);
+            if (!els.length || (!b.show && !EDIT)) return;
+            const box = document.createElement('div');
+            box.className = 'blk' + (b.show ? '' : ' blk-off') + (b.max ? ' blk-max' : '');
+            if (b.max) box.style.maxHeight = b.max + 'px';
+            if (['intro', 'board', 'latest'].includes(b.k)) {
+              fmSec = null;
+              if (!topSec) out.push((topSec = make('zone', topStyle)));
+              if (b.k === 'intro') topSec.id = 'z-top';
+              box.append(...els);
+              $('.wrap', topSec).append(box);
+              return;
+            }
+            topSec = null;
+            if (b.k === 'faq' || b.k === 'msg') {
+              box.append(...els);
+              if (fmSec) {
+                $('.fm-grid', fmSec).classList.remove('solo');
+                $('.fm-grid', fmSec).append(box);
+              } else {
+                out.push((fmSec = make('zone', fmStyle)));
+                if (!out.some((x) => x.id === 'z-faqmsg')) fmSec.id = 'z-faqmsg';
+                const g = document.createElement('div');
+                g.className = 'fm-grid solo';
+                g.append(box);
+                $('.wrap', fmSec).append(g);
+              }
+              return;
+            }
+            fmSec = null;
+            const sec = els[0],
+              w = $('.wrap', sec);
+            box.append(...w.childNodes);
+            w.append(box);
+            out.push(sec);
+          });
+          [top, ...parts.list, ...parts.games, ...parts.rev, fm].forEach((el) => el && el.remove());
+          mark.replaceWith(...out);
+        }
+        function blocksDlg() {
+          const rows = blockList()
+            .map(
+              (b) =>
+                `<div class="blk-row" data-blk="${b.k}"><label class="blk-name"><input type="checkbox" ${b.show ? 'checked' : ''}> ${BLOCKS.find(([k]) => k === b.k)[1]}</label><button type="button" class="btn sm" data-mv="-1" aria-label="上移">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="下移">↓</button><label class="blk-h">最高高度 <input type="number" min="0" step="10" value="${b.max || ''}" placeholder="不限"> px</label></div>`,
+            )
+            .join('');
+          const d = modal(
+            '區塊顯示與排序',
+            `<p class="hint">勾選＝顯示。用 ↑↓ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div>`,
+            '儲存',
+            (d) => {
+              S.site.blocks = $$('.blk-row', d).map((row) => ({
+                k: row.dataset.blk,
+                show: $('[type=checkbox]', row).checked,
+                max: Math.max(0, parseInt($('[type=number]', row).value, 10) || 0),
+              }));
+              touch();
+              R();
+            },
+          );
+          $('#blk-rows', d).addEventListener('click', (e) => {
+            const bt = e.target.closest('[data-mv]');
+            if (!bt) return;
+            const row = bt.closest('.blk-row'),
+              up = bt.dataset.mv === '-1',
+              other = up ? row.previousElementSibling : row.nextElementSibling;
+            if (!other) return;
+            if (up) other.before(row);
+            else other.after(row);
+            bt.focus();
+          });
+        }
         function R() {
           document.documentElement.style.setProperty('--fs-title', ((S.site && S.site.titleSize) || 24) + 'px');
           if (!S) return;
@@ -2069,6 +2195,7 @@ ${body}
                 : home() + nav()) + `<div class="dock" hidden></div>`;
           document.body.classList.toggle('has-pn', !!it && !EDIT);
           document.body.classList.toggle('is-edit', !!EDIT);
+          if (!it && !pg) arrangeBlocks();
           cartTidy();
           renderFab();
           renderThemeUI();
@@ -6136,6 +6263,7 @@ ${inqQuoteHtml()}
               () => {},
             );
           },
+          blocks: () => blocksDlg(),
           fx: (b, e, i) => {
             fxDlg();
           },
@@ -6696,6 +6824,7 @@ ${inqQuoteHtml()}
         /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
         const SYS_TOOLS = [
+          ['blocks', '區塊顯示與排序', '顯示／隱藏、順序、最高高度'],
           ['tags', '管理標籤', '服務分類與篩選標籤'],
           ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
           ['disc', '折扣方案', '設定可套用的優惠'],
