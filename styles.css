@@ -5067,10 +5067,62 @@ body.fx-amb-softglow::before {
     radial-gradient(ellipse 45% 35% at 85% 80%, color-mix(in srgb, var(--cta) 14%, transparent), transparent 55%);
 }
 body.fx-amb-grain #app,
-body.fx-amb-softglow #app {
+body.fx-amb-softglow #app,
+body.fx-amb-particles #app,
+body.fx-amb-stars #app,
+body.fx-amb-orbs #app {
   position: relative;
   z-index: 1;
 }
+#fx-particles {
+  position: fixed !important;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fx-particles { display: none !important; }
+}
+
+/* 統一風格組卡片 */
+.style-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.style-pack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.style-pack b {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.style-pack small {
+  color: var(--mut);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.style-pack:hover {
+  border-color: var(--ac);
+}
+.style-pack.on {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 12%, var(--card));
+  box-shadow: inset 0 -2px 0 var(--cta);
+}
+
 
 
 /* 打字機游標 */
@@ -5326,7 +5378,7 @@ body.focus-mode #sysbar .sb-tab {
   pointer-events: auto;
   opacity: 1;
 }
-body.focus-mode .dock .dock-more { display: none; }
+body.focus-mode .dock .dock-panel { display: none; }
 body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
 
 .dock-more {
@@ -5428,4 +5480,82 @@ body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
 }
 #app .plan-ed {
   margin-top: 10px;
+}
+
+
+/* ===== 底部「更多」：上浮面板，不把 dock 撐成直行 ===== */
+.dock-more-wrap {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.dock-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  min-width: min(280px, calc(100vw - 32px));
+  padding: 10px;
+  background: var(--navy);
+  color: var(--sand);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--r);
+  box-shadow: var(--sh3);
+}
+.dock-panel .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+}
+@media (min-width: 641px) {
+  .dock-panel {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    min-width: 320px;
+  }
+}
+@media (max-width: 640px) {
+  .dock {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    align-items: center;
+  }
+  .dock-panel {
+    right: 0;
+    left: auto;
+  }
+}
+
+.sysbar .sb-sec {
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+.sysbar .sb-list {
+  margin-bottom: 2px;
+}
+
+
+/* ===== 系統功能：目前相關分組、服務捷徑 ===== */
+.sysbar .sb-grp.on {
+  margin: 0 -4px;
+  padding: 6px 4px 8px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--ac) 28%, transparent);
+}
+.sysbar .sb-grp.on > .sb-sec,
+.sysbar .sb-sec-on,
+.sysbar .sb-ctx {
+  color: var(--ac);
+  font-weight: 700;
+}
+.sysbar .sb-ctx-list .sb-i {
+  border-color: color-mix(in srgb, var(--ac) 22%, var(--line));
+}
+.sysbar .sb-ctx-list .sb-i:first-child {
+  border-left: 3px solid var(--ac);
 }

@@ -267,7 +267,7 @@
           d.site.revealScope = ['all', 'cards', 'log', 'board'].includes(d.site.revealScope)
             ? d.site.revealScope
             : 'all';
-          d.site.ambientFx = ['none', 'grain', 'softglow'].includes(d.site.ambientFx)
+          d.site.ambientFx = ['none', 'grain', 'softglow', 'particles', 'stars', 'orbs'].includes(d.site.ambientFx)
             ? d.site.ambientFx
             : 'none';
           d.site.theme = {
@@ -1927,11 +1927,290 @@ ${body}
           ['all', 'pri', 'cta'].forEach((s) => bd.classList.remove('fx-btn-' + s));
           bd.classList.add('fx-btn-' + (S.site.btnFxScope || 'all'));
         }
+        let particleRAF = 0,
+          particleCanvas = null;
+        function stopParticles() {
+          if (particleRAF) {
+            cancelAnimationFrame(particleRAF);
+            particleRAF = 0;
+          }
+          if (particleCanvas) {
+            particleCanvas.remove();
+            particleCanvas = null;
+          }
+        }
+        function startParticles(mode) {
+          stopParticles();
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const c = document.createElement('canvas');
+          c.id = 'fx-particles';
+          c.setAttribute('aria-hidden', 'true');
+          c.style.cssText =
+            'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+          document.body.prepend(c);
+          particleCanvas = c;
+          const ctx = c.getContext('2d');
+          let w = 0,
+            h = 0,
+            pts = [];
+          const resize = () => {
+            w = c.width = window.innerWidth * (devicePixelRatio > 1.5 ? 1.5 : devicePixelRatio || 1);
+            h = c.height = window.innerHeight * (devicePixelRatio > 1.5 ? 1.5 : devicePixelRatio || 1);
+            c.style.width = window.innerWidth + 'px';
+            c.style.height = window.innerHeight + 'px';
+            const n = mode === 'stars' ? 70 : mode === 'orbs' ? 18 : 48;
+            pts = Array.from({ length: n }, () => ({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: mode === 'orbs' ? 40 + Math.random() * 90 : mode === 'stars' ? 0.6 + Math.random() * 1.4 : 1 + Math.random() * 2.2,
+              vx: (Math.random() - 0.5) * (mode === 'orbs' ? 0.15 : 0.35),
+              vy: (Math.random() - 0.5) * (mode === 'orbs' ? 0.12 : 0.35) - (mode === 'particles' ? 0.12 : 0),
+              a: 0.15 + Math.random() * 0.45,
+              p: Math.random() * Math.PI * 2,
+              s: 0.4 + Math.random() * 0.8,
+            }));
+          };
+          resize();
+          addEventListener('resize', resize, { passive: true });
+          const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#649ECC';
+          const cta = getComputedStyle(document.documentElement).getPropertyValue('--cta').trim() || '#D9AC5B';
+          const parse = (col) => {
+            const el = document.createElement('div');
+            el.style.color = col;
+            document.body.appendChild(el);
+            const m = getComputedStyle(el).color.match(/[\d.]+/g);
+            el.remove();
+            return m ? m.map(Number) : [100, 158, 204];
+          };
+          let rgb = parse(ac),
+            rgb2 = parse(cta);
+          const tick = () => {
+            ctx.clearRect(0, 0, w, h);
+            for (const p of pts) {
+              p.x += p.vx * p.s;
+              p.y += p.vy * p.s;
+              p.p += 0.02 * p.s;
+              if (p.x < -20) p.x = w + 20;
+              if (p.x > w + 20) p.x = -20;
+              if (p.y < -20) p.y = h + 20;
+              if (p.y > h + 20) p.y = -20;
+              const tw = mode === 'stars' ? 0.35 + 0.65 * Math.abs(Math.sin(p.p)) : 1;
+              const alpha = p.a * tw;
+              if (mode === 'orbs') {
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                const col = p.s > 0.7 ? rgb : rgb2;
+                g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${alpha * 0.35})`);
+                g.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                const col = mode === 'stars' && p.s > 0.75 ? rgb2 : rgb;
+                ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r * (devicePixelRatio || 1), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            particleRAF = requestAnimationFrame(tick);
+          };
+          particleRAF = requestAnimationFrame(tick);
+        }
         function applyAmbientFx() {
           const bd = document.body,
             a = S.site.ambientFx || 'none';
-          ['grain', 'softglow'].forEach((k) => bd.classList.toggle('fx-amb-' + k, a === k));
+          ['grain', 'softglow', 'particles', 'stars', 'orbs'].forEach((k) => bd.classList.toggle('fx-amb-' + k, a === k));
+          if (a === 'particles' || a === 'stars' || a === 'orbs') startParticles(a);
+          else stopParticles();
         }
+        const STYLE_PACKS = [
+          {
+            id: 'minimal',
+            name: '極簡紙感',
+            desc: '關閉動畫與背景，適合閱讀與商務',
+            look: { chipBorder: false, chipShine: false, chipFloat: false, chipPress: false, cardFloat: false, cardShadow: false, priBorder: false },
+            btnFx: [],
+            btnFxScope: 'all',
+            ambientFx: 'none',
+            introFx: 'none',
+            introMs: 800,
+            scrollReveal: false,
+            revealStyle: 'rise',
+            revealScope: 'all',
+          },
+          {
+            id: 'game',
+            name: '遊戲 HUD',
+            desc: '掃光、點擊回饋、卡片懸浮，偏戰術介面',
+            look: { chipBorder: false, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: false },
+            btnFx: ['shine', 'press', 'corner'],
+            btnFxScope: 'all',
+            ambientFx: 'none',
+            introFx: 'stagger',
+            introMs: 800,
+            scrollReveal: true,
+            revealStyle: 'rise',
+            revealScope: 'cards',
+          },
+          {
+            id: 'particles',
+            name: '粒子夜空',
+            desc: '背景漂浮光點 + 柔和進站，氛圍感強',
+            look: { chipBorder: false, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: false },
+            btnFx: ['shine', 'glow', 'soft'],
+            btnFxScope: 'pri',
+            ambientFx: 'particles',
+            introFx: 'fade',
+            introMs: 1000,
+            scrollReveal: true,
+            revealStyle: 'rise',
+            revealScope: 'all',
+          },
+          {
+            id: 'stars',
+            name: '星點微光',
+            desc: '細密閃爍星點，較克制的夜景感',
+            look: { chipBorder: true, chipShine: false, chipFloat: true, chipPress: false, cardFloat: true, cardShadow: true, priBorder: false },
+            btnFx: ['soft', 'glow'],
+            btnFxScope: 'cta',
+            ambientFx: 'stars',
+            introFx: 'rise',
+            introMs: 800,
+            scrollReveal: true,
+            revealStyle: 'fade',
+            revealScope: 'all',
+          },
+          {
+            id: 'orbs',
+            name: '柔光光球',
+            desc: '大片漂浮光暈，溫暖工作室感',
+            look: { chipBorder: false, chipShine: false, chipFloat: true, chipPress: false, cardFloat: true, cardShadow: true, priBorder: false },
+            btnFx: ['soft', 'press'],
+            btnFxScope: 'all',
+            ambientFx: 'orbs',
+            introFx: 'rise',
+            introMs: 1200,
+            scrollReveal: true,
+            revealStyle: 'blur',
+            revealScope: 'all',
+          },
+          {
+            id: 'cinema',
+            name: '影視字幕',
+            desc: '標題打字機 + 顆粒質感，偏敘事',
+            look: { chipBorder: false, chipShine: false, chipFloat: false, chipPress: true, cardFloat: false, cardShadow: true, priBorder: false },
+            btnFx: ['press'],
+            btnFxScope: 'cta',
+            ambientFx: 'grain',
+            introFx: 'type',
+            introMs: 1400,
+            scrollReveal: true,
+            revealStyle: 'fade',
+            revealScope: 'log',
+          },
+          {
+            id: 'full',
+            name: '全特效',
+            desc: '盡量開啟，適合展示；可再個別關掉',
+            look: { chipBorder: true, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: true },
+            btnFx: ['shine', 'glow', 'press', 'corner', 'soft'],
+            btnFxScope: 'all',
+            ambientFx: 'particles',
+            introFx: 'stagger',
+            introMs: 1000,
+            scrollReveal: true,
+            revealStyle: 'scale',
+            revealScope: 'all',
+          },
+        ];
+        function previewFxFromDlg(d) {
+          if (!d) return;
+          const look = {};
+          LOOK_LIST.forEach(([k, , , def]) => {
+            const el = d.querySelector(`[data-look="${k}"]`);
+            look[k] = el ? el.checked : def;
+          });
+          const fx = $$('[data-fx]:checked', d).map((x) => x.dataset.fx);
+          const v = (n) => {
+            const el = $(`[name=${n}]`, d);
+            if (!el) return '';
+            return el.type === 'checkbox' ? el.checked : el.value;
+          };
+          const snap = {
+            btnFx: S.site.btnFx,
+            btnFxScope: S.site.btnFxScope,
+            ambientFx: S.site.ambientFx,
+            scrollReveal: S.site.scrollReveal,
+            revealStyle: S.site.revealStyle,
+            revealScope: S.site.revealScope,
+          };
+          LOOK_LIST.forEach(([k]) => {
+            snap[k] = S.site[k];
+            S.site[k] = look[k];
+          });
+          S.site.btnFx = fx;
+          S.site.btnFxScope = v('btnFxScope') || 'all';
+          S.site.ambientFx = v('ambientFx') || 'none';
+          S.site.scrollReveal = !!v('scrollReveal');
+          S.site.revealStyle = v('revealStyle') || 'rise';
+          S.site.revealScope = v('revealScope') || 'all';
+          applyBtnFx();
+          applyAmbientFx();
+          applyChipStyle();
+          applyReveal();
+          /* 預覽不寫入 dirty：還原設定物件，畫面 class 已套用 */
+          LOOK_LIST.forEach(([k]) => (S.site[k] = snap[k]));
+          S.site.btnFx = snap.btnFx;
+          S.site.btnFxScope = snap.btnFxScope;
+          S.site.ambientFx = snap.ambientFx;
+          S.site.scrollReveal = snap.scrollReveal;
+          S.site.revealStyle = snap.revealStyle;
+          S.site.revealScope = snap.revealScope;
+        }
+        function applyStylePack(pack, { previewDlg } = {}) {
+          if (!pack) return;
+          if (previewDlg) {
+            const d = previewDlg;
+            LOOK_LIST.forEach(([k, , , def]) => {
+              const el = d.querySelector(`[data-look="${k}"]`);
+              if (el) el.checked = !!(pack.look && pack.look[k] !== undefined ? pack.look[k] : def);
+            });
+            $$('[data-fx]', d).forEach((x) => (x.checked = (pack.btnFx || []).includes(x.dataset.fx)));
+            const set = (n, val) => {
+              const el = $(`[name=${n}]`, d);
+              if (!el) return;
+              if (el.type === 'checkbox') el.checked = !!val;
+              else el.value = val;
+            };
+            set('btnFxScope', pack.btnFxScope || 'all');
+            set('ambientFx', pack.ambientFx || 'none');
+            set('introFx', pack.introFx || 'none');
+            set('introMs', pack.introMs || 800);
+            set('scrollReveal', !!pack.scrollReveal);
+            set('revealStyle', pack.revealStyle || 'rise');
+            set('revealScope', pack.revealScope || 'all');
+            previewFxFromDlg(d);
+            return;
+          }
+          const s = S.site;
+          LOOK_LIST.forEach(([k, , , def]) => {
+            s[k] = pack.look && pack.look[k] !== undefined ? pack.look[k] : def;
+          });
+          s.btnFx = [...(pack.btnFx || [])];
+          s.btnFxScope = pack.btnFxScope || 'all';
+          s.ambientFx = pack.ambientFx || 'none';
+          s.introFx = pack.introFx || 'none';
+          s.introMs = pack.introMs || 800;
+          s.scrollReveal = !!pack.scrollReveal;
+          s.revealStyle = pack.revealStyle || 'rise';
+          s.revealScope = pack.revealScope || 'all';
+          applyBtnFx();
+          applyAmbientFx();
+          applyChipStyle();
+          applyReveal();
+        }
+
         function applyChipStyle() {
           const bd = document.body;
           LOOK_LIST.forEach(([k, cl, , def]) => bd.classList.toggle(cl, S.site[k] ?? def));
@@ -5478,6 +5757,18 @@ ${inqQuoteHtml()}
           if (bar) bar.remove();
           document.body.classList.remove('has-preview-bar');
         }
+        document.addEventListener('click', (e) => {
+          if (!dockMore) return;
+          if (e.target.closest && e.target.closest('.dock-more-wrap, [data-act="dockmore"]')) return;
+          dockMore = false;
+          dock();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && dockMore) {
+            dockMore = false;
+            dock();
+          }
+        });
         function dock() {
           const d = $('.dock');
           if (!d) return;
@@ -5499,11 +5790,9 @@ ${inqQuoteHtml()}
             : '';
           d.innerHTML = `<span class="dock-st" title="${EDIT ? '修改會先存在這台瀏覽器；按「上傳到 GitHub」後訪客才看得到' : '這是訪客看到的樣子；按「繼續編輯」才能改內容'}">${status}</span><span class="dsz ${cls}" title="資料量越大，訪客載入越慢">資料 ${DSIZE < 1048576 ? Math.round(DSIZE / 1024) + ' KB' : mb.toFixed(2) + ' MB'}</span>${draftHint}` +
             (EDIT
-              ? `<button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步</button><button class="btn sm" data-act="mode" title="訪客視圖">訪客預覽</button><button class="btn sm ${focusMode ? 'pri' : ''}" data-act="focusmode" title="隱藏側欄與次要控件，專心寫作">${focusMode ? '結束焦點' : '焦點模式'}</button><button class="btn sm" data-act="dockmore" aria-expanded="${dockMore}">${dockMore ? '收起' : '更多'}</button>` +
-                (dockMore
-                  ? `<span class="dock-more"><button class="btn sm" data-act="undo" title="Ctrl+Z">復原</button><button class="btn sm" data-act="redo" title="Ctrl+Shift+Z">重做</button><button class="btn sm" data-act="hist">版本</button><button class="btn sm" data-act="bkcloud">重載雲端</button><button class="btn sm" data-act="bkdl">下載備份</button><button class="btn sm" data-act="bkin">匯入備份</button><button class="btn sm" data-act="logout">登出</button></span>`
-                  : '')
+              ? `<button class="btn sm ${DIRTY ? 'pri' : ''}" data-act="push">上傳</button><button class="btn sm ${unsynced() ? 'pri' : ''}" data-act="syncall" title="同步草稿與開發筆記">同步</button><button class="btn sm" data-act="mode" title="訪客視圖">訪客預覽</button><button class="btn sm ${focusMode ? 'pri' : ''}" data-act="focusmode" title="隱藏側欄與次要控件，專心寫作">${focusMode ? '結束焦點' : '焦點模式'}</button><span class="dock-more-wrap"><button class="btn sm" data-act="dockmore" aria-expanded="${dockMore}">${dockMore ? '收起' : '更多'}</button>${dockMore ? `<div class="dock-panel" role="menu"><button class="btn sm" data-act="undo" role="menuitem">復原</button><button class="btn sm" data-act="redo" role="menuitem">重做</button><button class="btn sm" data-act="hist" role="menuitem">版本</button><button class="btn sm" data-act="bkcloud" role="menuitem">重載雲端</button><button class="btn sm" data-act="bkdl" role="menuitem">下載備份</button><button class="btn sm" data-act="bkin" role="menuitem">匯入備份</button><button class="btn sm" data-act="logout" role="menuitem">登出</button></div>` : ''}</span>`
               : `<button class="btn sm pri" data-act="mode">繼續編輯</button><button class="btn sm" data-act="logout">登出</button>`);
+          d.classList.toggle('dock-open', !!(EDIT && dockMore));
           paintPreviewBar();
         }
 
@@ -6345,6 +6634,16 @@ ${inqQuoteHtml()}
                 localStorage.setItem('sv-sb', on ? '1' : '0');
               } catch (x) {}
             }
+            if (on) {
+              renderSysbar();
+              const panel = $('#sysbar .sb-p');
+              const onEl = panel && panel.querySelector('.sb-ctx, .sb-grp.on, .sb-sec-on');
+              if (onEl) {
+                try {
+                  onEl.scrollIntoView({ block: 'nearest' });
+                } catch (x) {}
+              }
+            }
           },
           inqcopy: async (b, e, i) => {
             await copyText(LAST_INQ);
@@ -7013,19 +7312,53 @@ ${inqQuoteHtml()}
 
         /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
-        const SYS_TOOLS = [
-          ['phone', '手機／電腦檢視', '用手機寬度預覽目前頁面'],
-          ['blocks', '區塊顯示與排序', '顯示／隱藏、順序、最高高度'],
-          ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
-          ['tags', '管理標籤', '服務分類與篩選標籤'],
-          ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
-          ['disc', '折扣方案', '設定可套用的優惠'],
-          ['theme', '主題配色管理', '新增、調整與預覽配色'],
-          ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
-          ['fx', '按鈕與特效', '分類按鈕、主要按鈕、服務卡片、頁面動畫'],
-          ['site', '網站設定', '字體、SEO、表單、試算表、統計'],
-          ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
+        const SYS_GROUPS = [
+          {
+            id: 'home',
+            title: '首頁內容',
+            tools: [
+              ['blocks', '區塊顯示與排序', '首頁各區顯示、順序、最高高度'],
+              ['tags', '管理標籤', '服務分類與篩選標籤'],
+              ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
+              ['disc', '折扣方案', '試算單可套用的優惠'],
+              ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
+            ],
+          },
+          {
+            id: 'log',
+            title: '專欄與文章',
+            tools: [
+              ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
+            ],
+          },
+          {
+            id: 'look',
+            title: '全站外觀',
+            tools: [
+              ['theme', '主題配色管理', '新增、調整與預覽配色'],
+              ['fx', '按鈕與特效', '分類按鈕、卡片、進站與捲動動畫'],
+              ['phone', '手機／電腦檢視', '用手機寬度預覽目前頁面'],
+            ],
+          },
+          {
+            id: 'sys',
+            title: '系統與表單',
+            tools: [
+              ['site', '網站設定', '字體、表單、試算表、統計'],
+              ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
+            ],
+          },
         ];
+        const SYS_TOOLS = SYS_GROUPS.flatMap((g) => g.tools);
+        function activeSysGroup() {
+          if (route()) return 'svc';
+          const pid = routePage();
+          if (pid) {
+            const p = (S.site.pages || []).find((x) => x.id === pid);
+            return p && p.kind === 'log' ? 'log' : 'page';
+          }
+          return 'home';
+        }
         function renderSysbar() {
           let sb = $('#sysbar');
           if (!EDIT) {
@@ -7047,13 +7380,66 @@ ${inqQuoteHtml()}
           }
           const pgs = S.site.pages || [],
             curP = routePage(),
-            linked = (id) => (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)) || (S.site.heroBtns || []).some((h) => !h.inq && h.href === '#/p/' + id),
-            hb = S.site.heroBtns || (S.site.heroBtns = []),
-            hbHtml = '',
-            pgHtml = `<div class="sb-sec">分頁編輯（遊戲履歷等）</div><div class="sb-list">${isSub(location.hash) ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>' : ''}${pgs.map((p) => `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`).join('')}<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式頁面：可分類、可搜尋，像部落格</small></button><button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>建立後，到布告欄的資訊按鈕選「開啟內部分頁」就能連過去</small></button></div>`;
-          const top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0;
-          sb.innerHTML = `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button><div class="sb-bg" data-act="sbtoggle"></div><div class="sb-p"><div class="sb-h"><b>系統功能編輯區</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div><div class="sb-sec" style="margin-top:0">系統設定</div><div class="sb-list">${SYS_TOOLS.map(([a, t, d]) => `<button type="button" class="sb-i" data-act="${a}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${hbHtml}${pgHtml}</div>`;
-          $('.sb-p', sb).scrollTop = top;
+            actG = activeSysGroup(),
+            linked = (id) =>
+              (S.site.noticeSecs || []).some((n) => (n.links || []).some((l) => l.page === id)) ||
+              (S.site.heroBtns || []).some((h) => !h.inq && h.href === '#/p/' + id),
+            it = I(),
+            stLabel =
+              it && it.status === 'hidden' ? '隱藏中' : it && it.status === 'soon' ? '尚未開始' : '正常',
+            ctxHtml = it
+              ? `<div class="sb-sec sb-ctx" style="margin-top:0">目前服務</div><div class="sb-list sb-ctx-list">` +
+                `<button type="button" class="sb-i" data-act="gohome"><b>← 返回服務列表</b><small>${esc(it.title || '未命名')}</small></button>` +
+                `<button type="button" class="sb-i" data-act="istatus" data-id="${esc(it.id)}"><b>顯示狀態：${stLabel}</b><small>正常 → 尚未開始 → 隱藏</small></button>` +
+                `<button type="button" class="sb-i" data-act="cover"><b>${it.cover ? '更換封面' : '上傳封面'}</b><small>卡片與服務頁主圖</small></button>` +
+                (it.cover
+                  ? `<button type="button" class="sb-i" data-act="nocover"><b>移除封面</b><small>改回色塊標題</small></button>`
+                  : '') +
+                `<button type="button" class="sb-i" data-act="icon" data-t="item"><b>${it.icon ? '更換圖示' : '選擇圖示'}</b><small>卡片色塊與標題前</small></button>` +
+                `</div>`
+              : '',
+            pgHtml =
+              `<div class="sb-sec${actG === 'page' || actG === 'log' ? ' sb-sec-on' : ''}">分頁編輯${actG === 'page' || actG === 'log' ? ' · 目前相關' : ''}</div><div class="sb-list">` +
+              (isSub(location.hash)
+                ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>'
+                : '') +
+              pgs
+                .map(
+                  (p) =>
+                    `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`,
+                )
+                .join('') +
+              `<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式：可分類、可搜尋</small></button>` +
+              `<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>布告欄按鈕可連到此分頁</small></button></div>`,
+            top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0,
+            toolHtml = SYS_GROUPS.map((g, gi) => {
+              const on = g.id === actG;
+              return (
+                `<div class="sb-grp${on ? ' on' : ''}" data-grp="${g.id}">` +
+                `<div class="sb-sec"${!gi && !ctxHtml ? ' style="margin-top:0"' : ''}>${g.title}${on ? ' · 目前相關' : ''}</div>` +
+                `<div class="sb-list">${g.tools
+                  .map(
+                    ([a, t, d]) =>
+                      `<button type="button" class="sb-i" data-act="${a}" data-grp="${g.id}"><b>${t}</b><small>${d}</small></button>`,
+                  )
+                  .join('')}</div></div>`
+              );
+            }).join('');
+          sb.innerHTML =
+            `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button>` +
+            `<div class="sb-bg" data-act="sbtoggle"></div>` +
+            `<div class="sb-p"><div class="sb-h"><b>系統功能</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div>` +
+            `${ctxHtml}${toolHtml}${pgHtml}</div>`;
+          const panel = $('.sb-p', sb);
+          if (panel) {
+            panel.scrollTop = top;
+            const onEl = panel.querySelector('.sb-grp.on, .sb-ctx');
+            if (onEl && matchMedia('(max-width: 999px)').matches) {
+              try {
+                onEl.scrollIntoView({ block: 'nearest' });
+              } catch (e) {}
+            }
+          }
         }
         document.addEventListener('input', (e) => {
           const k = e.target.dataset && e.target.dataset.hbt;
@@ -7288,7 +7674,7 @@ ${inqQuoteHtml()}
             fx = s.btnFx || [];
           const d = modal(
             '按鈕與特效',
-            `<div class="fl"><b>快速預設</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" class="btn sm" data-fx-preset="minimal">極簡</button><button type="button" class="btn sm" data-fx-preset="game">遊戲 UI</button><button type="button" class="btn sm" data-fx-preset="full">全開</button></div><p class="hint" style="margin:6px 0 0">先套用一組，再微調下方開關。</p></div>
+            `<div class="fl"><b>統一風格組</b><p class="hint" style="margin:4px 0 8px">一次套用背景氛圍、進站、按鈕與卡片風格；套用後仍可再微調下方選項，按「儲存」才寫入網站。</p><div class="style-packs">${STYLE_PACKS.map((p) => `<button type="button" class="style-pack" data-fx-preset="${p.id}"><b>${p.name}</b><small>${p.desc}</small></button>`).join('')}</div></div>
 <div class="fl"><b>分類按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['chipBorder', 'chipShine', 'chipFloat', 'chipPress'])}</div>
 <div class="fl"><b>主要按鈕與一般按鈕</b>${((keys) => `<div class="pick">${LOOK_LIST.filter(([k]) => keys.includes(k)).map(([k, , l, def]) => `<label><input type="checkbox" data-look="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${l.split('：')[1]}</label>`).join('')}</div>`)(['priBorder'])}
 <div class="pick">${FX_LIST.map(([k, l]) => `<label><input type="checkbox" data-fx="${k}" ${fx.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
@@ -7298,7 +7684,7 @@ ${fl('按鈕特效套用範圍', `<select name="btnFxScope"><option value="all" 
 ${fl('浮現樣式', `<select name="revealStyle">${REVEAL_STYLES.map(([k, l]) => `<option value="${k}" ${(s.revealStyle || 'rise') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
 ${fl('浮現套用範圍', `<select name="revealScope"><option value="all" ${(s.revealScope || 'all') === 'all' ? 'selected' : ''}>全部區塊</option><option value="cards" ${s.revealScope === 'cards' ? 'selected' : ''}>僅服務卡片</option><option value="log" ${s.revealScope === 'log' ? 'selected' : ''}>僅專欄文章</option><option value="board" ${s.revealScope === 'board' ? 'selected' : ''}>僅布告欄與連結</option></select>`)}
 <p class="hint" style="margin:6px 0 0">同一頁重繪（切分類、展開布告欄）不會重播；換路徑才再播。系統「減少動態」時不播放。</p></div>
- <div class="fl">氛圍特效${fl('背景氛圍', `<select name="ambientFx"><option value="none" ${!s.ambientFx || s.ambientFx === 'none' ? 'selected' : ''}>無</option><option value="grain" ${s.ambientFx === 'grain' ? 'selected' : ''}>輕微顆粒質感</option><option value="softglow" ${s.ambientFx === 'softglow' ? 'selected' : ''}>柔和光暈</option></select>`)}<p class="hint" style="margin:6px 0 0">全站背景層，不影響操作。</p></div>
+ <div class="fl">氛圍特效${fl('背景氛圍', `<select name="ambientFx"><option value="none" ${!s.ambientFx || s.ambientFx === 'none' ? 'selected' : ''}>無</option><option value="grain" ${s.ambientFx === 'grain' ? 'selected' : ''}>輕微顆粒質感</option><option value="softglow" ${s.ambientFx === 'softglow' ? 'selected' : ''}>柔和光暈</option><option value="particles" ${s.ambientFx === 'particles' ? 'selected' : ''}>漂浮粒子光點</option><option value="stars" ${s.ambientFx === 'stars' ? 'selected' : ''}>星點微光</option><option value="orbs" ${s.ambientFx === 'orbs' ? 'selected' : ''}>柔光光球</option></select>`)}<p class="hint" style="margin:6px 0 0">全站背景層，不影響點擊。粒子／星點／光球為輕量動畫；系統「減少動態」時不播放。</p></div>
 ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:1"><option value="none" ${!s.introFx || s.introFx === 'none' ? 'selected' : ''}>無</option><option value="fade" ${s.introFx === 'fade' ? 'selected' : ''}>淡入</option><option value="rise" ${s.introFx === 'rise' ? 'selected' : ''}>上浮淡入</option><option value="stagger" ${s.introFx === 'stagger' ? 'selected' : ''}>區塊依序浮現</option><option value="type" ${s.introFx === 'type' ? 'selected' : ''}>標題打字機</option></select><select name="introMs" style="flex:1">${[[400, '快（0.4 秒）'], [800, '標準（0.8 秒）'], [1400, '慢（1.4 秒）'], [2000, '很慢（2 秒）']].map(([n, l]) => `<option value="${n}" ${(+s.introMs || 800) === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint" style="margin:6px 0 0">僅進站播放一次。打字機作用於橫幅標題與副標。</p>`)}`,
             '儲存',
             (d) => {
@@ -7321,42 +7707,20 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
           );
 
           d.addEventListener('click', (e) => {
-            const p = e.target.closest && e.target.closest('[data-fx-preset]');
-            if (!p) return;
-            const id = p.dataset.fxPreset;
-            const applyLook = (o) => {
-              LOOK_LIST.forEach(([k, , , def]) => {
-                const el = d.querySelector(`[data-look="${k}"]`);
-                const on = o[k] !== undefined ? o[k] : def;
-                if (el) el.checked = !!on;
-              });
-            };
-            const setFx = (list) => {
-              $$('[data-fx]', d).forEach((x) => (x.checked = list.includes(x.dataset.fx)));
-            };
-            if (id === 'minimal') {
-              applyLook({ chipBorder: false, chipShine: false, chipFloat: false, chipPress: false, cardFloat: false, cardShadow: false, priBorder: false });
-              setFx([]);
-              const sc = $('[name=scrollReveal]', d);
-              if (sc) sc.checked = false;
-              const amb = $('[name=ambientFx]', d);
-              if (amb) amb.value = 'none';
-              const intro = $('[name=introFx]', d);
-              if (intro) intro.value = 'none';
-              toast('已套用「極簡」');
-            } else if (id === 'game') {
-              applyLook({ chipBorder: false, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: false });
-              setFx(['shine', 'press']);
-              const scope = $('[name=btnFxScope]', d);
-              if (scope) scope.value = 'all';
-              toast('已套用「遊戲 UI」');
-            } else if (id === 'full') {
-              applyLook({ chipBorder: true, chipShine: true, chipFloat: true, chipPress: true, cardFloat: true, cardShadow: true, priBorder: true });
-              setFx(['shine', 'glow', 'press', 'corner', 'soft']);
-              const sc = $('[name=scrollReveal]', d);
-              if (sc) sc.checked = true;
-              toast('已套用「全開」（仍可再微調）');
-            }
+            const btn = e.target.closest && e.target.closest('[data-fx-preset]');
+            if (!btn) return;
+            const pack = STYLE_PACKS.find((x) => x.id === btn.dataset.fxPreset);
+            if (!pack) return;
+            applyStylePack(pack, { previewDlg: d });
+            $$('.style-pack', d).forEach((x) => x.classList.toggle('on', x === btn));
+            toast('已套用「' + pack.name + '」（預覽中，按儲存才寫入）');
+          });
+          d.addEventListener('change', () => previewFxFromDlg(d));
+          d.addEventListener('close', () => {
+            applyBtnFx();
+            applyAmbientFx();
+            applyChipStyle();
+            applyReveal();
           });
         }
 function siteDlg() {
