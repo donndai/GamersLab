@@ -5175,3 +5175,13 @@ body.chip-border #app .fchips button { border-color: var(--line); }
 body.chip-border #app .fchips button:is(:hover, .on, [aria-pressed='true']) { border-color: var(--ac); }
 body.chip-float #app .fchips button:hover { transform: translateY(-1px); }
 body.chip-press #app .fchips button:active { transform: scale(0.96) translateY(1px); }
+
+/* ===== 首頁區塊：最高高度與隱藏標示 ===== */
+.blk { display: flow-root; min-width: 0; }
+.blk-max { overflow-y: auto; padding: 4px; }
+.blk-off { opacity: 0.45; outline: 2px dashed var(--line); }
+.blk-off::before { content: '此區塊已隱藏，訪客看不到'; display: block; font-size: var(--fs-sm); padding: 4px 0; }
+.blk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.blk-name { flex: 1 1 100%; }
+.blk-h { margin-left: auto; }
+.blk-h input { width: 6em; }
