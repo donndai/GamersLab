@@ -4288,7 +4288,7 @@ function doGet() {
           const tools = EDIT
             ? `<div class="row ed-tools"><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
             : '';
-          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
+          return `<div class="detail pg-detail"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
             ${
               secHtml || EDIT
                 ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secHtml}${EDIT ? `<div style="padding:14px 0"><button class="btn" data-act="psadd" data-pk="${at}">＋ 新增內容區塊</button></div>` : ''}</div>`
@@ -4387,7 +4387,7 @@ function doGet() {
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board bdk-${esc(s.boardSkin || 'classic')} ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${latestPosts()}
           ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
@@ -7390,6 +7390,11 @@ ${inqQuoteHtml()}
         });
 
         document.addEventListener('change', (e) => {
+          if (e.target.hasAttribute('data-bdskin')) {
+            S.site.boardSkin = e.target.value;
+            touch();
+            R();
+          }
           if (e.target.dataset.kraft) {
             S.site.kraft = e.target.checked;
             touch();
@@ -7562,7 +7567,9 @@ ${inqQuoteHtml()}
             `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button>` +
             `<div class="sb-bg" data-act="sbtoggle"></div>` +
             `<div class="sb-p"><div class="sb-h"><b>系統功能</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div>` +
-            `${pgHtml}${ctxHtml}${toolHtml}</div>`;
+            `${pgHtml}${ctxHtml}` +
+              `<div class="sb-sec">布告欄樣式</div><select data-bdskin aria-label="布告欄樣式" style="width:100%">${[['classic', '原本樣式'], ['note', '便利貼'], ['chalk', '黑板'], ['quest', '冒險委託書'], ['pixel', '像素遊戲視窗'], ['line', '雜誌線條']].map(([k, l]) => `<option value="${k}" ${(S.site.boardSkin || 'classic') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` +
+              `${toolHtml}</div>`;
           const panel = $('.sb-p', sb);
           if (panel) {
             panel.scrollTop = top;
@@ -8108,3 +8115,65 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
           if (GHc) syncAll(true);
         })();
       })();
+
+/* ---------- 短布告欄直接顯示全文；一般分頁右側目錄 ---------- */
+(() => {
+  const app = document.getElementById('app');
+  const FIT = 320; // 內容高度在這個數值（px）以內就不收合
+  let nav, heads = [], raf = 0;
+
+  function fitBoard() {
+    const board = app.querySelector('.board.bd-col, .board.bd-open');
+    const bp = board && board.querySelector('.bp');
+    if (!bp || !bp.scrollHeight) return;
+    const fit = bp.scrollHeight <= FIT;
+    board.classList.toggle('bd-fit', fit);
+    if (fit) bp.removeAttribute('data-act');
+    else if (board.classList.contains('bd-col')) bp.setAttribute('data-act', 'bdopen');
+  }
+
+  function spy() {
+    if (!nav) return;
+    let at = 0;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 160) at = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = heads.length - 1;
+    [...nav.querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === at));
+  }
+
+  function toc() {
+    if (nav) nav.remove();
+    nav = null;
+    const boxes = app.querySelector('.pg-detail .boxes');
+    if (!boxes || document.body.classList.contains('is-edit')) return;
+    heads = [...boxes.querySelectorAll('.sec > h3')].filter((h) => h.textContent.trim());
+    const left = boxes.getBoundingClientRect().right + 32;
+    const room = document.documentElement.clientWidth - left - 16;
+    if (heads.length < 2 || room < 160) return;
+    nav = document.createElement('nav');
+    nav.className = 'pgtoc';
+    nav.setAttribute('aria-label', '本篇目錄');
+    nav.style.left = left + 'px';
+    nav.style.width = Math.min(room, 240) + 'px';
+    nav.innerHTML = '<b>本篇目錄</b>';
+    heads.forEach((h) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = h.textContent.trim();
+      b.onclick = () => h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      nav.appendChild(b);
+    });
+    document.body.appendChild(nav);
+    spy();
+  }
+
+  const update = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { fitBoard(); toc(); });
+  };
+  new MutationObserver(update).observe(app, { childList: true, subtree: true });
+  addEventListener('resize', update);
+  addEventListener('load', update, true);
+  addEventListener('scroll', spy, { passive: true });
+  if (document.fonts) document.fonts.ready.then(update);
+  update();
+})();
