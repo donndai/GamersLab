@@ -2191,8 +2191,10 @@ ${body}
             '專欄文章編輯',
             `<div class="fl"><b>目前頁面</b><div class="row" style="flex-wrap:wrap">${acts || goto || '尚未建立分頁'}</div><p class="hint">按這些按鈕會直接執行，下方尚未儲存的設定不會保留。</p></div>
             ${fl('內文字級', sel('artSize', [['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])], s.artSize || ''))}
+            ${fl('底色寬度', sel('artW', [['', '預設（全寬）'], ...[560, 640, 800, 960, 1100].map((n) => [n, n + ' px'])], s.artW || ''))}
+            ${fl('文字距離底色邊緣', sel('artPad', [['', '預設（44 px）'], ...[12, 20, 28, 36, 56, 72].map((n) => [n, n + ' px'])], s.artPad || ''))}
             ${fl('白色底色', sel('artBg', yn, s.artBg === false ? '' : '1'))}
-            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與留白也套用到一般分頁</label>
+            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色、寬度與邊距也套用到一般分頁</label>
             ${fl('上一篇／下一篇', sel('showPn', yn, s.showPn === false ? '' : '1'))}
             ${fl('延伸閱讀', sel('showRel', yn, s.showRel === false ? '' : '1'))}
             ${fl('延伸閱讀篇數', sel('relCount', [[3, 3], [5, 5], [8, 8]], s.relCount || 5))}`,
@@ -2201,6 +2203,8 @@ ${body}
               const v = (n) => $(`[name=${n}]`, d).value;
               s.artSize = +v('artSize') || 0;
               s.artBg = !!v('artBg');
+              s.artW = +v('artW') || 0;
+              s.artPad = +v('artPad') || 0;
               s.artPages = $('[name=artPages]', d).checked;
               s.showPn = !!v('showPn');
               s.showRel = !!v('showRel');
@@ -2248,8 +2252,15 @@ ${body}
           document.body.classList.toggle('is-edit', !!EDIT);
           if (!it && !pg) arrangeBlocks();
           placeSearch();
+          document.body.classList.toggle('art-w', !!S.site.artW);
+          document.body.classList.toggle('art-log', !!pg && pg.kind === 'log');
           document.body.classList.toggle('art-nobg', S.site.artBg === false);
           document.body.classList.toggle('art-pages', S.site.artPages !== false && !!pg && pg.kind !== 'log');
+          ['w', 'pad'].forEach((k) => {
+            const n = S.site[k === 'w' ? 'artW' : 'artPad'];
+            if (n) document.documentElement.style.setProperty('--art-' + k, n + 'px');
+            else document.documentElement.style.removeProperty('--art-' + k);
+          });
           if (S.site.artSize) document.documentElement.style.setProperty('--art-fs', S.site.artSize + 'px');
           else document.documentElement.style.removeProperty('--art-fs');
           cartTidy();
