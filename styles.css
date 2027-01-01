@@ -5932,3 +5932,11 @@ body.is-edit #app .detail:has(.lg-head) :is(article.le, .le-fold, .bulk, .bk, .d
 body.is-edit #app .detail:has(.lg-head) .ed:not(:focus) {
   outline-color: transparent !important;
 }
+
+/* 內文超連結 */
+#app a.tlink {
+  color: var(--ac);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

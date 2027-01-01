@@ -1796,6 +1796,8 @@ ${body}
       /* ---------- 所有內文文字框共用：樣式語法與欄位（要加功能只改這裡） ---------- */
   /* 一行的開頭依序是：引用或框線、項目符號、標題，三者可以疊加 */
   const LINE_RE = /^(>\s?|!\s)?(\s*[-•]\s+)?(#{1,3}\s+)?(.*)$/;
+  /* 超連結寫法：[文字](網址)；網址允許一層成對的括號 */
+  const LINK_RE = /\[([^\[\]\n]+)\]\(((?:https?:\/\/|mailto:|#)(?:[^\s()]|\([^\s()]*\))*)\)/g;
   const textBox = (attrs, value, ph) =>
     `<div class="bk-fmt-slot" data-fmt-host></div><textarea class="tx" ${attrs} rows="5" placeholder="${esc(ph)}" aria-label="${esc(ph)}">\n${esc(value || '')}</textarea>`;
 
@@ -1814,7 +1816,17 @@ ${body}
       h += w === '>' ? '<blockquote class="tq">' : w === '!' ? '<div class="tbox">' : '';
       wrap = w;
     };
-    const bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const strong = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    /* 先把連結換成暫時記號，網址裡的符號才不會被當成粗體 */
+    const bold = (x) => {
+      const links = [];
+      const held = String(x).replace(LINK_RE, (m, label, url) => {
+        const out = url[0] === '#' || url.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener noreferrer"';
+        links.push(`<a class="tlink" href="${esc(url)}"${out}>${strong(label)}</a>`);
+        return `\u0001${links.length - 1}\u0001`;
+      });
+      return strong(held).replace(/\u0001(\d+)\u0001/g, (m, n) => links[+n]);
+    };
     for (const l of String(t || '').split('\n')) {
       if (/^\s*(---|\*\*\*)\s*$/.test(l)) {
         setWrap('');
@@ -2964,7 +2976,7 @@ ${body}
         const LOGN = {};
         const fmtDay = (d) => (d || '').replace(/-/g, '/');
         const LOGS = {};
-        const stripMarks = (t) => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#\s/gm, '');
+        const stripMarks = (t) => String(t || '').replace(LINK_RE, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#\s/gm, '');
         const plainTxt0 = (b) =>
           String(b || '')
             .replace(/^(?:>\s?|!\s+|\s*[-*•]\s+)+/gm, '')
@@ -3999,7 +4011,8 @@ ${body}
             ['! ', '標註框線', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10"/>'],
           ]
             .concat([
-            ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
+            ['link', '超連結', '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'],
+        ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
             ['## ', '大標題', '<path d="M4 4v16M14 4v16M4 12h10M19 11v9"/>'],
               ['### ', '小標題', '<path d="M5 8v10M12 8v10M5 13h7M17 14h4M17 18h4"/>'],
           ])
@@ -4007,6 +4020,29 @@ ${body}
           .join('');
         /* 目前反白範圍（以純文字的字元位置表示） */
         const selRange = (el) => [el.selectionStart, el.selectionEnd];
+    /* 反白文字後加連結；游標在既有連結上則修改，網址清空就移除連結 */
+    function addLink(el) {
+      const full = el.value;
+      let [from, to] = selRange(el);
+      const old = [...full.matchAll(LINK_RE)].find((m) => from >= m.index && to <= m.index + m[0].length);
+      let label = full.slice(from, to);
+      if (old) {
+        from = old.index;
+        to = from + old[0].length;
+        label = old[1];
+      } else if (!label.trim() || /[\[\]\n]/.test(label)) return toast('請先反白同一行裡要加連結的文字');
+      let url = prompt(old ? '修改網址（清空可移除連結）' : '貼上連結網址', old ? old[2] : 'https://');
+      if (url === null) return;
+      url = url.trim().replace(/\s/g, '%20');
+      if (url === 'https://') url = '';
+      if (!url && !old) return;
+      if (url && !/^(https?:\/\/|mailto:|#)/i.test(url)) url = (url.includes('@') && !url.includes('/') ? 'mailto:' : 'https://') + url;
+      url = url.replace(/^(https?|mailto):/i, (m) => m.toLowerCase());
+      const next = url ? `[${label}](${url})` : label;
+      el.focus();
+      el.setRangeText(next, from, to, 'end');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     let box = null,
             line = 0;
           const isBox = (el) =>
@@ -4055,7 +4091,8 @@ ${body}
           bar.addEventListener('click', (e) => {
             const b = e.target.closest('button[data-mark]');
             if (!b || !box || !box.isConnected) return;
-            const rows = box.value.split('\n'),
+            if (b.dataset.mark === 'link') return addLink(box);
+      const rows = box.value.split('\n'),
         old = rows[line] || '',
         mark = b.dataset.mark;
       let [, q = '', li = '', head = '', bare] = LINE_RE.exec(old);
