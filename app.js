@@ -2457,7 +2457,72 @@ ${body}
           if (phoneMQ.matches && s && bar) bar.append(s);
         }
         phoneMQ.addEventListener('change', () => S && R());
-        function artDlg() {
+        function miniDlg(title, html, bind) {
+      const d = document.createElement('dialog');
+      d.className = 'mini-dlg';
+      document.body.appendChild(d);
+      const draw = () => {
+        d.innerHTML = `<h3>${title}</h3>${html()}<p><button type="button" class="btn pri" data-x>完成</button></p>`;
+        d.querySelector('[data-x]').onclick = () => d.close();
+        bind(d, draw);
+      };
+      d.onclose = () => {
+        d.remove();
+        R();
+      };
+      draw();
+      d.showModal();
+    }
+    const artTags = () => S.site.artTags || (S.site.artTags = []);
+    const allEntries = () => S.site.pages.flatMap((p) => p.entries || []);
+    function addArtTag(name) {
+      name = name.trim();
+      if (name && !artTags().includes(name)) artTags().push(name);
+      return name;
+    }
+    function tagDlg() {
+      miniDlg(
+        '文章標籤管理',
+        () =>
+          artTags().map((t, n) => `<div class="mini-row"><span>${esc(t)}</span><button type="button" class="btn sm dg" data-del="${n}">刪除</button></div>`).join('') +
+          `<div class="mini-row"><input aria-label="新標籤名稱" placeholder="新標籤名稱"><button type="button" class="btn sm" data-add>新增</button></div>`,
+        (d, draw) => {
+          d.querySelector('[data-add]').onclick = () => {
+            if (!addArtTag(d.querySelector('input').value)) return;
+            touch();
+            draw();
+          };
+          d.querySelectorAll('[data-del]').forEach((b) => {
+            b.onclick = () => {
+              const [t] = artTags().splice(+b.dataset.del, 1);
+              allEntries().forEach((e) => e.atags && (e.atags = e.atags.filter((x) => x !== t)));
+              touch();
+              draw();
+            };
+          });
+        },
+      );
+    }
+    function spaceDlg() {
+      const row = (k, label, def) => `<label class="mini-row"><span>${label}（<output>${S.site[k] ?? def}</output> px）</span><input type="range" min="0" max="80" data-k="${k}" value="${S.site[k] ?? def}"></label>`;
+      miniDlg(
+        '一般分頁間距',
+        () => row('pgGap', '標題與內文', 12) + row('pgSec', '區塊之間', 24),
+        (d) =>
+          d.querySelectorAll('input').forEach((i) => {
+            i.oninput = () => {
+              S.site[i.dataset.k] = +i.value;
+              i.parentNode.querySelector('output').value = i.value;
+              touch();
+            };
+          }),
+      );
+    }
+    const atagChips = (e) => (e.atags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const atagEdit = (e, at, k) =>
+      `<div class="atag-ed"><span>標籤</span>${artTags().map((t) => `<label><input type="checkbox" data-atag="${esc(t)}" data-pk="${at}" data-k="${k}" ${(e.atags || []).includes(t) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}<input data-atagnew data-pk="${at}" data-k="${k}" placeholder="＋ 新標籤，按 Enter" aria-label="新增標籤" enterkeyhint="done"></div>`;
+
+    function artDlg() {
           const s = S.site,
             names = { leadd: '＋ 新增文章', dradd: '＋ 新增草稿', drsync: '同步草稿', lgs: '搜尋圖示', author: '撰稿者名稱', page: '分頁圖示', pgdel: '刪除此分頁' },
             src = $$('#app .ed-tools button'),
@@ -2937,7 +3002,8 @@ ${body}
                 (open
                   ? `<div class="le-ed">` +
                       `<div class="le-meta-ed"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}">${e.hidden ? '隱藏中' : '公開'}</button><span class="hint le-wc">${wc(plainTxt(txtOf(e)))}</span></div>` +
-                      `<h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3>` +
+                      atagEdit(e, at, k) +
+          `<h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3>` +
                       `<div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>` +
                       `${blocksEdit(e, at, k)}` +
                       `<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span><button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}">訪客預覽</button>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除</button></div>` +
@@ -3624,13 +3690,13 @@ ${body}
             .join('');
         }
         const artFoot = (e, at, k, share) =>
-          `<div class="le-f">${EDIT ? `<span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>` : ''}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${likeBtn(e.id)}${share || ''}</span></div>`;
+          `${!EDIT && (e.atags || []).length ? `<div class="atags">${atagChips(e)}</div>` : ''}<div class="le-f">${EDIT ? `<span class="le-d">文 / <b>${esc(authorName())}</b></span><span class="le-d">${esc(fmtDay(e.date))}</span>` : ''}<span class="le-acts">${EDIT ? `<button type="button" class="le-ic tx" data-act="aladd" data-pk="${at}" data-k="${k}">＋ 連結</button>` : ''}${artLinks(e, at, k)}${likeBtn(e.id)}${share || ''}</span></div>`;
         function listItem(p, e, at, k, checked) {
           const u = thumbOf(e),
             cn = catName(p, e.cat),
             title = esc(e.title || '（未命名）'),
             img = u ? `<img src="${esc(IMGCACHE[u] || u)}" alt="" loading="lazy">` : '',
-            text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<small>${esc(fmtDay(e.date))}${gcCode() ? `<span class="lv-lk">${HEART}<span data-likes="${esc(e.id)}"></span></span>` : ''}</small></span>`;
+            text = (t) => `<span class="lv-tx">${cn ? `<span class="lv-cat">${esc(cn)}</span>` : ''}${t}<span class="atags">${atagChips(e)}</span><small>${esc(fmtDay(e.date))}${gcCode() ? `<span class="lv-lk">${HEART}<span data-likes="${esc(e.id)}"></span></span>` : ''}</small></span>`;
           if (!EDIT) return `<a class="lv-i" href="#/p/${esc(p.id)}/${esc(e.id)}"><span class="lv-th">${img}</span>${text(`<b>${title}</b>`)}</a>`;
           const th = u
             ? `<button type="button" class="lv-th" data-act="thpick" data-pk="${at}" data-k="${k}" aria-label="選擇縮圖" title="選擇縮圖">${img}</button>`
@@ -3887,7 +3953,8 @@ ${body}
           ]
             .concat([
             ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
-            ['# ', '標題字', '<path d="M6 5v14M18 5v14M6 12h12"/>'],
+            ['## ', '大標題', '<path d="M4 4v16M14 4v16M4 12h10M19 11v9"/>'],
+              ['### ', '小標題', '<path d="M5 8v10M12 8v10M5 13h7M17 14h4M17 18h4"/>'],
           ])
           .map(([m, label, d]) => `<button type="button" data-mark="${m}" aria-label="${label}" data-tip="${label}">${ico(d)}</button>`)
           .join('');
@@ -3965,7 +4032,7 @@ ${body}
             const rows = textOf(box).replace(/\n$/, box.tagName === 'TEXTAREA' ? '\n' : '').split('\n'),
               old = rows[line] || '',
               mark = b.dataset.mark,
-              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s|#\s)/, '');
+              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s|#{1,3}\s)/, '');
           let text, pos;
           const full = rows.join('\n'),
             [from, to] = selRange(box),
@@ -4288,7 +4355,7 @@ function doGet() {
           const tools = EDIT
             ? `<div class="row ed-tools"><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
             : '';
-          return `<div class="detail pg-detail"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
+          return `<div class="detail pg-detail" style="${S.site.pgGap >= 0 ? `--pg-gap:${+S.site.pgGap}px;` : ''}${S.site.pgSec >= 0 ? `--pg-sec:${+S.site.pgSec}px` : ''}"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
             ${
               secHtml || EDIT
                 ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secHtml}${EDIT ? `<div style="padding:14px 0"><button class="btn" data-act="psadd" data-pk="${at}">＋ 新增內容區塊</button></div>` : ''}</div>`
@@ -6791,6 +6858,8 @@ ${inqQuoteHtml()}
           blocks: () => blocksDlg(),
           phone: () => phonePreview(),
           artdlg: () => artDlg(),
+      atags: () => tagDlg(),
+      pgspace: () => spaceDlg(),
           fx: (b, e, i) => {
             fxDlg();
           },
@@ -7069,7 +7138,20 @@ ${inqQuoteHtml()}
             }
             return;
           }
-          if (t.dataset.led !== undefined) {
+          if (t.dataset.atag !== undefined || t.dataset.atagnew !== undefined) {
+          const en = S.site.pages[+t.dataset.pk]?.entries[+t.dataset.k];
+          if (!en) return;
+          const isNew = t.dataset.atagnew !== undefined,
+            name = isNew ? addArtTag(t.value) : t.dataset.atag;
+          if (!name) return;
+          const set = new Set(en.atags || []);
+          isNew || t.checked ? set.add(name) : set.delete(name);
+          en.atags = [...set];
+          touch();
+          if (isNew) R();
+          return;
+        }
+        if (t.dataset.led !== undefined) {
             const en = S.site.pages[+t.dataset.pk] && S.site.pages[+t.dataset.pk].entries[+t.dataset.k];
             if (en) {
               en[t.dataset.led] = t.value;
@@ -7467,6 +7549,8 @@ ${inqQuoteHtml()}
             title: '專欄與文章',
             tools: [
               ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
+              ['atags', '文章標籤管理', '新增、刪除文章標籤'],
+              ['pgspace', '一般分頁間距', '標題與內文、區塊之間的距離'],
             ],
           },
           {
@@ -8143,9 +8227,21 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
   function toc() {
     if (nav) nav.remove();
     nav = null;
-    const boxes = app.querySelector('.pg-detail .boxes');
-    if (!boxes || document.body.classList.contains('is-edit')) return;
-    heads = [...boxes.querySelectorAll('.sec > h3')].filter((h) => h.textContent.trim());
+    if (document.body.classList.contains('is-edit')) return;
+    let boxes = app.querySelector('.pg-detail .boxes');
+    heads = boxes ? [...boxes.querySelectorAll('.sec > h3')] : [];
+    if (!boxes) {
+      const open = app.querySelectorAll('article.le details[open]');
+      if (open.length !== 1) return;
+      boxes = open[0];
+      // 標題語法，或整行粗體的短句
+      heads = [...boxes.querySelectorAll('.th, .th2, .th3, p.tl')].filter((h) => {
+        if (h.matches('.th, .th2, .th3')) return true;
+        const bold = h.querySelector('b, strong'), t = h.textContent.trim();
+        return bold && t.length <= 30 && bold.textContent.trim() === t;
+      });
+    }
+    heads = heads.filter((h) => h.textContent.trim());
     const left = boxes.getBoundingClientRect().right + 32;
     const room = document.documentElement.clientWidth - left - 16;
     if (heads.length < 2 || room < 160) return;
@@ -8159,6 +8255,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = h.textContent.trim();
+      if (h.matches('.th3')) b.className = 'sub';
       b.onclick = () => h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       nav.appendChild(b);
     });
@@ -8172,6 +8269,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
   };
   new MutationObserver(update).observe(app, { childList: true, subtree: true });
   addEventListener('resize', update);
+  addEventListener('toggle', update, true);
   addEventListener('load', update, true);
   addEventListener('scroll', spy, { passive: true });
   if (document.fonts) document.fonts.ready.then(update);
