@@ -4434,7 +4434,7 @@ function doGet() {
                     (open
                       ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="psb" data-pk="${at}" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'p' + at, k, x.h)}
-  ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
+  ${(x.links || []).map((l, m) => `<div class="row lkrow" style="margin-top:6px"><span class="gh" draggable="true" data-drag="plink" data-pk="${at}" data-sec="${k}" data-k="${m}" title="拖曳調整順序">⠿</span><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
                       : '') +
                     `</section>`;
@@ -4823,7 +4823,7 @@ function doGet() {
               (open
                 ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="sb" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'i', k, x.h)}
-  ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
+  ${x.links.map((l, m) => `<div class="row lkrow" style="margin-top:6px"><span class="gh" draggable="true" data-drag="slink" data-sec="${k}" data-k="${m}" title="拖曳調整順序">⠿</span><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
                 : '') +
               `</section>`;
@@ -7563,35 +7563,45 @@ ${inqQuoteHtml()}
 
         /* 通用：區塊／方案／主視覺按鈕等（data-drag） */
         let xDrag = null;
+        function dragTarget(e) {
+          if (!e.target.closest) return null;
+          const link = xDrag.sec !== null,
+            row = link && e.target.closest('.lkrow'),
+            h = row ? row.querySelector('[data-drag]') : e.target.closest('[data-drag="' + xDrag.kind + '"]');
+          if (!h || h.dataset.drag !== xDrag.kind) return null;
+          if (link && (+h.dataset.sec !== xDrag.sec || (h.dataset.pk !== undefined && +h.dataset.pk !== xDrag.pk))) return null;
+          return h;
+        }
         document.addEventListener('dragstart', (e) => {
           if (!EDIT || !e.target.closest) return;
           const h = e.target.closest('[data-drag]');
           if (!h) return;
           const kind = h.dataset.drag;
-          if (!['sec', 'psec', 'opt', 'hero'].includes(kind)) return;
+          if (!['sec', 'psec', 'opt', 'hero', 'slink', 'plink'].includes(kind)) return;
           xDrag = {
             kind,
             k: +h.dataset.k,
             pk: h.dataset.pk !== undefined ? +h.dataset.pk : null,
             l: h.dataset.l || null,
+            sec: h.dataset.sec !== undefined ? +h.dataset.sec : null,
           };
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.setData('text/plain', kind + ':' + xDrag.k);
-          const row = h.closest('.sec, .orow, .trow, [data-drag-row]') || h.parentElement;
+          const row = h.closest('.lkrow, .sec, .orow, .trow, [data-drag-row]') || h.parentElement;
           if (row) row.classList.add('drag');
         });
         document.addEventListener('dragover', (e) => {
           if (!xDrag) return;
-          const h = e.target.closest && e.target.closest('[data-drag="' + xDrag.kind + '"]');
+          const h = dragTarget(e);
           if (!h) return;
           e.preventDefault();
           $$('.drag-over').forEach((x) => x.classList.remove('drag-over'));
-          const row = h.closest('.sec, .orow, .trow') || h.parentElement;
+          const row = h.closest('.lkrow, .sec, .orow, .trow') || h.parentElement;
           if (row) row.classList.add('drag-over');
         });
         document.addEventListener('drop', (e) => {
           if (!xDrag) return;
-          const h = e.target.closest && e.target.closest('[data-drag="' + xDrag.kind + '"]');
+          const h = dragTarget(e);
           if (!h) return;
           e.preventDefault();
           const t = +h.dataset.k;
@@ -7599,11 +7609,19 @@ ${inqQuoteHtml()}
           const kind = xDrag.kind;
           const pk = xDrag.pk;
           const l = xDrag.l;
+          const sec = xDrag.sec;
           xDrag = null;
           $$('.drag, .drag-over').forEach((x) => x.classList.remove('drag', 'drag-over'));
           if (f === t) return;
           let arr = null;
-          if (kind === 'sec') {
+          if (kind === 'slink') {
+            const it = I();
+            arr = it && it.sections[sec] && it.sections[sec].links;
+          } else if (kind === 'plink') {
+            const p = S.site.pages[pk];
+            arr = p && p.sections[sec] && p.sections[sec].links;
+            if (arr) stampBoard();
+          } else if (kind === 'sec') {
             const it = I();
             if (!it) return;
             arr = it.sections;
