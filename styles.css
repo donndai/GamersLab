@@ -4482,7 +4482,7 @@
       }
       body.is-edit article.le > .le-fold,
       body.is-edit article.le .le-sum > .le-fold {
-        display: flex;
+        display: flex !important;
         justify-content: space-between;
         align-items: center;
         gap: 10px;
@@ -4492,7 +4492,7 @@
         border: 1px solid var(--line);
         border-radius: var(--r);
         background: color-mix(in srgb, var(--soft) 55%, var(--card));
-        color: inherit;
+        color: var(--ink);
         font: inherit;
         text-align: left;
         cursor: pointer;
@@ -5233,7 +5233,15 @@ body:not(.pri-border) :is(.btn.pri, .cta, .hero-btn) { border-color: transparent
   box-shadow: none;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
-#app :is(.le:not(.le-draft):not(.le-previewing), .ll-i, .lg-tab, .lg-cat, .le-t) {
+/* 訪客列表／標籤去框；編輯模式的文章列保留可見框線 */
+body:not(.is-edit) #app :is(.le:not(.le-draft):not(.le-previewing), .ll-i, .lg-tab, .lg-cat, .le-t) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body.is-edit #app .ll-i,
+body.is-edit #app .lg-tab,
+body.is-edit #app .lg-cat,
+body.is-edit #app .le-t {
   border-color: transparent !important;
   box-shadow: none !important;
 }
@@ -5299,7 +5307,20 @@ body:not(.is-edit) #app .le summary::after { position: absolute; right: 0; top: 
 
 /* ===== 編輯模式：頁面上方工具收進「專欄文章編輯」 ===== */
 .ed-tools { display: none !important; }
-body.is-edit #app :is(article.le, .le-fold) { border-color: transparent !important; box-shadow: none !important; }
+/* 編輯模式：文章卡片本身可不強調外框，但收合標題列（.le-fold）要清楚可點 */
+body.is-edit #app article.le:not(.open) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding-left: 0;
+  padding-right: 0;
+}
+body.is-edit #app article.le .le-fold {
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--soft) 55%, var(--card)) !important;
+  color: var(--ink) !important;
+}
 
 /* ===== 底色開關、一般分頁套用 ===== */
 
