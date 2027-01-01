@@ -2372,6 +2372,7 @@ ${body}
           ['intro', '基本資訊（標題、說明、行動按鈕）'],
           ['board', '布告欄'],
           ['latest', '最新文章'],
+          ['flow', '合作流程'],
           ['list', '服務項目'],
           ['games', '合作單位／遊戲'],
           ['rev', '服務回饋'],
@@ -2380,10 +2381,12 @@ ${body}
         ];
         function blockList() {
           const saved = (Array.isArray(S.site.blocks) ? S.site.blocks : []).filter((b) => b && BLOCKS.some(([k]) => k === b.k));
-          const all = saved.concat(BLOCKS.filter(([k]) => !saved.some((b) => b.k === k)).map(([k]) => ({ k })));
-          return all.map((b) => ({ k: b.k, show: b.show !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
-        }
-        function arrangeBlocks() {
+          const all = saved.concat(BLOCKS.filter(([k]) => k !== 'flow' && !saved.some((b) => b.k === k)).map(([k]) => ({ k })));
+        /* 舊設定沒有合作流程時，預設排在最新文章後面 */
+        if (!all.some((b) => b.k === 'flow')) all.splice(all.findIndex((b) => b.k === 'latest') + 1, 0, { k: 'flow' });
+        return all.map((b) => ({ k: b.k, show: b.k === 'flow' ? !!(S.site.flow && S.site.flow.on) : b.show !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
+      }
+      function arrangeBlocks() {
           const app = $('#app'),
             top = $('#z-top', app);
           if (!top) return;
@@ -2394,7 +2397,8 @@ ${body}
               board,
               latest,
               intro: [...wrap.children].filter((el) => !board.includes(el) && !latest.includes(el)),
-              list: [$('#z-list', app)],
+              flow: [$('#z-flow', app)],
+          list: [$('#z-list', app)],
               games: [$('#z-games', app)],
               rev: [$('#z-rev', app)],
               faq: [$('#z-faq', app)],
@@ -2454,7 +2458,7 @@ ${body}
             w.append(box);
             out.push(sec);
           });
-          [top, ...parts.list, ...parts.games, ...parts.rev, fm].forEach((el) => el && el.remove());
+          [top, ...parts.flow, ...parts.list, ...parts.games, ...parts.rev, fm].forEach((el) => el && el.remove());
           mark.replaceWith(...out);
         }
         function blocksDlg() {
@@ -2474,7 +2478,9 @@ ${body}
                 show: $('[type=checkbox]', row).checked,
                 max: Math.max(0, parseInt($('[type=number]', row).value, 10) || 0),
               }));
-              S.site.padShow = $('[name=padShow]', d).checked;
+              const flowRow = S.site.blocks.find((b) => b.k === 'flow');
+            if (flowRow) flowData().on = flowRow.show;
+            S.site.padShow = $('[name=padShow]', d).checked;
               S.site.padMode = $('[name=padMode]', d).value;
               S.site.padPx = Math.max(50, parseInt($('[name=padPx]', d).value, 10) || 500);
               touch();
@@ -6633,26 +6639,8 @@ ${inqQuoteHtml()}
             if (bd) scrollTo({ top: Math.max(0, bd.getBoundingClientRect().top + scrollY - 70), behavior: 'instant' });
           },
           ntab: (b, e, i) => {
-          const old = document.querySelector('.board.stk .bp'),
-            oldClass = old && [...old.parentNode.classList].find((c) => /^stk\d$/.test(c)),
-            same = ntab === +b.dataset.k;
           ntab = +b.dataset.k;
-          const copy = old && !same && old.cloneNode(true);
           R();
-          const board = document.querySelector('.board.stk'),
-            page = board && board.querySelector('.bp');
-          if (!copy || !page) return;
-          /* 舊頁留在下面，新頁滑到最上層 */
-          copy.className = 'bp stk-old ' + oldClass;
-          copy.removeAttribute('data-act');
-          copy.setAttribute('aria-hidden', 'true');
-          board.insertBefore(copy, page);
-          copy.style.top = page.offsetTop + 'px';
-          page.classList.add('stk-in');
-          setTimeout(() => {
-            copy.remove();
-            page.classList.remove('stk-in');
-          }, 500);
         },
         bdstyle: () => {
           S.site.boardStyle = S.site.boardStyle === 'stack' ? '' : 'stack';

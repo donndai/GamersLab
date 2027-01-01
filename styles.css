@@ -6056,26 +6056,24 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
   .flow::before { left: 7px; right: auto; top: 12px; bottom: 26px; width: 2px; height: auto; transform-origin: top; }
   .flow.play::before { animation-name: flow-down; }
 }
-/* ---------- 布告欄：色塊疊頁 ---------- */
+/* ---------- 布告欄：色塊疊頁（主色漸層，無切換動畫） ---------- */
 .c0, .stk0 { --tab: var(--ac); }
-.c1, .stk1 { --tab: color-mix(in srgb, var(--ac) 35%, #3f9aa6); }
-.c2, .stk2 { --tab: color-mix(in srgb, var(--ac) 25%, #c0603f); }
-.c3, .stk3 { --tab: color-mix(in srgb, var(--ac) 25%, #9a7018); }
-.c4, .stk4 { --tab: color-mix(in srgb, var(--ac) 25%, #6d5c9e); }
-#app .board.stk { position: relative; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; }
+.c1, .stk1 { --tab: color-mix(in srgb, var(--ac) 90%, #fff); }
+.c2, .stk2 { --tab: color-mix(in srgb, var(--ac) 80%, #fff); }
+.c3, .stk3 { --tab: color-mix(in srgb, var(--ac) 71%, #fff); }
+.c4, .stk4 { --tab: color-mix(in srgb, var(--ac) 63%, #fff); }
+#app .board.stk { gap: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; }
 #app .board.stk::before, #app .board.stk::after { display: none; }
-#app .board.stk .ntabs { display: flex; align-items: flex-end; gap: 0; padding: 0 0 0 10px; margin: 0; border: 0; background: none; }
-#app .board.stk .ntabs button { position: relative; margin: 0 0 0 -10px; padding: 9px 22px; border: 0; border-radius: 12px 12px 0 0; background: var(--tab, var(--soft)); color: #fff; box-shadow: -3px 0 8px rgba(0, 0, 0, 0.12); opacity: 1; }
+#app .board.stk .ntabs { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 0; margin: 0 0 -2px; padding: 0; border: 0; background: none; }
+#app .board.stk .ntabs button { position: relative; margin: 0 0 0 -8px; padding: 9px 22px; border: 0; border-radius: var(--r) var(--r) 0 0; background: var(--tab, var(--soft)); color: #fff; box-shadow: none; opacity: 1; transform: none; transition: none; }
+#app .board.stk .ntabs button:first-child { margin-left: 0; }
 #app .board.stk .ntabs button[data-act='nadd'] { color: var(--ink); }
 #app .board.stk .ntabs button .icm { color: inherit; }
 #app .board.stk .ntabs button::before { display: none; }
-#app .board.stk .ntabs button.on { padding-block: 14px 11px; z-index: 2; }
-#app .board.stk .bp { position: relative; z-index: 1; border: 0; border-radius: 14px; padding: 22px 20px 18px; background: linear-gradient(var(--tab) 0 8px, transparent 8px), color-mix(in srgb, var(--tab) 9%, var(--card)); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
-#app .board.stk .bp.stk-old { position: absolute; left: 0; right: 0; z-index: 0; max-height: 320px; overflow: hidden; pointer-events: none; }
-#app .board.stk .bp.stk-in { animation: stk-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes stk-in { from { opacity: 0; transform: translate(28px, 22px) rotate(1.2deg); } 40% { opacity: 1; } }
+#app .board.stk .ntabs button.on { padding-block: 13px 11px; z-index: 1; }
+#app .board.stk .bp { margin: 0; border: 0; border-radius: 0 var(--r) var(--r) var(--r); padding: 22px 20px 18px; background: linear-gradient(var(--tab) 0 8px, transparent 8px), color-mix(in srgb, var(--tab) 9%, var(--card)); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .flow.wait li { opacity: 1; }
   .flow.wait::before { transform: none; }
-  .flow.play::before, .flow.play li, #app .board.stk .bp.stk-in { animation: none; }
+  .flow.play::before, .flow.play li { animation: none; }
 }
