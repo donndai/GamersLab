@@ -5803,3 +5803,93 @@ body.is-edit article.le .le-sum > .le-fold { flex: 1 1 0; min-width: 0; }
   outline: 2px dashed var(--cta);
   outline-offset: 2px;
 }
+
+/* ===== 專欄編輯：文字框與首欄體驗統一 ===== */
+body.is-edit #app article.le .bk {
+  border: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+  background: transparent;
+  padding: 6px 0;
+  margin: 10px 0;
+}
+body.is-edit #app article.le .bk textarea[data-bk],
+body.is-edit #app article.le textarea[data-f="body"] {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.7;
+  padding: 4px 0;
+  box-shadow: none;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  resize: vertical;
+  min-height: 4.5em;
+}
+body.is-edit #app article.le .bk textarea[data-bk]:hover,
+body.is-edit #app article.le textarea[data-f="body"]:hover {
+  outline-color: var(--mut);
+}
+body.is-edit #app article.le .bk textarea[data-bk]:focus,
+body.is-edit #app article.le textarea[data-f="body"]:focus {
+  outline: 2px solid var(--ac);
+  background: color-mix(in srgb, var(--ac) 6%, transparent);
+  box-shadow: none;
+}
+body.is-edit #app article.le .ed.nbd,
+body.is-edit #app article.le [data-ed="leb"] {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  min-height: 3em;
+}
+body.is-edit #app article.le .bk-cap {
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 0;
+  box-shadow: none;
+}
+body.is-edit #app article.le .bk-cap:focus {
+  border-bottom-color: var(--ac);
+  outline: none;
+  background: transparent;
+}
+body.is-edit #app article.le .dz {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+  background: transparent;
+  color: var(--mut);
+}
+body.is-edit #app article.le .bk-bar {
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+body.is-edit #app article.le .bk-bar:hover {
+  opacity: 1;
+}
+/* 工具列嵌在文字上方時更淡、不搶戲 */
+body.is-edit #linebar.linebar-inline {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0 0 4px;
+  gap: 4px;
+}
+body.is-edit #linebar.linebar-inline button {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+body.is-edit #linebar.linebar-inline button:hover {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+}
+/* 文章開啟編輯區：去掉多餘卡片感底色層 */
+body.is-edit #app article.le.open {
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+}
+body.is-edit #app article.le.open .le-ed {
+  background: transparent;
+}
