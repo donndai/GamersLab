@@ -6029,3 +6029,53 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
   gap: 8px;
   margin: 8px 0;
 }
+
+/* ---------- 合作流程 ---------- */
+.flow-ctl { gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.flow-in { width: 100%; border: 0; background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--ink); font: inherit; font-weight: 700; padding: 6px 8px; border-radius: var(--r); }
+.flow { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); position: relative; }
+.flow li { position: relative; padding: 0 14px 40px 0; min-width: 0; }
+.flow h3 { margin: 0 0 6px; color: var(--ac); font: 700 var(--fs-lg) var(--serif); }
+.flow p { margin: 0; }
+.flow::before { content: ''; position: absolute; left: 7px; right: 0; bottom: 7px; height: 2px; background: var(--ac); transform-origin: left; }
+.flow li::after { content: ''; position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ac); }
+.flow.editing { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); row-gap: 20px; }
+.flow.editing::before, .flow.editing li::after { display: none; }
+.flow.editing li { padding-bottom: 0; }
+.flow.wait li { opacity: 0; }
+.flow.wait::before { transform: scale(0); }
+.flow.play::before { animation: flow-line calc(var(--n) * 0.45s) linear both; }
+.flow.play li { animation: flow-in 0.5s ease-out both; animation-delay: calc(var(--i) * 0.45s); }
+@keyframes flow-line { from { transform: scaleX(0); } }
+@keyframes flow-down { from { transform: scaleY(0); } }
+@keyframes flow-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 700px) {
+  .flow:not(.editing) { grid-template-columns: 1fr; }
+  .flow li { padding: 0 0 26px 34px; }
+  .flow li::after { bottom: auto; top: 4px; }
+  .flow::before { left: 7px; right: auto; top: 12px; bottom: 26px; width: 2px; height: auto; transform-origin: top; }
+  .flow.play::before { animation-name: flow-down; }
+}
+/* ---------- 布告欄：色塊疊頁 ---------- */
+.c0, .stk0 { --tab: var(--ac); }
+.c1, .stk1 { --tab: color-mix(in srgb, var(--ac) 35%, #3f9aa6); }
+.c2, .stk2 { --tab: color-mix(in srgb, var(--ac) 25%, #c0603f); }
+.c3, .stk3 { --tab: color-mix(in srgb, var(--ac) 25%, #9a7018); }
+.c4, .stk4 { --tab: color-mix(in srgb, var(--ac) 25%, #6d5c9e); }
+#app .board.stk { position: relative; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; }
+#app .board.stk::before, #app .board.stk::after { display: none; }
+#app .board.stk .ntabs { display: flex; align-items: flex-end; gap: 0; padding: 0 0 0 10px; margin: 0; border: 0; background: none; }
+#app .board.stk .ntabs button { position: relative; margin: 0 0 0 -10px; padding: 9px 22px; border: 0; border-radius: 12px 12px 0 0; background: var(--tab, var(--soft)); color: #fff; box-shadow: -3px 0 8px rgba(0, 0, 0, 0.12); opacity: 1; }
+#app .board.stk .ntabs button[data-act='nadd'] { color: var(--ink); }
+#app .board.stk .ntabs button .icm { color: inherit; }
+#app .board.stk .ntabs button::before { display: none; }
+#app .board.stk .ntabs button.on { padding-block: 14px 11px; z-index: 2; }
+#app .board.stk .bp { position: relative; z-index: 1; border: 0; border-radius: 14px; padding: 22px 20px 18px; background: linear-gradient(var(--tab) 0 8px, transparent 8px), color-mix(in srgb, var(--tab) 9%, var(--card)); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+#app .board.stk .bp.stk-old { position: absolute; left: 0; right: 0; z-index: 0; max-height: 320px; overflow: hidden; pointer-events: none; }
+#app .board.stk .bp.stk-in { animation: stk-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes stk-in { from { opacity: 0; transform: translate(28px, 22px) rotate(1.2deg); } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .flow.wait li { opacity: 1; }
+  .flow.wait::before { transform: none; }
+  .flow.play::before, .flow.play li, #app .board.stk .bp.stk-in { animation: none; }
+}

@@ -2722,6 +2722,7 @@ ${body}
           applyChipStyle();
           applyTheme();
           requestAnimationFrame(applyReveal);
+        requestAnimationFrame(flowWatch);
           document.body.setAttribute('style', pageStyle(S.site.zones || {}));
           const id = route(),
             it = id && itemOf(id),
@@ -4461,7 +4462,66 @@ function doGet() {
           </div>`;
         }
 
-        function home() {
+        /* ---------- 首頁：合作流程 ---------- */
+      let flowSeen = false,
+        flowObs = null;
+      const flowData = () =>
+        S.site.flow ||
+        (S.site.flow = {
+          on: false,
+          anim: true,
+          title: '合作流程',
+          steps: [
+            { h: '提出需求', t: '告訴我們遊戲類型、需要的服務與時程。' },
+            { h: '確認內容', t: '討論細節，確認報價與交付方式。' },
+            { h: '開始執行', t: '依約定進行，過程中回報進度。' },
+            { h: '交付回饋', t: '交付成果，並依回饋做最後調整。' },
+          ],
+        });
+      function flowView() {
+        const f = flowData();
+        if (!EDIT && (!f.on || !f.steps.length)) return '';
+        const title = f.title || '合作流程';
+        const head = EDIT
+          ? `<input class="flow-in flow-title" data-flow="title" value="${esc(f.title)}" placeholder="合作流程" aria-label="區塊標題"><div class="row flow-ctl"><button type="button" class="btn sm" data-act="flowon" aria-pressed="${!!f.on}">訪客顯示：${f.on ? '開' : '關'}</button><button type="button" class="btn sm" data-act="flowanim" aria-pressed="${!!f.anim}">捲動動畫：${f.anim ? '開' : '關'}</button></div>`
+          : `<h2 class="rvh">${esc(title)}</h2>`;
+        const steps = f.steps
+          .map((x, i) =>
+            EDIT
+              ? `<li style="--i:${i}"><input class="flow-in" data-flow="h" data-i="${i}" value="${esc(x.h)}" placeholder="步驟標題" aria-label="步驟標題">${textBox(`data-flow="t" data-i="${i}"`, x.t, '步驟內文')}<button type="button" class="btn sm dg" data-act="flowdel" data-i="${i}">刪除步驟</button></li>`
+              : `<li style="--i:${i}"><h3>${esc(x.h)}</h3>${rich(x.t)}</li>`,
+          )
+          .join('');
+        const play = !EDIT && f.anim && !flowSeen ? 'wait' : '';
+        return `<section class="zone" id="z-flow"><div class="wrap">${head}<ol class="flow ${EDIT ? 'editing' : play}" style="--n:${f.steps.length}">${steps}</ol>${EDIT ? '<button type="button" class="btn sm" data-act="flowadd">＋ 新增步驟</button>' : ''}</div></section>`;
+      }
+      function flowWatch() {
+        if (flowObs) flowObs.disconnect();
+        const el = document.querySelector('.flow.wait');
+        if (!el) return;
+        if (!window.IntersectionObserver) return el.classList.remove('wait');
+        flowObs = new IntersectionObserver(
+          ([en]) => {
+            if (!en.isIntersecting) return;
+            flowSeen = true;
+            el.classList.replace('wait', 'play');
+            flowObs.disconnect();
+          },
+          { threshold: 0.25 },
+        );
+        flowObs.observe(el);
+      }
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!EDIT || !t.dataset || !t.dataset.flow) return;
+        const f = flowData(),
+          k = t.dataset.flow;
+        if (k === 'title') f.title = t.value;
+        else f.steps[+t.dataset.i][k] = t.value;
+        touch();
+      });
+
+      function home() {
           const s = S.site,
             z = s.zones || {},
             ns = s.noticeSecs || (s.noticeSecs = []),
@@ -4550,10 +4610,10 @@ function doGet() {
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>` : ''}
+ ${boardOn ? `${EDIT ? `<div class="row flow-ctl"><button type="button" class="btn sm" data-act="bdstyle">布告欄樣式：${s.boardStyle === 'stack' ? '色塊疊頁' : '原本樣式'}（點擊切換）</button></div>` : ''}<div class="board ${s.boardStyle === 'stack' ? 'stk stk' + (at % 5) : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="c${k % 5} ${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>` : ''}
  ${latestPosts()}
 
- </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
+ </div></section>${flowView()}<section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
  </div>
@@ -6573,9 +6633,54 @@ ${inqQuoteHtml()}
             if (bd) scrollTo({ top: Math.max(0, bd.getBoundingClientRect().top + scrollY - 70), behavior: 'instant' });
           },
           ntab: (b, e, i) => {
-            ntab = +b.dataset.k;
-            R();
-          },
+          const old = document.querySelector('.board.stk .bp'),
+            oldClass = old && [...old.parentNode.classList].find((c) => /^stk\d$/.test(c)),
+            same = ntab === +b.dataset.k;
+          ntab = +b.dataset.k;
+          const copy = old && !same && old.cloneNode(true);
+          R();
+          const board = document.querySelector('.board.stk'),
+            page = board && board.querySelector('.bp');
+          if (!copy || !page) return;
+          /* 舊頁留在下面，新頁滑到最上層 */
+          copy.className = 'bp stk-old ' + oldClass;
+          copy.removeAttribute('data-act');
+          copy.setAttribute('aria-hidden', 'true');
+          board.insertBefore(copy, page);
+          copy.style.top = page.offsetTop + 'px';
+          page.classList.add('stk-in');
+          setTimeout(() => {
+            copy.remove();
+            page.classList.remove('stk-in');
+          }, 500);
+        },
+        bdstyle: () => {
+          S.site.boardStyle = S.site.boardStyle === 'stack' ? '' : 'stack';
+          touch();
+          R();
+        },
+        flowon: () => {
+          flowData().on = !flowData().on;
+          touch();
+          R();
+        },
+        flowanim: () => {
+          flowData().anim = !flowData().anim;
+          flowSeen = false;
+          touch();
+          R();
+        },
+        flowadd: () => {
+          flowData().steps.push({ h: '', t: '' });
+          touch();
+          R();
+        },
+        flowdel: (b) => {
+          if (!confirm('確定刪除這個步驟？')) return;
+          flowData().steps.splice(+b.dataset.i, 1);
+          touch();
+          R();
+        },
           ndel: (b, e, i) => {
             stampBoard();
             if (confirm('確定刪除這個分頁？')) {
@@ -8268,7 +8373,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
 
   function fitBoard() {
     const board = app.querySelector('.board.bd-col, .board.bd-open');
-    const bp = board && board.querySelector('.bp');
+    const bp = board && board.querySelector('.bp:not(.stk-old)');
     if (!bp || !bp.scrollHeight) return;
     const fit = bp.scrollHeight <= FIT;
     board.classList.toggle('bd-fit', fit);
