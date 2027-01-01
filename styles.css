@@ -308,11 +308,12 @@
       }
       .btn.dg {
         color: var(--danger);
-        border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+        border-color: transparent;
+        background: transparent;
       }
       .btn.dg:hover {
-        background: color-mix(in srgb, var(--danger) 10%, var(--card));
-        border-color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 12%, var(--card));
+        border-color: transparent;
       }
       .btn.sm {
         min-height: 30px;
@@ -4355,12 +4356,12 @@
       }
       /* 危險按鈕仍保留淡框提示 */
       #app .btn.dg {
-        border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+        border-color: transparent;
         background: transparent;
       }
       #app .btn.dg:hover {
-        background: color-mix(in srgb, var(--danger) 10%, var(--card));
-        border-color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 12%, var(--card));
+        border-color: transparent;
       }
       #tip {
         position: fixed;
@@ -4601,6 +4602,23 @@
         border: 1px solid var(--line);
         border-radius: var(--r);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      /* 嵌在文字框上方時改為行內工具列 */
+      #linebar.linebar-inline {
+        position: static;
+        z-index: auto;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0 0 6px;
+        box-shadow: none;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--soft) 55%, var(--card));
+      }
+      .bk-fmt-slot:empty {
+        display: none;
+      }
+      .bk-fmt-slot {
+        margin: 0 0 4px;
       }
       #linebar[hidden] {
         display: none;

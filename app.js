@@ -1374,7 +1374,7 @@ ${body}
             q = s.faq || (s.faq = []);
           if (!EDIT && !q.some((x) => x.q.trim())) return '';
           return `<div class="fm-col faqw" id="z-faq"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
- ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><span class="hint" style="margin:0">拖曳調整順序</span></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq" name="faq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
+ ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq" name="faq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
  ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div>`;
         }
 
@@ -3061,7 +3061,7 @@ ${body}
                       `<div class="le-meta-ed"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}">${e.hidden ? '隱藏中' : '公開'}</button><span class="hint le-wc">${wc(plainTxt(txtOf(e)))}</span></div>` +
                       atagEdit(e, at, k) +
           `<h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3>` +
-                      `<div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容（「- 」開頭會變成項目符號）">${rich(e.body)}</div>` +
+                      `<div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容">${rich(e.body)}</div>` +
                       `${blocksEdit(e, at, k)}` +
                       `<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span><button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}">訪客預覽</button>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除</button></div>` +
                       `${artFoot(e, at, k)}` +
@@ -3831,35 +3831,25 @@ ${body}
             at2 = isDr ? `data-dr="${esc(k)}"` : `data-pk="${at}" data-k="${k}"`,
             mown = isDr ? `bd${k}` : `b${at}.${k}`,
             lab = (b) => (b.t === 'media' ? '圖片框' : b.t === 'hr' ? '分隔線' : '文字框'),
-            ph =
-              '段落文字\n# 大標　## 中標　### 小標\n- 項目　> 引用　! 提示框　--- 分隔線\n**粗體**',
+            ph = '輸入段落文字…',
             rows = (e.blocks || [])
               .map((b, n) => {
                 let body = '';
                 if (b.t === 'media') {
                   body =
                     mediaEdit(b, mown, n, e.title || '') +
-                    `<input type="text" data-cap="${n}" ${at2} value="${esc(b.cap || '')}" placeholder="圖片說明（選填，顯示在圖片下方）" aria-label="圖片說明" class="bk-cap">`;
+                    `<input type="text" data-cap="${n}" ${at2} value="${esc(b.cap || '')}" placeholder="圖片說明" aria-label="圖片說明" class="bk-cap">`;
                 } else if (b.t === 'hr') {
-                  body = '<hr class="thr" aria-hidden="true"><p class="hint" style="margin:6px 0 0">訪客會看到一條分隔線</p>';
+                  body = '<hr class="thr" aria-hidden="true">';
                 } else {
                   body =
-                    `<div class="bk-fmt" role="toolbar" aria-label="文字格式">` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="h1" ${at2} data-n="${n}" title="大標題（# ）">大標</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="h2" ${at2} data-n="${n}" title="中標題（## ）">中標</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="h3" ${at2} data-n="${n}" title="小標題（### ）">小標</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="ul" ${at2} data-n="${n}" title="項目清單">清單</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="q" ${at2} data-n="${n}" title="引用">引用</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="box" ${at2} data-n="${n}" title="提示框">提示</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="hr" ${at2} data-n="${n}" title="分隔線">分隔</button>` +
-                    `<button type="button" class="btn sm" data-act="bkfmt" data-fmt="b" ${at2} data-n="${n}" title="粗體 **文字**">粗體</button>` +
-                    `</div>` +
+                    `<div class="bk-fmt-slot" data-fmt-host></div>` +
                     `<textarea data-bk="${n}" ${at2} rows="5" placeholder="${esc(ph)}" aria-label="段落文字">${esc(b.text || '')}</textarea>`;
                 }
                 return `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="${mown}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${lab(b)}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < (e.blocks || []).length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${body}</div>`;
               })
               .join('');
-          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button><button type="button" class="btn sm" data-act="bkhr" ${at2}>＋ 分隔線</button></div><p class="hint" style="margin:8px 0 0">提示：文字可用「# 標題」「## 中標」「- 清單」「> 引用」「--- 分隔」；圖片框可拖曳排序，並可填圖說。</p></div>`;
+          return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button><button type="button" class="btn sm" data-act="bkhr" ${at2}>＋ 分隔線</button></div></div>`;
         }
         let DRAFT_CTX = null; /* entryAt 若指向草稿，afterEntryEdit 用來存回同一份列表 */
         const entryAt = (el) => {
@@ -4033,24 +4023,35 @@ ${body}
         };
           let box = null,
             line = 0;
-          const isBox = (el) => EDIT && el && el.matches && el.matches('.raw, textarea[data-bk], textarea[data-dr][data-f="body"]');
+          const isBox = (el) =>
+            EDIT &&
+            el &&
+            el.matches &&
+            el.matches(
+              '.raw, textarea[data-bk], textarea[data-dr][data-f="body"], textarea[data-f="body"], .ed.nbd, [contenteditable="true"].nbd, [data-ed="leb"], [data-ed="sb"], [data-ed="nb"]',
+            );
           const textOf = (el) => (el.tagName === 'TEXTAREA' ? el.value : el.innerText);
-          /* 固定在文字框上方（框外），套用到游標所在的那一行 */
+          /* 工具列固定在文字框上方（欄位內），不再用懸浮面板 */
           function place(el, n) {
             box = el;
             line = n;
-            const r = el.getBoundingClientRect(),
-              top = (document.querySelector('.mbar') || {}).offsetHeight || 56;
-            /* 整個文字框捲出畫面時收起 */
-            if (r.bottom < top + 40 || r.top > innerHeight - 20) return (bar.hidden = true);
-            if (!bar.isConnected) document.body.appendChild(bar);
+            let slot = el.previousElementSibling;
+            if (!slot || !slot.hasAttribute('data-fmt-host')) {
+              /* 若沒有預留插槽（如 contenteditable 區塊），動態建立 */
+              slot = el.parentElement && el.parentElement.querySelector(':scope > [data-fmt-host]');
+              if (!slot) {
+                slot = document.createElement('div');
+                slot.className = 'bk-fmt-slot';
+                slot.setAttribute('data-fmt-host', '');
+                el.parentNode.insertBefore(slot, el);
+              }
+            }
+            if (bar.parentNode !== slot) slot.appendChild(bar);
             bar.hidden = false;
-            const head = el.closest('.bk'),
-              label = head && head.querySelector('.bk-bar small'),
-              left = label ? label.getBoundingClientRect().right + 8 : r.left + (r.width - bar.offsetWidth) / 2;
-            bar.style.left = Math.max(4, Math.min(innerWidth - bar.offsetWidth - 4, left)) + 'px';
-            /* 長文捲動時停在畫面上緣，不用捲回框頂 */
-            bar.style.top = Math.max(top + 4, r.top - bar.offsetHeight - 4) + 'px';
+            bar.style.position = 'static';
+            bar.style.left = '';
+            bar.style.top = '';
+            bar.classList.add('linebar-inline');
           }
           const caretLine = (el) => {
             if (el.tagName === 'TEXTAREA') return el.value.slice(0, el.selectionStart).split('\n').length - 1;
@@ -4385,7 +4386,7 @@ function doGet() {
                   return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}">` +
                     `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
                     (open
-                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文">${rich(x.body)}</div>
   ${mediaEdit(x, 'p' + at, k, x.h)}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
@@ -4499,7 +4500,7 @@ function doGet() {
           const boardContent = !cur
             ? ''
             : EDIT
-                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文（「- 」開頭會變成項目符號）">${rich(cur.body)}</div>${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
+                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文">${rich(cur.body)}</div>${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
                 : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}${mediaView(cur, cur.h || cur.tab)}</div>`;
 
           const body =
@@ -4510,9 +4511,9 @@ function doGet() {
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>` : ''}
  ${latestPosts()}
-          ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
+
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
 <div class="bar"><div class="vsw"><button type="button" class="le-ic ${view === 'card' ? 'on' : ''}" data-act="view" data-v="card" aria-label="卡片" title="卡片"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button><button type="button" class="le-ic ${view === 'table' ? 'on' : ''}" data-act="view" data-v="table" aria-label="表格" title="表格"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button></div><span class="sp"></span>
@@ -4674,7 +4675,7 @@ function doGet() {
                 return `<div class="row vrow"><span class="vth">${p ? `<img src="https://i.ytimg.com/vi/${p.id}/default.jpg" alt="">` : ''}</span><input data-vid="${m}" ${at} value="${esc(v)}" placeholder="貼上 YouTube 連結（youtube.com／youtu.be）" style="flex:1"><span class="vst ${p ? 'ok' : 'bad'}">${v ? (p ? '✓' : '無法辨識') : ''}</span><button class="btn sm" data-act="vidmv" ${at} data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="vidmv" ${at} data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="viddel" ${at} data-m="${m}" title="移除影片">×</button></div>`;
               })
               .join('');
-          return `${vids}${imgs.length ? `<div class="simg">${imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(h, m, imgs.length)}"><button data-act="imgdel" ${at} data-m="${m}" title="移除圖片">×</button><button class="mvb l" data-act="imgmv" ${at} data-m="${m}" data-d="-1" title="往前">‹</button><button class="mvb r" data-act="imgmv" ${at} data-m="${m}" data-d="1" title="往後">›</button></span>`).join('')}</div>` : ''}<div class="dz">把圖片拖曳到這個區塊就會自動加入（可一次多張）；也可以把 YouTube 連結拖進來。多張圖片、多支影片，訪客都是一次看一個，按箭頭切換。</div>`;
+          return `${vids}${imgs.length ? `<div class="simg">${imgs.map((u, m) => `<span class="im"><img src="${esc(u)}" alt="${imgAlt(h, m, imgs.length)}"><button data-act="imgdel" ${at} data-m="${m}" title="移除圖片">×</button><button class="mvb l" data-act="imgmv" ${at} data-m="${m}" data-d="-1" title="往前">‹</button><button class="mvb r" data-act="imgmv" ${at} data-m="${m}" data-d="1" title="往後">›</button></span>`).join('')}</div>` : ''}<div class="dz">拖入圖片或 YouTube 連結</div>`;
         }
         const mediaBtns = (own, k) =>
           `<button class="btn sm" data-act="imgadd" data-own="${own}" data-k="${k}">＋ 圖片（可多選）</button><button class="btn sm" data-act="imgurl" data-own="${own}" data-k="${k}">＋ 圖片路徑</button><button class="btn sm" data-act="vidadd" data-own="${own}" data-k="${k}">＋ 影片</button>`;
@@ -4715,7 +4716,7 @@ function doGet() {
             return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
               `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
               (open
-                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
+                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文">${rich(x.body)}</div>
   ${mediaEdit(x, 'i', k, x.h)}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
@@ -7656,6 +7657,7 @@ ${inqQuoteHtml()}
             title: '首頁內容',
             tools: [
               ['blocks', '區塊顯示與排序', '首頁各區顯示、順序、最高高度'],
+              ['nbox', '看板底色／框線', '布告欄底色與框線'],
               ['tags', '管理標籤', '服務分類與篩選標籤'],
               ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
               ['disc', '折扣方案', '試算單可套用的優惠'],
