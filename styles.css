@@ -5717,3 +5717,6 @@ body.is-edit article.le .le-sum > .le-fold { flex: 1 1 0; min-width: 0; }
 .atag-ed { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; }
 .mini-dlg { width: min(420px, 92vw); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); color: var(--ink); }
 .mini-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+
+/* ===== 留言框：只能上下拉，不能左右拉 ===== */
+#app .mf textarea, #mf textarea { resize: vertical !important; width: 100%; max-width: 100%; }
