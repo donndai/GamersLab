@@ -6077,3 +6077,8 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
   .flow.wait::before { transform: none; }
   .flow.play::before, .flow.play li { animation: none; }
 }
+
+/* 區塊內文與下方連結清單的間距 */
+#app .sec ul.slk {
+  margin-top: 28px;
+}
