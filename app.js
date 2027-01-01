@@ -1374,7 +1374,7 @@ ${body}
             q = s.faq || (s.faq = []);
           if (!EDIT && !q.some((x) => x.q.trim())) return '';
           return `<div class="fm-col faqw" id="z-faq"><h2 class="rvh" style="margin-bottom:10px"><span ${E('faqTitle', '常見問題標題')}>${esc(s.faqTitle || (EDIT ? '' : '常見問題'))}</span></h2>${s.faqLead || EDIT ? `<p class="lead" ${E('faqLead', '簡短說明（可留空）')}>${esc(s.faqLead)}</p>` : ''}
- ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><button class="btn sm" data-act="qmv" data-k="${k}" data-d="-1">↑</button><button class="btn sm" data-act="qmv" data-k="${k}" data-d="1">↓</button></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq" name="faq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
+ ${q.map((x, k) => (EDIT ? `<div class="fq" data-qk="${k}" style="padding:12px 0"><div class="row" style="margin-bottom:6px"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><span class="hint" style="margin:0">拖曳調整順序</span></div><div ${E('fq', '問題')} data-k="${k}" style="font-weight:700;margin-bottom:6px">${esc(x.q)}</div><div ${E('fa', '回答')} data-k="${k}" style="color:var(--mut);white-space:pre-line;margin-bottom:8px">${esc(x.a)}</div><button class="btn sm dg" data-act="qdel" data-k="${k}">刪除</button></div>` : x.q.trim() ? `<details class="fq" name="faq"><summary>${esc(x.q)}</summary><div class="fa">${esc(x.a)}</div></details>` : '')).join('')}
  ${EDIT ? '<div style="margin-top:14px"><button class="btn" data-act="qadd">＋ 新增問答</button></div>' : ''}</div>`;
         }
 
@@ -1619,7 +1619,7 @@ ${body}
               return `文字對比 ${crat(r.ink, r.bg).toFixed(1)}:1 主色對比 ${crat(r.acc, r.bg).toFixed(1)}:1${f.fixed ? ' （底色與模式不符，已自動調整）' : ''}`;
             },
             row = (t, k) =>
-              `<div class="trow2 ${t.hidden ? 'off' : ''}" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 進站預設</label><label class="oq"><input type="checkbox" data-th ${t.hidden ? 'checked' : ''} ${def === t.id ? 'disabled' : ''}> 隱藏</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><button type="button" class="btn sm" data-tmv="-1">↑</button><button type="button" class="btn sm" data-tmv="1">↓</button><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
+              `<div class="trow2 ${t.hidden ? 'off' : ''}" data-k="${k}"><div class="tr-h"><input data-tf="name" value="${esc(t.name)}" placeholder="主題名稱"><select data-tf="mode"><option value="dark" ${t.mode === 'dark' ? 'selected' : ''}>深色版本</option><option value="light" ${t.mode === 'light' ? 'selected' : ''}>淺色版本</option></select><label class="oq"><input type="radio" name="deft" value="${esc(t.id)}" ${def === t.id ? 'checked' : ''}> 進站預設</label><label class="oq"><input type="checkbox" data-th ${t.hidden ? 'checked' : ''} ${def === t.id ? 'disabled' : ''}> 隱藏</label></div><div class="tr-c"><label>底色<input type="color" data-tf="bg" value="${esc(t.bg)}"></label><label>主色<input type="color" data-tf="ac" value="${esc(t.ac)}"></label><label>強調色<input type="color" data-tf="cta" value="${esc(t.cta)}"></label></div><div class="tr-r">${rep(t)}</div><div class="tr-b"><button type="button" class="btn sm" data-tprev>預覽</button><span class="gh" draggable="true" data-drag="theme" data-k="${k}" title="拖曳調整順序">⠿</span><button type="button" class="btn sm" data-tdup>複製</button><button type="button" class="btn sm dg" data-tdel>刪除</button></div></div>`,
             draw = (d) => {
               $('#tl', d).innerHTML = w.map(row).join('');
             },
@@ -1713,13 +1713,43 @@ ${body}
               const gone = w.splice(k, 1)[0];
               if (def === gone.id) def = w[0].id;
               draw(d);
-            } else if (t.dataset.tmv !== undefined) {
-              const n = k + +t.dataset.tmv;
-              if (n >= 0 && n < w.length) {
-                [w[k], w[n]] = [w[n], w[k]];
-                draw(d);
-              }
             }
+          });
+          /* 主題列拖曳排序 */
+          let thFrom = null;
+          d.addEventListener('dragstart', (e) => {
+            const h = e.target.closest && e.target.closest('[data-drag=theme]');
+            if (!h) return;
+            const row = h.closest('.trow2');
+            if (!row) return;
+            thFrom = +row.dataset.k;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'theme');
+            row.classList.add('drag');
+          });
+          d.addEventListener('dragover', (e) => {
+            if (thFrom == null) return;
+            const row = e.target.closest && e.target.closest('.trow2');
+            if (!row) return;
+            e.preventDefault();
+            $$('.trow2.over', d).forEach((x) => x.classList.remove('over'));
+            if (+row.dataset.k !== thFrom) row.classList.add('over');
+          });
+          d.addEventListener('drop', (e) => {
+            if (thFrom == null) return;
+            const row = e.target.closest && e.target.closest('.trow2');
+            if (!row) return;
+            e.preventDefault();
+            const f = thFrom, t = +row.dataset.k;
+            thFrom = null;
+            if (f === t || f < 0 || t < 0) return;
+            const [m] = w.splice(f, 1);
+            w.splice(t, 0, m);
+            draw(d);
+          });
+          d.addEventListener('dragend', () => {
+            thFrom = null;
+            $$('.trow2.drag, .trow2.over', d).forEach((x) => x.classList.remove('drag', 'over'));
           });
         }
 
@@ -2418,12 +2448,12 @@ ${body}
           const rows = blockList()
             .map(
               (b) =>
-                `<div class="blk-row" data-blk="${b.k}"><label class="blk-name"><input type="checkbox" ${b.show ? 'checked' : ''}> ${BLOCKS.find(([k]) => k === b.k)[1]}</label><button type="button" class="btn sm" data-mv="-1" aria-label="上移">↑</button><button type="button" class="btn sm" data-mv="1" aria-label="下移">↓</button><label class="blk-h">最高高度 <input type="number" min="0" step="10" value="${b.max || ''}" placeholder="不限"> px</label></div>`,
+                `<div class="blk-row" data-blk="${b.k}"><label class="blk-name"><input type="checkbox" ${b.show ? 'checked' : ''}> ${BLOCKS.find(([k]) => k === b.k)[1]}</label><span class="gh" draggable="true" data-drag="blk" data-k="${b.k}" title="拖曳調整順序">⠿</span><label class="blk-h">最高高度 <input type="number" min="0" step="10" value="${b.max || ''}" placeholder="不限"> px</label></div>`,
             )
             .join('');
           const d = modal(
             '區塊顯示與排序',
-            `<p class="hint">勾選＝顯示。用 ↑↓ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div><div class="fl"><b>手機版上下移動按鈕</b><label><input type="checkbox" name="padShow" ${S.site.padShow ? 'checked' : ''}> 顯示按鈕</label>${fl('按一次移動', `<select name="padMode"><option value="block">下一個區塊</option><option value="px" ${S.site.padMode === 'px' ? 'selected' : ''}>固定距離</option></select>`)}${fl('固定距離（px）', `<input type="number" name="padPx" min="50" step="50" value="${S.site.padPx || 500}">`)}</div>`,
+            `<p class="hint">勾選＝顯示。拖曳 ⠿ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div><div class="fl"><b>手機版上下移動按鈕</b><label><input type="checkbox" name="padShow" ${S.site.padShow ? 'checked' : ''}> 顯示按鈕</label>${fl('按一次移動', `<select name="padMode"><option value="block">下一個區塊</option><option value="px" ${S.site.padMode === 'px' ? 'selected' : ''}>固定距離</option></select>`)}${fl('固定距離（px）', `<input type="number" name="padPx" min="50" step="50" value="${S.site.padPx || 500}">`)}</div>`,
             '儲存',
             (d) => {
               S.site.blocks = $$('.blk-row', d).map((row) => ({
@@ -2438,16 +2468,43 @@ ${body}
               R();
             },
           );
-          $('#blk-rows', d).addEventListener('click', (e) => {
-            const bt = e.target.closest('[data-mv]');
-            if (!bt) return;
-            const row = bt.closest('.blk-row'),
-              up = bt.dataset.mv === '-1',
-              other = up ? row.previousElementSibling : row.nextElementSibling;
-            if (!other) return;
-            if (up) other.before(row);
-            else other.after(row);
-            bt.focus();
+          /* 區塊列拖曳排序（僅改 DOM，按儲存才寫入） */
+          let blkFrom = null;
+          const box = $('#blk-rows', d);
+          box.addEventListener('dragstart', (e) => {
+            const h = e.target.closest && e.target.closest('[data-drag=blk]');
+            if (!h) return;
+            const row = h.closest('.blk-row');
+            if (!row) return;
+            blkFrom = row;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'blk');
+            row.classList.add('drag');
+          });
+          box.addEventListener('dragover', (e) => {
+            if (!blkFrom) return;
+            const row = e.target.closest && e.target.closest('.blk-row');
+            if (!row || row === blkFrom) return;
+            e.preventDefault();
+            $$('.blk-row.over', box).forEach((x) => x.classList.remove('over'));
+            row.classList.add('over');
+          });
+          box.addEventListener('drop', (e) => {
+            if (!blkFrom) return;
+            const row = e.target.closest && e.target.closest('.blk-row');
+            if (!row || row === blkFrom) return;
+            e.preventDefault();
+            const rows = [...box.querySelectorAll('.blk-row')];
+            const fi = rows.indexOf(blkFrom), ti = rows.indexOf(row);
+            if (fi < 0 || ti < 0) return;
+            if (fi < ti) row.after(blkFrom);
+            else row.before(blkFrom);
+            blkFrom = null;
+            $$('.blk-row.drag, .blk-row.over', box).forEach((x) => x.classList.remove('drag', 'over'));
+          });
+          box.addEventListener('dragend', () => {
+            blkFrom = null;
+            $$('.blk-row.drag, .blk-row.over', box).forEach((x) => x.classList.remove('drag', 'over'));
           });
         }
         const phoneMQ = matchMedia('(max-width: 600px)');
@@ -4331,7 +4388,7 @@ function doGet() {
                       ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
   ${mediaEdit(x, 'p' + at, k, x.h)}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="psmv" data-pk="${at}" data-k="${k}" data-d="1" title="下移">↓</button>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
+  <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
                       : '') +
                     `</section>`;
                 })
@@ -4366,7 +4423,6 @@ function doGet() {
 
         function home() {
           const s = S.site,
-            kr = S.site.kraft !== false,
             z = s.zones || {},
             ns = s.noticeSecs || (s.noticeSecs = []),
             at = Math.min(ntab, Math.max(ns.length - 1, 0)),
@@ -4407,7 +4463,7 @@ function doGet() {
             ? cl
                 .map(
                   (l, k) =>
-                    `<div class="link row lrow${lcls(l)}" data-lk="${k}" style="${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><span class="lp">${ic(l.icon)}<span>${esc(l.label || '（未命名）')}</span><span class="lt">${esc(l.page && pageOf(l.page) ? '→ 分頁：' + (pageOf(l.page).title || '未命名') : l.text || l.href || '')}</span></span>${l.page && pageOf(l.page) ? `<button class="btn sm" data-act="lpage" data-k="${k}">編輯分頁</button>` : ''}<button class="btn sm" data-act="lmv" data-k="${k}" data-d="-1" aria-label="往前移">◀</button><button class="btn sm" data-act="lmv" data-k="${k}" data-d="1" aria-label="往後移">▶</button><button class="btn sm pri" data-act="ledit" data-k="${k}">編輯</button></div>`,
+                    `<div class="link row lrow${lcls(l)}" data-lk="${k}" style="${lst(l)}"><span class="gh" draggable="true" title="拖曳調整順序">⠿</span><span class="lp">${ic(l.icon)}<span>${esc(l.label || '（未命名）')}</span><span class="lt">${esc(l.page && pageOf(l.page) ? '→ 分頁：' + (pageOf(l.page).title || '未命名') : l.text || l.href || '')}</span></span>${l.page && pageOf(l.page) ? `<button class="btn sm" data-act="lpage" data-k="${k}">編輯分頁</button>` : ''}<button class="btn sm pri" data-act="ledit" data-k="${k}">編輯</button></div>`,
                 )
                 .join('') +
               (cur
@@ -4454,7 +4510,7 @@ function doGet() {
           return `${banner()}<section class="zone" id="z-top" style="${zs(z.top)}"><div class="wrap"><h1 ${E('title', '網站標題')}>${esc(s.title)}</h1>${s.lead || EDIT ? `<p class="lead" ${E('lead', '點這裡新增說明文字')}>${esc(s.lead)}</p>` : ''}
  ${hero}
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
- ${boardOn ? `<div class="board bdk-${esc(s.boardSkin || 'classic')} ${kr ? 'kraft' : ''} ${kr && !nb.bg ? 'kd' : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><label class="row" style="font-size:13px"><input type="checkbox" data-kraft="1" ${kr ? 'checked' : ''}> 科技漸層質感</label><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
+ ${boardOn ? `<div class="board ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>${EDIT ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="nbox">看板底色／框線</button><span class="hint" style="margin:0">資訊按鈕可設定成「開啟內部分頁」，用來放遊戲履歷等內容；有超連結的按鈕會自動隱藏網址只顯示標題</span></div>` : ''}` : ''}
  ${latestPosts()}
           ${EDIT ? '<p class="hint">編輯模式：直接點文字就能修改；拖曳服務卡片可以調整順序。行動按鈕、標籤、折扣、主題配色與網站設定都收在「系統功能編輯區」（電腦在畫面左側，手機點上方的「⚙ 功能」）。</p>' : ''}
  </div></section><section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
@@ -4662,7 +4718,7 @@ function doGet() {
                 ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文（「- 」開頭會變成項目符號）">${rich(x.body)}</div>
   ${mediaEdit(x, 'i', k, x.h)}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><button class="btn sm" data-act="smv" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="smv" data-k="${k}" data-d="1" title="下移">↓</button>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
+  <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
                 : '') +
               `</section>`;
           };
@@ -4884,7 +4940,7 @@ function doGet() {
           return `<section class="calc" id="calc-sel"><h3>報價試算：選擇方案與加購</h3>${pl.length ? `<div class="og"><div class="ol">方案（可複選）</div>${pl.map((p) => optBtn(i, 'plans', p, (c.plans || {})[p.id] || 0)).join('')}</div>` : ''}${ad.length ? `<div class="og"><div class="ol">加購（可複選）</div>${ad.map((a) => optBtn(i, 'addons', a, (c.addons || {})[a.id] || 0)).join('')}</div>` : ''}${dsc ? `<div class="og"><div class="ol">折扣（符合條件才能使用）</div>${dsc}</div>` : ''}<div class="csub"><span>這項服務已選：<b>${money(sub)}</b></span><button type="button" class="btn sm pri" data-act="cartopen" data-ev="cart-open">查看試算單</button></div></section>`;
         }
         const optRow = (o, k, l) =>
-          `<div class="orow"><div class="orow-main"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱' : '加購名稱'}" aria-label="名稱"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" aria-label="價格"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" aria-label="單位"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價" aria-label="原價（可空）"></div><div class="orow-extra"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）" aria-label="備註"><label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="-1" title="上移">↑</button><button class="btn sm" data-act="olmv" data-l="${l}" data-k="${k}" data-d="1" title="下移">↓</button><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}" title="刪除">✕</button></div></div>`;
+          `<div class="orow"><div class="orow-main"><input data-ol="${l}" data-ok="${k}" data-of="name" value="${esc(o.name)}" placeholder="${l === 'plans' ? '方案名稱' : '加購名稱'}" aria-label="名稱"><input data-ol="${l}" data-ok="${k}" data-of="price" inputmode="numeric" value="${esc(o.price)}" placeholder="價格" aria-label="價格"><input data-ol="${l}" data-ok="${k}" data-of="unit" value="${esc(o.unit)}" placeholder="單位" aria-label="單位"><input data-ol="${l}" data-ok="${k}" data-of="orig" inputmode="numeric" value="${esc(o.orig)}" placeholder="原價" aria-label="原價（可空）"></div><div class="orow-extra"><input data-ol="${l}" data-ok="${k}" data-of="note" value="${esc(o.note)}" placeholder="備註（可空）" aria-label="備註"><label class="oq"><input type="checkbox" data-ol="${l}" data-ok="${k}" data-of="qty" ${o.qty ? 'checked' : ''}> 可選數量</label><span class="gh" draggable="true" data-drag="opt" data-l="${l}" data-k="${k}" title="拖曳調整順序">⠿</span><button class="btn sm dg" data-act="oldel" data-l="${l}" data-k="${k}" title="刪除">✕</button></div></div>`;
         const planEditor = (i) =>
           `<details class="eds dset"><summary>方案與加購（報價試算）${(i.plans || []).length + (i.addons || []).length ? ' · ' + ((i.plans || []).length + (i.addons || []).length) + ' 項' : ''}</summary><div class="plan-ed"><p class="hint">勾選「可選數量」後，訪客可用 −/＋ 調整數量。方案可複選。</p><div class="ol">方案</div>${(i.plans || []).map((o, k) => optRow(o, k, 'plans')).join('')}<button class="btn sm" data-act="oladd" data-l="plans">＋ 新增方案</button><div class="ol" style="margin-top:12px">加購</div>${(i.addons || []).map((o, k) => optRow(o, k, 'addons')).join('')}<button class="btn sm" data-act="oladd" data-l="addons">＋ 新增加購</button></div></details>`;
 
@@ -7471,18 +7527,80 @@ ${inqQuoteHtml()}
           $$('.ntabs .drag,.ntabs .over').forEach((z) => z.classList.remove('drag', 'over'));
         });
 
-        document.addEventListener('change', (e) => {
-          if (e.target.hasAttribute('data-bdskin')) {
-            S.site.boardSkin = e.target.value;
-            touch();
-            R();
-          }
-          if (e.target.dataset.kraft) {
-            S.site.kraft = e.target.checked;
-            touch();
-            R();
-          }
+        /* 通用：區塊／方案／主視覺按鈕等（data-drag） */
+        let xDrag = null;
+        document.addEventListener('dragstart', (e) => {
+          if (!EDIT || !e.target.closest) return;
+          const h = e.target.closest('[data-drag]');
+          if (!h) return;
+          const kind = h.dataset.drag;
+          if (!['sec', 'psec', 'opt', 'hero'].includes(kind)) return;
+          xDrag = {
+            kind,
+            k: +h.dataset.k,
+            pk: h.dataset.pk !== undefined ? +h.dataset.pk : null,
+            l: h.dataset.l || null,
+          };
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', kind + ':' + xDrag.k);
+          const row = h.closest('.sec, .orow, .trow, [data-drag-row]') || h.parentElement;
+          if (row) row.classList.add('drag');
         });
+        document.addEventListener('dragover', (e) => {
+          if (!xDrag) return;
+          const h = e.target.closest && e.target.closest('[data-drag="' + xDrag.kind + '"]');
+          if (!h) return;
+          e.preventDefault();
+          $$('.drag-over').forEach((x) => x.classList.remove('drag-over'));
+          const row = h.closest('.sec, .orow, .trow') || h.parentElement;
+          if (row) row.classList.add('drag-over');
+        });
+        document.addEventListener('drop', (e) => {
+          if (!xDrag) return;
+          const h = e.target.closest && e.target.closest('[data-drag="' + xDrag.kind + '"]');
+          if (!h) return;
+          e.preventDefault();
+          const t = +h.dataset.k;
+          const f = xDrag.k;
+          const kind = xDrag.kind;
+          const pk = xDrag.pk;
+          const l = xDrag.l;
+          xDrag = null;
+          $$('.drag, .drag-over').forEach((x) => x.classList.remove('drag', 'drag-over'));
+          if (f === t) return;
+          let arr = null;
+          if (kind === 'sec') {
+            const it = I();
+            if (!it) return;
+            arr = it.sections;
+          } else if (kind === 'psec') {
+            const p = S.site.pages[pk];
+            if (!p) return;
+            arr = p.sections;
+          } else if (kind === 'opt') {
+            const it = I();
+            if (!it || !l) return;
+            arr = it[l];
+          } else if (kind === 'hero') {
+            arr = S.site.heroBtns;
+          }
+          if (!arr || f < 0 || t < 0 || f >= arr.length || t >= arr.length) return;
+          const [m] = arr.splice(f, 1);
+          arr.splice(t, 0, m);
+          touch();
+          if (kind === 'hero') {
+            const dlg = document.querySelector('dialog[open]');
+            if (dlg && typeof dlg._heroRefresh === 'function') dlg._heroRefresh();
+            else R();
+            return;
+          }
+          R();
+        });
+        document.addEventListener('dragend', () => {
+          xDrag = null;
+          $$('.drag, .drag-over').forEach((x) => x.classList.remove('drag', 'drag-over'));
+        });
+
         document.addEventListener('submit', async (e) => {
           if (e.target.id !== 'mf') return;
           e.preventDefault();
@@ -7652,7 +7770,7 @@ ${inqQuoteHtml()}
             `<div class="sb-bg" data-act="sbtoggle"></div>` +
             `<div class="sb-p"><div class="sb-h"><b>系統功能</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div>` +
             `${pgHtml}${ctxHtml}` +
-              `<div class="sb-sec">布告欄樣式</div><select data-bdskin aria-label="布告欄樣式" style="width:100%">${[['classic', '原本樣式'], ['note', '便利貼'], ['chalk', '黑板'], ['quest', '冒險委託書'], ['pixel', '像素遊戲視窗'], ['line', '雜誌線條']].map(([k, l]) => `<option value="${k}" ${(S.site.boardSkin || 'classic') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` +
+              '' +
               `${toolHtml}</div>`;
           const panel = $('.sb-p', sb);
           if (panel) {
@@ -7850,7 +7968,7 @@ ${inqQuoteHtml()}
               hb
                 .map(
                   (x, k) =>
-                    `<div class="trow" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="按鈕文字" style="flex:1;min-width:120px"><div class="row" style="flex-wrap:wrap;gap:4px"><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="-1" aria-label="往前移" ${k ? '' : 'disabled'}>↑</button><button type="button" class="btn sm" data-act="hmv" data-k="${k}" data-d="1" aria-label="往後移" ${k < hb.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`,
+                    `<div class="trow" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><input data-hbt="${k}" value="${esc(x.text)}" placeholder="按鈕文字" aria-label="按鈕文字" style="flex:1;min-width:120px"><div class="row" style="flex-wrap:wrap;gap:4px"><span class="gh" draggable="true" data-drag="hero" data-k="${k}" title="拖曳調整順序">⠿</span><button type="button" class="btn sm" data-act="hhref" data-k="${k}">${x.inq ? '洽詢表單' : '連結設定'}</button><button type="button" class="btn sm dg" data-act="hdel" data-k="${k}">刪除</button></div></div>`,
                 )
                 .join('') || '<p class="hint">尚未新增行動按鈕。</p>';
           };

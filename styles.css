@@ -2324,6 +2324,11 @@
           padding: 8px 10px;
           max-width: calc(100vw - 16px);
         }
+        /* 展開「更多」時改為 visible，避免 overflow 裁切上浮面板
+           （overflow-x:auto + overflow-y:visible 在瀏覽器會強制 y 也變成 auto） */
+        .dock.dock-open {
+          overflow: visible;
+        }
         .dock > span:first-child {
           display: none;
         }
@@ -5513,7 +5518,7 @@ body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
   position: absolute;
   bottom: calc(100% + 10px);
   right: 0;
-  z-index: 40;
+  z-index: 50;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
@@ -5537,15 +5542,19 @@ body.focus-mode #app .bulk:not(.bulk-on) { opacity: 0.5; }
   }
 }
 @media (max-width: 640px) {
-  .dock {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: visible;
-    align-items: center;
+  .dock.dock-open {
+    overflow: visible;
   }
+  /* 手機改用 fixed，避免被 dock 的 overflow 裁切 */
   .dock-panel {
-    right: 0;
-    left: auto;
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    z-index: 60;
   }
 }
 
@@ -5720,3 +5729,38 @@ body.is-edit article.le .le-sum > .le-fold { flex: 1 1 0; min-width: 0; }
 
 /* ===== 留言框：只能上下拉，不能左右拉 ===== */
 #app .mf textarea, #mf textarea { resize: vertical !important; width: 100%; max-width: 100%; }
+
+/* ===== 拖曳排序把手與目標 ===== */
+.gh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  cursor: grab;
+  user-select: none;
+  color: var(--mut);
+  font-size: 16px;
+  line-height: 1;
+  touch-action: none;
+}
+.gh:active { cursor: grabbing; color: var(--ac); }
+.sec.drag,
+.orow.drag,
+.trow.drag,
+.trow2.drag,
+.blk-row.drag,
+.fq.drag,
+.link.drag {
+  opacity: 0.4;
+}
+.sec.drag-over,
+.orow.drag-over,
+.trow.drag-over,
+.trow2.over,
+.blk-row.over,
+.fq.over,
+.link.over {
+  outline: 2px dashed var(--cta);
+  outline-offset: 2px;
+}
