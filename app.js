@@ -1793,55 +1793,56 @@ ${body}
             .join('');
 
         /* 行首語法：「- 」項目符號、「> 」引用、「! 」框線標註 */
-        function rich(t) {
-          let h = '',
-            open = '';
-          const close = () => {
-            h += open === 'ul' ? '</ul>' : open === 'q' ? '</blockquote>' : open === 'box' ? '</div>' : '';
-            open = '';
-          };
-          const group = (type, tag) => {
-            if (open === type) return;
-            close();
-            h += tag;
-            open = type;
-          };
-          const bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-          const line = (x, c = '') => `<p class="tl${c}">${x.trim() ? bold(x) : '<br>'}</p>`;
-          for (const l of String(t || '').split('\n')) {
-            let m;
-            if (/^\s*---\s*$/.test(l) || /^\s*\*\*\*\s*$/.test(l)) {
-              close();
-              h += '<hr class="thr">';
-            } else if ((m = /^\s*[-•]\s+(.*)/.exec(l))) {
-              group('ul', '<ul>');
-              h += `<li>${bold(m[1])}</li>`;
-            } else if ((m = /^>\s?(.*)/.exec(l))) {
-              group('q', '<blockquote class="tq">');
-              h += line(m[1]);
-            } else if ((m = /^!\s(.*)/.exec(l))) {
-              group('box', '<div class="tbox">');
-              h += line(m[1]);
-            } else if ((m = /^###\s+(.*)/.exec(l))) {
-              close();
-              h += `<h4 class="tl th3">${bold(m[1])}</h4>`;
-            } else if ((m = /^##\s+(.*)/.exec(l))) {
-              close();
-              h += `<h3 class="tl th2">${bold(m[1])}</h3>`;
-            } else if ((m = /^#\s+(.*)/.exec(l))) {
-              close();
-              h += line(m[1], ' th');
-            } else {
-              close();
-              h += line(l);
-            }
-          }
-          close();
-          /* 全部都是空白就當作沒有內容 */
-          return String(t || '').trim() ? h : '';
-        }
+      /* ---------- 所有內文文字框共用：樣式語法與欄位（要加功能只改這裡） ---------- */
+  /* 一行的開頭依序是：引用或框線、項目符號、標題，三者可以疊加 */
+  const LINE_RE = /^(>\s?|!\s)?(\s*[-•]\s+)?(#{1,3}\s+)?(.*)$/;
+  const textBox = (attrs, value, ph) =>
+    `<div class="bk-fmt-slot" data-fmt-host></div><textarea class="tx" ${attrs} rows="5" placeholder="${esc(ph)}" aria-label="${esc(ph)}">\n${esc(value || '')}</textarea>`;
 
-        function readImg(file, max) {
+  function rich(t) {
+    let h = '',
+      wrap = '',
+      list = false;
+    const endList = () => {
+      if (list) h += '</ul>';
+      list = false;
+    };
+    const setWrap = (w) => {
+      if (wrap === w) return;
+      endList();
+      h += wrap === '>' ? '</blockquote>' : wrap === '!' ? '</div>' : '';
+      h += w === '>' ? '<blockquote class="tq">' : w === '!' ? '<div class="tbox">' : '';
+      wrap = w;
+    };
+    const bold = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    for (const l of String(t || '').split('\n')) {
+      if (/^\s*(---|\*\*\*)\s*$/.test(l)) {
+        setWrap('');
+        endList();
+        h += '<hr class="thr">';
+        continue;
+      }
+      const [, q = '', li = '', head = '', body] = LINE_RE.exec(l.replace(/\r$/, ''));
+      const level = head.trim().length;
+      const cls = level ? ['', ' th', ' th2', ' th3'][level] : '';
+      setWrap(q.trim());
+      if (li) {
+        if (!list) h += '<ul>';
+        list = true;
+        h += `<li${cls ? ` class="tl${cls}"` : ''}>${bold(body)}</li>`;
+        continue;
+      }
+      endList();
+      const tag = level === 2 ? 'h3' : level === 3 ? 'h4' : 'p';
+      h += `<${tag} class="tl${cls}">${body.trim() ? bold(body) : '<br>'}</${tag}>`;
+    }
+    setWrap('');
+    endList();
+    /* 全部都是空白就當作沒有內容 */
+    return String(t || '').trim() ? h : '';
+  }
+
+  function readImg(file, max) {
           return new Promise((res, rej) => {
             const fr = new FileReader();
             fr.onerror = rej;
@@ -2966,7 +2967,7 @@ ${body}
         const stripMarks = (t) => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#\s/gm, '');
         const plainTxt0 = (b) =>
           String(b || '')
-            .replace(/^(?:\s*[-*]|!)\s+/gm, '')
+            .replace(/^(?:>\s?|!\s+|\s*[-*•]\s+)+/gm, '')
             .replace(/[#>*_`]/g, '')
             .replace(/\s+/g, ' ')
             .trim();
@@ -3061,7 +3062,7 @@ ${body}
                       `<div class="le-meta-ed"><input type="date" data-led="date" data-pk="${at}" data-k="${k}" value="${esc(e.date)}" aria-label="日期"><select data-led="cat" data-pk="${at}" data-k="${k}" aria-label="分類"><option value="">未分類</option>${cats.map((c) => `<option value="${esc(c.id)}" ${e.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><button type="button" class="btn sm" data-act="levis" data-pk="${at}" data-k="${k}" aria-pressed="${!!e.hidden}">${e.hidden ? '隱藏中' : '公開'}</button><span class="hint le-wc">${wc(plainTxt(txtOf(e)))}</span></div>` +
                       atagEdit(e, at, k) +
           `<h3 ${E('let', '文章標題')} data-pk="${at}" data-k="${k}">${esc(e.title)}</h3>` +
-                      `<div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="leb" data-pk="${at}" data-k="${k}" data-ph="文章內容">${rich(e.body)}</div>` +
+                      `${textBox(`data-ed="leb" data-pk="${at}" data-k="${k}"`, e.body, '文章內容')}` +
                       `${blocksEdit(e, at, k)}` +
                       `<div class="stool"><span class="le-save" title="修改會先存在本機；上傳後訪客才看得到">${DIRTY ? (LAST_TOUCH ? `本機已存 ${fmtClock(LAST_TOUCH)} · 尚未上傳` : '有修改尚未存檔') : '已與雲端一致'}</span><button type="button" class="btn sm" data-act="leprev" data-id="${esc(e.id)}">訪客預覽</button>${articleImgs(e).length ? `<button type="button" class="btn sm" data-act="thpick" data-pk="${at}" data-k="${k}">縮圖</button>` : ''}<button class="btn sm dg" data-act="ledel" data-pk="${at}" data-k="${k}">刪除</button></div>` +
                       `${artFoot(e, at, k)}` +
@@ -3506,7 +3507,7 @@ ${body}
               const at = `data-dr="${esc(d.id)}"`,
                 open = leOpen === d.id || leOpen === 'draft:' + d.id;
               if (!d.blocks) d.blocks = [];
-              return `<article class="le le-draft ${open ? 'open' : ''}" data-dr="${esc(d.id)}"><div class="le-sum"><button type="button" class="le-fold" data-act="lefold" data-id="draft:${esc(d.id)}" aria-expanded="${open}"><b>${esc(d.title || '（未命名草稿）')}</b><small>草稿${d.s && d.s === d.t ? ' · 已同步' : ' · 未同步'}</small></button></div>${open ? `<div class="le-ed"><p class="hint">草稿只存在本機與私人同步，發布後才會進公開網站。</p><div class="le-meta-ed"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期"><select ${at} data-f="cat" aria-label="草稿分類"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><span class="hint le-wc">${wc(txtOf(d))}</span></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%"><textarea ${at} data-f="body" rows="6" placeholder="文章開頭（可再加文字框／圖片框）" aria-label="草稿內容" style="width:100%;margin-top:8px">${esc(d.body)}</textarea>${blocksEdit(d, 'd', d.id)}<div class="stool"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></div>` : ''}</article>`;
+              return `<article class="le le-draft ${open ? 'open' : ''}" data-dr="${esc(d.id)}"><div class="le-sum"><button type="button" class="le-fold" data-act="lefold" data-id="draft:${esc(d.id)}" aria-expanded="${open}"><b>${esc(d.title || '（未命名草稿）')}</b><small>草稿${d.s && d.s === d.t ? ' · 已同步' : ' · 未同步'}</small></button></div>${open ? `<div class="le-ed"><p class="hint">草稿只存在本機與私人同步，發布後才會進公開網站。</p><div class="le-meta-ed"><input type="date" ${at} data-f="date" value="${esc(d.date)}" aria-label="草稿日期"><select ${at} data-f="cat" aria-label="草稿分類"><option value="">未分類</option>${(p.cats || []).map((c) => `<option value="${esc(c.id)}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name || '未命名')}</option>`).join('')}</select><span class="hint le-wc">${wc(txtOf(d))}</span></div><input type="text" ${at} data-f="title" value="${esc(d.title)}" placeholder="文章標題" aria-label="草稿標題" style="width:100%">${textBox(`${at} data-f="body"`, d.body, '文章開頭（可再加文字框／圖片框）')}${blocksEdit(d, 'd', d.id)}<div class="stool"><button type="button" class="btn sm pri" data-act="drpub" ${at}>發布</button><button type="button" class="btn sm dg" data-act="drdel" ${at}>刪除草稿</button></div></div>` : ''}</article>`;
             })
             .join('');
         }
@@ -3557,7 +3558,7 @@ ${body}
         const wc = (txt) => `<span class="wc">${countWords(txt)} 字</span>`;
         document.addEventListener('input', (e) => {
           const t = e.target,
-            bk = t.matches && t.matches('textarea[data-bk]'),
+            bk = t.matches && t.matches('textarea.tx'),
             ed = t.closest && t.closest('[data-ed="leb"]'),
             box = ((ed || bk) && t.closest('.le')) || (t.matches && t.matches('textarea[data-dr]') && t.closest('.le'));
           const out = box && box.querySelector('.wc');
@@ -3843,8 +3844,7 @@ ${body}
                   body = '<hr class="thr" aria-hidden="true">';
                 } else {
                   body =
-                    `<div class="bk-fmt-slot" data-fmt-host></div>` +
-                    `<textarea data-bk="${n}" ${at2} rows="5" placeholder="${esc(ph)}" aria-label="段落文字">${esc(b.text || '')}</textarea>`;
+                    textBox(`data-bk="${n}" ${at2}`, b.text, ph);
                 }
                 return `<div class="bk" data-n="${n}" ${at2} ${b.t === 'media' ? `data-mown="${mown}" data-mk="${n}"` : ''}><div class="bk-bar"><span class="bk-grab" draggable="true" title="拖曳排序">⠿</span><small>${lab(b)}</small><button type="button" class="btn sm" data-act="bkup" ${at2} data-n="${n}" aria-label="往上移" ${n ? '' : 'disabled'}>▲</button><button type="button" class="btn sm" data-act="bkdown" ${at2} data-n="${n}" aria-label="往下移" ${n < (e.blocks || []).length - 1 ? '' : 'disabled'}>▼</button><button type="button" class="btn sm dg" data-act="bkdel" ${at2} data-n="${n}">刪除</button></div>${body}</div>`;
               })
@@ -4006,31 +4006,15 @@ ${body}
           .map(([m, label, d]) => `<button type="button" data-mark="${m}" aria-label="${label}" data-tip="${label}">${ico(d)}</button>`)
           .join('');
         /* 目前反白範圍（以純文字的字元位置表示） */
-        const selRange = (el) => {
-          if (el.tagName === 'TEXTAREA') return [el.selectionStart, el.selectionEnd];
-          const sel = getSelection();
-          if (!sel.rangeCount || !el.contains(sel.anchorNode)) return [0, 0];
-          const r = sel.getRangeAt(0);
-          const at = (node, off) => {
-            const rg = document.createRange();
-            rg.selectNodeContents(el);
-            rg.setEnd(node, off);
-            const f = rg.cloneContents();
-            f.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
-            return f.textContent.length;
-          };
-          return [at(r.startContainer, r.startOffset), at(r.endContainer, r.endOffset)];
-        };
-          let box = null,
+        const selRange = (el) => [el.selectionStart, el.selectionEnd];
+    let box = null,
             line = 0;
           const isBox = (el) =>
             EDIT &&
             el &&
             el.matches &&
-            el.matches(
-              '.raw, textarea[data-bk], textarea[data-dr][data-f="body"], textarea[data-f="body"], .ed.nbd, [contenteditable="true"].nbd, [data-ed="leb"], [data-ed="sb"], [data-ed="nb"]',
-            );
-          const textOf = (el) => (el.tagName === 'TEXTAREA' ? el.value : el.innerText);
+            el.matches('textarea.tx');
+          const textOf = (el) => el.value;
           /* 工具列固定在文字框上方（欄位內），不再用懸浮面板 */
           function place(el, n) {
             box = el;
@@ -4053,24 +4037,8 @@ ${body}
             bar.style.top = '';
             bar.classList.add('linebar-inline');
           }
-          const caretLine = (el) => {
-            if (el.tagName === 'TEXTAREA') return el.value.slice(0, el.selectionStart).split('\n').length - 1;
-            const sel = getSelection();
-            if (!sel.rangeCount || !el.contains(sel.anchorNode)) return 0;
-            const rg = document.createRange();
-            rg.selectNodeContents(el);
-            rg.setEnd(sel.anchorNode, sel.anchorOffset);
-            const frag = rg.cloneContents();
-            let t = '';
-            const walk = (node) => {
-              if (node.nodeType === 3) t += node.nodeValue;
-              else if (node.nodeName === 'BR') t += '\n';
-              else node.childNodes.forEach(walk);
-            };
-            walk(frag);
-            return t.split('\n').length - 1;
-          };
-          const follow = () => {
+          const caretLine = (el) => el.value.slice(0, el.selectionStart).split('\n').length - 1;
+    const follow = () => {
             const el = document.activeElement;
             if (isBox(el)) place(el, caretLine(el));
             else bar.hidden = true;
@@ -4087,50 +4055,39 @@ ${body}
           bar.addEventListener('click', (e) => {
             const b = e.target.closest('button[data-mark]');
             if (!b || !box || !box.isConnected) return;
-            const rows = textOf(box).replace(/\n$/, box.tagName === 'TEXTAREA' ? '\n' : '').split('\n'),
-              old = rows[line] || '',
-              mark = b.dataset.mark,
-              bare = old.replace(/^(\s*[-•]\s+|>\s?|!\s|#{1,3}\s)/, '');
-          let text, pos;
-          const full = rows.join('\n'),
-            [from, to] = selRange(box),
-            picked = full.slice(from, to);
-          if (mark === '**' && picked.trim() && !picked.includes('\n')) {
-            /* 有反白：只加粗選取的字；已加粗就取消 */
-            const has = full.slice(from - 2, from) === '**' && full.slice(to, to + 2) === '**';
-            text = has ? full.slice(0, from - 2) + picked + full.slice(to + 2) : full.slice(0, from) + '**' + picked + '**' + full.slice(to);
-            pos = has ? to - 2 : to + 4;
-          } else {
-            if (mark === '**') {
-              /* 沒有反白：整行加粗／取消 */
-              const head = old.slice(0, old.length - bare.length),
-                m = /^\*\*(.*)\*\*$/.exec(bare);
-              if (!bare.trim()) return toast('這一行還沒有文字');
-              rows[line] = head + (m ? m[1] : `**${bare.replace(/\*\*/g, '')}**`);
-            } else rows[line] = old.startsWith(mark) ? bare : mark + bare;
-            text = rows.join('\n');
-            pos = rows.slice(0, line + 1).join('\n').length;
-          }
-            box.focus();
-            if (box.tagName === 'TEXTAREA') {
-              box.value = text;
-              box.setSelectionRange(pos, pos);
-            } else {
-              box.innerText = text;
-              /* 游標放回這一行的結尾 */
-              let left = pos;
-              const walker = document.createTreeWalker(box, NodeFilter.SHOW_ALL);
-              while (walker.nextNode()) {
-                const node = walker.currentNode,
-                  len = node.nodeType === 3 ? node.nodeValue.length : node.nodeName === 'BR' ? 1 : 0;
-                if (node.nodeType === 3 && left <= len) {
-                  getSelection().collapse(node, left);
-                  break;
-                }
-                left -= len;
-              }
-            }
-            box.dispatchEvent(new Event('input', { bubbles: true }));
+            const rows = box.value.split('\n'),
+        old = rows[line] || '',
+        mark = b.dataset.mark;
+      let [, q = '', li = '', head = '', bare] = LINE_RE.exec(old);
+      let text, pos;
+      const full = box.value,
+        lineAt = rows.slice(0, line).join('\n').length + (line ? 1 : 0);
+      let [from, to] = selRange(box);
+      /* 反白到行首符號時，只加粗文字本身 */
+      if (from >= lineAt && from < lineAt + q.length + li.length + head.length) from = lineAt + q.length + li.length + head.length;
+      const picked = full.slice(from, to);
+      if (mark === '**' && picked.trim() && !picked.includes('\n')) {
+        /* 有反白：只加粗選取的字；已加粗就取消 */
+        const has = full.slice(from - 2, from) === '**' && full.slice(to, to + 2) === '**';
+        text = has ? full.slice(0, from - 2) + picked + full.slice(to + 2) : full.slice(0, from) + '**' + picked + '**' + full.slice(to);
+        pos = has ? to - 2 : to + 4;
+      } else {
+        if (mark === '**') {
+          /* 沒有反白：整行加粗／取消 */
+          const m = /^\*\*(.*)\*\*$/.exec(bare);
+          if (!bare.trim()) return toast('這一行還沒有文字');
+          bare = m ? m[1] : `**${bare.replace(/\*\*/g, '')}**`;
+        } else if (mark === '- ') li = li ? '' : mark;
+        else if (mark === '> ' || mark === '! ') q = q.trim() === mark.trim() ? '' : mark;
+        else head = head === mark ? '' : mark;
+        rows[line] = q + li + head + bare;
+        text = rows.join('\n');
+        pos = rows.slice(0, line + 1).join('\n').length;
+      }
+      box.focus();
+      box.value = text;
+      box.setSelectionRange(pos, pos);
+      box.dispatchEvent(new Event('input', { bubbles: true }));
             place(box, line);
           });
         })();
@@ -4386,7 +4343,7 @@ function doGet() {
                   return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}">` +
                     `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
                     (open
-                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="psb" data-pk="${at}" data-k="${k}" data-ph="區塊內文">${rich(x.body)}</div>
+                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="psb" data-pk="${at}" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'p' + at, k, x.h)}
   ${(x.links || []).map((l, m) => `<div class="row" style="margin-top:6px"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
@@ -4500,7 +4457,7 @@ function doGet() {
           const boardContent = !cur
             ? ''
             : EDIT
-                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="nb" data-k="${at}" data-ph="內文">${rich(cur.body)}</div>${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
+                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div>${textBox(`data-ed="nb" data-k="${at}"`, cur.body, '內文')}${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
                 : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}${mediaView(cur, cur.h || cur.tab)}</div>`;
 
           const body =
@@ -4716,7 +4673,7 @@ function doGet() {
             return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
               `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
               (open
-                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3><div class="ed nbd" contenteditable="true" spellcheck="false" data-ed="sb" data-k="${k}" data-ph="區塊內文">${rich(x.body)}</div>
+                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="sb" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'i', k, x.h)}
   ${x.links.map((l, m) => `<div class="row" style="margin-top:6px"><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
   <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
@@ -4733,7 +4690,7 @@ function doGet() {
  <p class="hint">直接點文字就能修改；點內文會顯示原始文字（「- 」開頭為項目符號），點到外面就會看到排版結果。</p>
  <div class="props"><div><span>標籤</span><div>${S.tags.length ? `<div class="pick" style="margin-bottom:6px">${S.tags.map((t) => `<label><input type="checkbox" data-tag="${t.id}" ${i.tags.includes(t.id) ? 'checked' : ''}><span class="tag" style="margin:0">${esc(t.name)}</span></label>`).join('')}</div>` : ''}<button class="btn sm" data-act="tags">管理標籤</button></div></div>
  <div><span>服務類型</span><span ${E('is', '例如：語音諮詢')}>${esc(i.sub)}</span></div>
- <div><span>方案介紹</span><div ${E('ii', '點這裡輸入方案介紹')}>${rich(i.intro)}</div></div>
+ <div><span>方案介紹</span>${EDIT ? textBox('data-ed="ii"', i.intro, '點這裡輸入方案介紹') : `<div>${rich(i.intro)}</div>`}</div>
  <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
  <div><span>價格</span><span ${E('ip', '留空＝自動顯示方案最低價')}>${esc(i.price)}</span></div></div>
  ${i.cover ? `<img src="${esc(i.cover)}" alt="${esc(i.title)}" loading="lazy" decoding="async" style="width:100%;border-radius:var(--r);margin-bottom:20px">` : ''}
@@ -7057,7 +7014,7 @@ ${inqQuoteHtml()}
               if (el) el.scrollIntoView({ block: 'start' });
             }
           }
-          else if (/^bk(up|down|del|text|img|hr|fmt)$/.test(a)) {
+          else if (/^bk(up|down|del|text|img|hr)$/.test(a)) {
             const en = entryAt(b),
               n = +b.dataset.n;
             if (!en) return;
@@ -7078,56 +7035,9 @@ ${inqQuoteHtml()}
             } else if (a === 'bkhr') {
               list.push({ t: 'hr' });
               done();
-            } else if (a === 'bkfmt') {
-              const box = b.closest('.bk'),
-                ta = box && box.querySelector('textarea[data-bk]');
-              if (!ta) return;
-              const fmt = b.dataset.fmt || '',
-                start = ta.selectionStart || 0,
-                end = ta.selectionEnd || 0,
-                val = ta.value,
-                sel = val.slice(start, end),
-                lineStart = val.lastIndexOf('\n', start - 1) + 1,
-                lineEndIdx = val.indexOf('\n', end),
-                lineEnd = lineEndIdx < 0 ? val.length : lineEndIdx,
-                line = val.slice(lineStart, lineEnd);
-              let insert = '',
-                newStart = start,
-                newEnd = end;
-              const wrapLine = (prefix) => {
-                const cleaned = line.replace(/^\s{0,3}(#{1,3}\s|>\s|!\s|[-•]\s)/, '');
-                insert = prefix + cleaned;
-                return [lineStart, lineEnd];
-              };
-              if (fmt === 'h1') {
-                const [a0, a1] = wrapLine('# ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'h2') {
-                const [a0, a1] = wrapLine('## ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'h3') {
-                const [a0, a1] = wrapLine('### ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'ul') {
-                const [a0, a1] = wrapLine('- ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'q') {
-                const [a0, a1] = wrapLine('> ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'box') {
-                const [a0, a1] = wrapLine('! ');
-                ta.setRangeText(insert, a0, a1, 'end');
-              } else if (fmt === 'hr') {
-                ta.setRangeText((start > 0 && val[start - 1] !== '\n' ? '\n' : '') + '---\n', start, end, 'end');
-              } else if (fmt === 'b') {
-                const piece = sel || '粗體文字';
-                ta.setRangeText('**' + piece + '**', start, end, 'end');
-              }
-              ta.dispatchEvent(new Event('input', { bubbles: true }));
-              ta.focus();
             }
-          }
-          else if (a === 'drpub' || a === 'drdel') {
+      }
+      else if (a === 'drpub' || a === 'drdel') {
             const list = draftsAll(),
               d = list.find((x) => x.id === b.dataset.dr),
               pg = d && pageOf(d.page);
@@ -7257,45 +7167,12 @@ ${inqQuoteHtml()}
           tm = setTimeout(touch, 500);
         };
         const edEl = (e) => (EDIT && e.target.closest ? e.target.closest('[data-ed]') : null);
-        const RAW = {
-          nb: (el) => S.site.noticeSecs[+el.dataset.k].body,
-          psb: (el) => S.site.pages[+el.dataset.pk].sections[+el.dataset.k].body,
-          leb: (el) => S.site.pages[+el.dataset.pk].entries[+el.dataset.k].body,
-          ii: () => I().intro,
-          sb: (el) => I().sections[+el.dataset.k].body,
-        };
-        document.addEventListener('focusin', (e) => {
-          const el = edEl(e),
-            g = el && RAW[el.dataset.ed];
-          if (g && !el.classList.contains('raw')) {
-            el.classList.add('raw');
-            try {
-              el.contentEditable = 'plaintext-only';
-            } catch (err) {} /* 舊瀏覽器維持原本模式 */
-            el.textContent = g(el);
-            const r = document.createRange();
-            r.selectNodeContents(el);
-            r.collapse(false);
-            const sel = getSelection();
-            sel.removeAllRanges();
-            sel.addRange(r);
-          }
-        });
-        document.addEventListener('focusout', (e) => {
-          const el = edEl(e),
-            g = el && RAW[el.dataset.ed];
-          if (g) {
-            el.classList.remove('raw');
-            el.contentEditable = 'true';
-            el.innerHTML = rich(g(el));
-          }
-        });
         document.addEventListener('input', (e) => {
           const el = edEl(e);
           if (!el) return;
           const k = el.dataset.ed,
             v = ['nb', 'psb', 'leb', 'rt', 'gd', 'lead', 'fa', 'faqLead', 'f_info', 'msgLead', 'ii', 'sb'].includes(k)
-              ? el.innerText.replace(/\n+$/, '')
+              ? (el.value ?? el.innerText).replace(/\n+$/, '')
               : el.textContent,
             st = S.site;
           if (k === 'll') LK()[+el.dataset.k].label = v;
@@ -7341,7 +7218,7 @@ ${inqQuoteHtml()}
         });
         document.addEventListener('paste', (e) => {
           const el = edEl(e);
-          if (el) {
+          if (el && el.tagName !== 'TEXTAREA') {
             e.preventDefault();
             document.execCommand(
               'insertText',

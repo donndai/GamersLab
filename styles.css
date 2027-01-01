@@ -5811,8 +5811,8 @@ body.is-edit #app article.le .bk {
   padding: 6px 0;
   margin: 10px 0;
 }
-body.is-edit #app article.le .bk textarea[data-bk],
-body.is-edit #app article.le textarea[data-f="body"] {
+body.is-edit #app article.le textarea.tx,
+body.is-edit #app article.le textarea.tx {
   width: 100%;
   border: 0;
   border-radius: 0;
@@ -5827,12 +5827,12 @@ body.is-edit #app article.le textarea[data-f="body"] {
   resize: vertical;
   min-height: 4.5em;
 }
-body.is-edit #app article.le .bk textarea[data-bk]:hover,
-body.is-edit #app article.le textarea[data-f="body"]:hover {
+body.is-edit #app article.le textarea.tx:hover,
+body.is-edit #app article.le textarea.tx:hover {
   outline-color: var(--mut);
 }
-body.is-edit #app article.le .bk textarea[data-bk]:focus,
-body.is-edit #app article.le textarea[data-f="body"]:focus {
+body.is-edit #app article.le textarea.tx:focus,
+body.is-edit #app article.le textarea.tx:focus {
   outline: 2px solid var(--ac);
   background: color-mix(in srgb, var(--ac) 6%, transparent);
   box-shadow: none;
@@ -5892,4 +5892,43 @@ body.is-edit #app article.le.open {
 }
 body.is-edit #app article.le.open .le-ed {
   background: transparent;
+}
+
+/* ---------- 內文文字框（所有頁面共用） ---------- */
+body.is-edit #app textarea.tx {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  field-sizing: content;
+  min-height: 6em;
+  resize: vertical;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.7;
+}
+body.is-edit #app textarea.tx:focus {
+  outline: 2px solid var(--ac);
+  outline-offset: 4px;
+}
+/* 工具列按鈕不加底色 */
+body.is-edit #linebar.linebar-inline button,
+body.is-edit #linebar.linebar-inline button:hover {
+  border: 0;
+  background: transparent;
+}
+body.is-edit #linebar.linebar-inline button:hover {
+  color: var(--ac);
+}
+/* 文章專欄編輯區不要框線 */
+body.is-edit #app .detail:has(.lg-head) :is(article.le, .le-fold, .bulk, .bk, .dz, .ed, input, select, textarea, .lg-tab) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body.is-edit #app .detail:has(.lg-head) .ed:not(:focus) {
+  outline-color: transparent !important;
 }
