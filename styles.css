@@ -6082,3 +6082,9 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
 #app .sec ul.slk {
   margin-top: 28px;
 }
+
+/* 區塊連結列的拖曳排序：與其他拖曳效果一致 */
+.lkrow.drag { opacity: 0.4; }
+.lkrow.drag-over { outline: 2px dashed var(--ac); outline-offset: 2px; }
+.lkrow .gh { flex: none; }
+.lkrow input { min-width: 0; }
