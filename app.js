@@ -1799,7 +1799,7 @@ ${body}
   /* 超連結寫法：[文字](網址)；網址允許一層成對的括號 */
   const LINK_RE = /\[([^\[\]\n]+)\]\(((?:https?:\/\/|mailto:|#)(?:[^\s()]|\([^\s()]*\))*)\)/g;
   const textBox = (attrs, value, ph) =>
-    `<div class="bk-fmt-slot" data-fmt-host></div><textarea class="tx" ${attrs} rows="5" placeholder="${esc(ph)}" aria-label="${esc(ph)}">\n${esc(value || '')}</textarea>`;
+    `<textarea class="tx" ${attrs} rows="5" placeholder="${esc(ph)}" aria-label="${esc(ph)}">\n${esc(value || '')}</textarea>`;
 
   function rich(t) {
     let h = '',
@@ -2551,29 +2551,79 @@ ${body}
       return name;
     }
     function tagDlg() {
-      miniDlg(
-        '文章標籤管理',
-        () =>
-          artTags().map((t, n) => `<div class="mini-row"><span>${esc(t)}</span><button type="button" class="btn sm dg" data-del="${n}">刪除</button></div>`).join('') +
-          `<div class="mini-row"><input aria-label="新標籤名稱" placeholder="新標籤名稱"><button type="button" class="btn sm" data-add>新增</button></div>`,
-        (d, draw) => {
-          d.querySelector('[data-add]').onclick = () => {
-            if (!addArtTag(d.querySelector('input').value)) return;
-            touch();
-            draw();
-          };
-          d.querySelectorAll('[data-del]').forEach((b) => {
-            b.onclick = () => {
-              const [t] = artTags().splice(+b.dataset.del, 1);
-              allEntries().forEach((e) => e.atags && (e.atags = e.atags.filter((x) => x !== t)));
-              touch();
-              draw();
+        const logs = () => S.site.pages.filter((p) => p.kind === 'log'),
+          del = (attr) => `<button type="button" class="btn sm dg" ${attr}>刪除</button>`;
+        miniDlg(
+          '分類與標籤管理',
+          () =>
+            logs()
+              .map(
+                (p) =>
+                  `<h4>分類${logs().length > 1 ? '｜' + esc(p.title || '專欄') : ''}</h4>` +
+                  (p.cats || [])
+                    .map((c, m) => {
+                      const at = `data-pg="${esc(p.id)}" data-m="${m}"`;
+                      return `<div class="mini-row"><input data-cname ${at} value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><span><button type="button" class="btn sm" data-cmv="-1" ${at} aria-label="往前">‹</button><button type="button" class="btn sm" data-cmv="1" ${at} aria-label="往後">›</button>${del(`data-cdel ${at}`)}</span></div>`;
+                    })
+                    .join('') +
+                  `<div class="mini-row"><button type="button" class="btn sm" data-cadd data-pg="${esc(p.id)}">＋ 新增分類</button></div>`,
+              )
+              .join('') +
+            '<h4>標籤</h4>' +
+            artTags().map((t, n) => `<div class="mini-row"><span class="tag">${esc(t)}</span>${del(`data-del="${n}"`)}</div>`).join('') +
+            `<div class="mini-row"><input data-newtag aria-label="新標籤名稱" placeholder="新標籤名稱"><button type="button" class="btn sm" data-add>新增</button></div>`,
+          (d, draw) => {
+            const pg = (el) => {
+                const p = pageOf(el.dataset.pg);
+                p.cats = p.cats || [];
+                return p;
+              },
+              saved = () => {
+                touch();
+                draw();
+              };
+            d.querySelectorAll('[data-cname]').forEach((el) => {
+              el.oninput = () => {
+                pg(el).cats[+el.dataset.m].name = el.value;
+                touch();
+              };
+            });
+            d.querySelectorAll('[data-cadd]').forEach((b) => {
+              b.onclick = () => {
+                pg(b).cats.push({ id: uid(), name: '' });
+                saved();
+              };
+            });
+            d.querySelectorAll('[data-cmv]').forEach((b) => {
+              b.onclick = () => {
+                if (mvList(pg(b).cats, +b.dataset.m, +b.dataset.cmv)) saved();
+              };
+            });
+            d.querySelectorAll('[data-cdel]').forEach((b) => {
+              b.onclick = () => {
+                const p = pg(b),
+                  c = p.cats[+b.dataset.m];
+                if (!confirm(`確定刪除分類「${c.name || '未命名'}」？這個分類的文章會變成「未分類」。`)) return;
+                (p.entries || []).forEach((e) => e.cat === c.id && (e.cat = ''));
+                p.cats.splice(+b.dataset.m, 1);
+                if (LOGS[p.id] && LOGS[p.id].cat === c.id) LOGS[p.id].cat = '';
+                saved();
+              };
+            });
+            d.querySelector('[data-add]').onclick = () => {
+              if (addArtTag(d.querySelector('[data-newtag]').value)) saved();
             };
-          });
-        },
-      );
-    }
-    function spaceDlg() {
+            d.querySelectorAll('[data-del]').forEach((b) => {
+              b.onclick = () => {
+                const [t] = artTags().splice(+b.dataset.del, 1);
+                allEntries().forEach((e) => e.atags && (e.atags = e.atags.filter((x) => x !== t)));
+                saved();
+              };
+            });
+          },
+        );
+      }
+      function spaceDlg() {
       const row = (k, label, def) => `<label class="mini-row"><span>${label}（<output>${S.site[k] ?? def}</output> px）</span><input type="range" min="0" max="80" data-k="${k}" value="${S.site[k] ?? def}"></label>`;
       miniDlg(
         '一般分頁間距',
@@ -2588,7 +2638,7 @@ ${body}
           }),
       );
     }
-    const atagChips = (e) => (e.atags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const atagChips = (e) => (e.atags || []).map((t) => `<button type="button" class="tag tag-go" data-act="logtag" data-t="${esc(t)}" title="看所有「${esc(t)}」文章">${esc(t)}</button>`).join('');
     const atagEdit = (e, at, k) =>
       `<div class="atag-ed"><span>標籤</span>${artTags().map((t) => `<label><input type="checkbox" data-atag="${esc(t)}" data-pk="${at}" data-k="${k}" ${(e.atags || []).includes(t) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}<input data-atagnew data-pk="${at}" data-k="${k}" placeholder="＋ 新標籤，按 Enter" aria-label="新增標籤" enterkeyhint="done"></div>`;
 
@@ -3019,7 +3069,7 @@ ${body}
             hit = ({ e }) =>
               !words.length ||
               words.every((w) => `${e.title} ${plainTxt(txtOf(e))} ${catName(p, e.cat)} ${e.date} ${fmtDay(e.date)}`.toLowerCase().includes(w)),
-            byQ = base.filter(hit),
+            byQ = base.filter(hit).filter(({ e }) => !st.tag || (e.atags || []).includes(st.tag)),
             none = (e) => !e.cat || !known.has(e.cat),
             inCat = ({ e }) => !st.cat || (st.cat === '__none' ? none(e) : e.cat === st.cat),
             res = byQ.filter(inCat),
@@ -3038,7 +3088,9 @@ ${body}
           st.sel = new Set([...(st.sel || [])].filter((id) => ids.has(id)));
           let last = null,
             out = '';
-          if (EDIT && res.length) {
+          if (st.tag)
+          out += `<div class="tag-now">標籤<button type="button" class="tag tag-go" data-act="logtag" data-t="" aria-label="取消標籤「${esc(st.tag)}」的篩選">${esc(st.tag)} ✕</button></div>`;
+        if (EDIT && res.length) {
             const n = st.sel.size,
               off = n ? '' : 'disabled';
             out += `<div class="bulk ${bulkMode ? 'bulk-on' : ''}" data-id="${esc(p.id)}"><button type="button" class="btn sm ${bulkMode ? 'pri' : ''}" data-act="bulktoggle" aria-pressed="${bulkMode}">${bulkMode ? '結束批次' : '批次選取'}</button>${bulkMode ? `<label><input type="checkbox" data-ball ${n === res.length && n ? 'checked' : ''}> 全選</label><span class="bulk-n">已選 ${n} 篇</span><button type="button" class="btn sm" data-act="bulk" data-op="hide" ${off}>隱藏</button><button type="button" class="btn sm" data-act="bulk" data-op="show" ${off}>公開</button><select class="bulk-cat" aria-label="移到分類" ${off}><option value="">移到分類…</option>${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name || '未命名')}</option>`).join('')}<option value="__none">未分類</option></select><button type="button" class="btn sm dg" data-act="bulk" data-op="del" ${off}>刪除</button>` : '<span class="hint" style="margin:0">需要一次改多篇時再開啟</span>'}</div>`;
@@ -3067,7 +3119,7 @@ ${body}
               out += `<article class="le ${e.hidden ? 'is-hidden' : ''} ${open ? 'open' : ''}" data-pk="${at}" data-k="${k}">` +
                 `<div class="le-sum">` +
                   (bulkMode ? `<label class="bulk-ck"><input type="checkbox" data-bsel="${esc(e.id)}" data-id="${esc(p.id)}" ${st.sel.has(e.id) ? 'checked' : ''} aria-label="選取文章"></label>` : '') +
-                  `<button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${open}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${cn ? ' · ' + esc(cn) : ''}${e.hidden ? ' · 隱藏' : ''}</small></button>` +
+                  `<button type="button" class="le-fold" data-act="lefold" data-id="${esc(e.id)}" aria-expanded="${open}"><b>${esc(e.title || '（未命名）')}</b><small>${esc(fmtDay(e.date))}${cn ? ' · ' + esc(cn) : ''}${e.hidden ? ' · 隱藏' : ''}${plainTxt(txtOf(e)) ? '　' + esc(plainTxt(txtOf(e)).slice(0, 48)) + (plainTxt(txtOf(e)).length > 48 ? '…' : '') : ''}</small></button>` +
                 `</div>` +
                 (open
                   ? `<div class="le-ed">` +
@@ -3203,23 +3255,11 @@ ${body}
             tabs = $('#logtabs'),
             list = $('#logl'),
             cnt = $('#logcnt'),
-            drafts = $('#logdrafts'),
-            cats = $('.lg-cats');
+            drafts = $('#logdrafts');
           if (tabs) tabs.innerHTML = r.tabs;
           if (list) list.innerHTML = r.list;
           if (cnt) cnt.textContent = r.cnt;
           if (drafts) drafts.innerHTML = EDIT ? draftBox(p) : '';
-          if (cats && EDIT) {
-            cats.innerHTML =
-              '<b>分類</b>' +
-              (p.cats || [])
-                .map(
-                  (c, m) =>
-                    `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`,
-                )
-                .join('') +
-              `<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button>`;
-          }
           $$('.lg-view .le-ic').forEach((btn) => {
             btn.classList.toggle('on', btn.dataset.v === logView());
           });
@@ -4053,27 +4093,32 @@ ${body}
           const textOf = (el) => el.value;
           /* 工具列固定在文字框上方（欄位內），不再用懸浮面板 */
           function place(el, n) {
-            box = el;
-            line = n;
-            let slot = el.previousElementSibling;
-            if (!slot || !slot.hasAttribute('data-fmt-host')) {
-              /* 若沒有預留插槽（如 contenteditable 區塊），動態建立 */
-              slot = el.parentElement && el.parentElement.querySelector(':scope > [data-fmt-host]');
-              if (!slot) {
-                slot = document.createElement('div');
-                slot.className = 'bk-fmt-slot';
-                slot.setAttribute('data-fmt-host', '');
-                el.parentNode.insertBefore(slot, el);
-              }
-            }
-            if (bar.parentNode !== slot) slot.appendChild(bar);
-            bar.hidden = false;
-            bar.style.position = 'static';
-            bar.style.left = '';
-            bar.style.top = '';
-            bar.classList.add('linebar-inline');
-          }
-          const caretLine = (el) => el.value.slice(0, el.selectionStart).split('\n').length - 1;
+      box = el;
+      line = n;
+      if (bar.parentNode !== document.body) document.body.appendChild(bar);
+      bar.hidden = false;
+      const r = el.getBoundingClientRect(),
+        h = bar.offsetHeight,
+        view = window.visualViewport,
+        vTop = view ? view.offsetTop : 0;
+      /* 找出固定在畫面最上方的其他列，工具列排在它下面 */
+      let top = vTop + 6;
+      for (const hit of document.elementsFromPoint(Math.max(0, r.left + 20), vTop + 2)) {
+        let p = hit;
+        while (p && p !== document.body && !/fixed|sticky/.test(getComputedStyle(p).position)) p = p.parentElement;
+        if (p && p !== document.body && p !== bar && !p.contains(el)) {
+          const b = p.getBoundingClientRect();
+          if (b.height < innerHeight / 3) top = Math.max(top, b.bottom + 6);
+        }
+      }
+      /* 看得到文字框開頭時貼在框的上緣；往下捲就停在畫面上方 */
+      const y = Math.max(top, r.top - h - 6);
+      bar.style.top = y + 'px';
+      bar.style.left = Math.max(8, Math.min(r.left, innerWidth - bar.offsetWidth - 8)) + 'px';
+      /* 整個文字框捲出畫面時收起來 */
+      bar.style.visibility = r.bottom < y + h || r.top > innerHeight ? 'hidden' : '';
+    }
+    const caretLine = (el) => el.value.slice(0, el.selectionStart).split('\n').length - 1;
     const follow = () => {
             const el = document.activeElement;
             if (isBox(el)) place(el, caretLine(el));
@@ -4358,7 +4403,7 @@ function doGet() {
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             r = logParts(p, at),
             tools = EDIT
-              ? `<div class="row ed-tools"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div><div class="lg-cats"><b>分類</b>${(p.cats || []).map((c, m) => `<span class="lg-cat"><input data-cat="${m}" data-pk="${at}" value="${esc(c.name)}" placeholder="分類名稱" aria-label="分類名稱"><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="-1" title="往前">‹</button><button class="btn sm" data-act="catmv" data-pk="${at}" data-m="${m}" data-d="1" title="往後">›</button><button class="btn sm dg" data-act="catdel" data-pk="${at}" data-m="${m}" title="刪除分類">×</button></span>`).join('')}<button class="btn sm" data-act="catadd" data-pk="${at}">＋ 新增分類</button></div><p class="hint" style="margin:4px 0 12px">新增分類後，網頁上方會出現分類頁籤，訪客可以切換顯示全部或單一分類，也能用搜尋框找文章。每篇文章在自己的卡片裡選分類。</p>`
+              ? `<div class="row ed-tools"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div>`
               : '';
           return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1>${EDIT ? '' : `<span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span>`}<button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? `<div id="logdrafts">${draftBox(p)}</div>` : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
         }
@@ -6473,40 +6518,21 @@ ${inqQuoteHtml()}
               softLog(pg);
             }
           },
-          logcat: (b, e, i) => {
+          logtag: (b, e, i) => {
+          if (e && e.preventDefault) e.preventDefault(); /* 標籤在文章連結裡時，不要打開文章 */
+          const p = pageOf(routePage());
+          if (!p) return;
+          LOGS[p.id] = { q: '', cat: '', tag: b.dataset.t };
+          LOGN[p.id] = 10;
+          if (deepId()) location.hash = '#/p/' + p.id;
+          else logRefresh(p);
+        },
+        logcat: (b, e, i) => {
             const p = pageOf(b.dataset.id);
             if (p) {
               LOGS[p.id] = { ...(LOGS[p.id] || { q: '' }), cat: b.dataset.c };
               LOGN[p.id] = 10;
               logRefresh(p);
-            }
-          },
-          catadd: (b, e, i) => {
-            const p = S.site.pages[+b.dataset.pk];
-            if (p) {
-              p.cats.push({ id: uid(), name: '' });
-              touch();
-              softLog(p);
-              const ins = $$('.lg-cat input');
-              if (ins.length) ins[ins.length - 1].focus();
-            }
-          },
-          catdel: (b, e, i) => {
-            const p = S.site.pages[+b.dataset.pk],
-              c = p && p.cats[+b.dataset.m];
-            if (c && confirm(`確定刪除分類「${c.name || '未命名'}」？這個分類的文章會變成「未分類」。`)) {
-              p.entries.forEach((e) => e.cat === c.id && (e.cat = ''));
-              p.cats.splice(+b.dataset.m, 1);
-              if (LOGS[p.id] && LOGS[p.id].cat === c.id) LOGS[p.id].cat = '';
-              touch();
-              softLog(p);
-            }
-          },
-          catmv: (b, e, i) => {
-            const p = S.site.pages[+b.dataset.pk];
-            if (p && mvList(p.cats, +b.dataset.m, +b.dataset.d)) {
-              touch();
-              softLog(p);
             }
           },
           logmore: (b, e, i) => {
@@ -7583,7 +7609,7 @@ ${inqQuoteHtml()}
             title: '專欄與文章',
             tools: [
               ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
-              ['atags', '文章標籤管理', '新增、刪除文章標籤'],
+              ['atags', '分類與標籤管理', '文章分類、標籤的新增與刪除'],
               ['pgspace', '一般分頁間距', '標題與內文、區塊之間的距離'],
             ],
           },
@@ -7601,8 +7627,7 @@ ${inqQuoteHtml()}
             title: '系統與表單',
             tools: [
               ['site', '網站設定', '字體、表單、試算表、統計'],
-              ['notes', '開發筆記', '待辦與紀錄（僅編輯器可見）'],
-            ],
+                  ],
           },
         ];
         const SYS_TOOLS = SYS_GROUPS.flatMap((g) => g.tools);
@@ -7666,7 +7691,8 @@ ${inqQuoteHtml()}
                 )
                 .join('') +
               `<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式：可分類、可搜尋</small></button>` +
-              `<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>布告欄按鈕可連到此分頁</small></button></div>`,
+              `<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>布告欄按鈕可連到此分頁</small></button></div>` +
+          `<div class="sb-list" style="margin-top:12px"><button type="button" class="sb-i" data-act="notes"><b>開發筆記</b><small>待辦與紀錄（僅編輯器可見）</small></button></div>`,
             top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0,
             toolHtml = SYS_GROUPS.map((g, gi) => {
               const on = g.id === actG;
