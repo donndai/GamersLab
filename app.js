@@ -2262,7 +2262,7 @@ ${body}
           revealRouteKey = null;
         function applyReveal() {
           const st = S.site || {},
-            on = !!st.scrollReveal,
+            on = !EDIT && !!st.scrollReveal,
             style = st.revealStyle || 'rise',
             scope = st.revealScope || 'all',
             bd = document.body,
@@ -2863,7 +2863,7 @@ ${body}
         }
         let introDone = false;
                 function playIntro() {
-          if (introDone) return;
+          if (EDIT || introDone) return; /* 編輯中不播；切到預覽時才播 */
           introDone = true;
           const st = S.site,
             fx = st.introFx || 'none';
@@ -7847,7 +7847,7 @@ ${inqQuoteHtml()}
             bindScrollPad($('.md-scroll', dock));
           }
           const inSub = !!(route() || routePage());
-          bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${inSub ? '<a class="mb-back" href="#/">‹ 返回</a>' : ''}${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
+          bar.innerHTML = `<button type="button" class="mb-burger" data-act="mopen" aria-label="開啟導覽選單" title="導覽選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="mb-title" data-act="go" data-t="" title="回到最上方">${esc(S.site.brand || S.site.title || '')}</button>${EDIT ? '<button type="button" class="mb-gear" data-act="sbtoggle" aria-label="系統功能編輯區">⚙ 功能</button>' : ''}`;
           const all = EDIT ? [] : heroVis().map((h, k) => ({ ...h, k })),
               acts = S.site.dockShow === false ? [] : all.slice(0, 1),
               rest = all.slice(1);
