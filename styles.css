@@ -5693,3 +5693,27 @@ body:not(.is-edit) #app article.le .le-meta {
 #app .board:is(.bdk-note, .bdk-chalk, .bdk-quest, .bdk-pixel) :is(.ntabs button.on, .ns a, .bd-hint) { color: var(--ac); }
 #app .board:is(.bdk-note, .bdk-chalk, .bdk-quest, .bdk-pixel, .bdk-line) .ntabs { background: transparent; border-color: var(--line); }
 #app .board:is(.bdk-note, .bdk-chalk, .bdk-quest, .bdk-pixel, .bdk-line) .ntabs button.on { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* ===== 手機編輯：文章列標題不被日期擠成直排 ===== */
+body.is-edit article.le .le-fold { flex-wrap: wrap; }
+body.is-edit article.le .le-fold b { flex: 1 1 100%; }
+body.is-edit article.le .le-fold small { flex: 1 1 auto; min-width: 0; }
+body.is-edit article.le .le-sum > .le-fold { flex: 1 1 0; min-width: 0; }
+
+/* ===== 大標／小標字級 ===== */
+#app .tl.th2 { font-size: 1.5em !important; line-height: 1.4; }
+#app .tl.th3 { font-size: 1.18em !important; line-height: 1.5; }
+.le .th, .le .th2, .le .th3 { scroll-margin-top: 90px; }
+.le p.tl { scroll-margin-top: 90px; }
+.pgtoc button.sub { padding-left: 30px; font-size: 13px; }
+
+/* ===== 一般分頁間距（有設定才套用） ===== */
+.pg-detail[style*='--pg-gap'] .boxes .sec > h3 { margin-bottom: var(--pg-gap) !important; }
+.pg-detail[style*='--pg-sec'] .boxes .sec { margin-bottom: var(--pg-sec) !important; }
+
+/* ===== 文章標籤與小視窗 ===== */
+.atags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.atags:empty { display: none; }
+.atag-ed { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; }
+.mini-dlg { width: min(420px, 92vw); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); color: var(--ink); }
+.mini-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
