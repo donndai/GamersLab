@@ -6173,3 +6173,43 @@ body.is-edit #app .sec.sec-ed > .sec-fold { padding-left: 30px; }
 #sysbar .sb-h > b { font-family: var(--serif); }
 #sysbar .sb-i:focus-visible,
 #sysbar .sb-di:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+
+/* ===== 編輯用彈出視窗：比照網站風格（只影響編輯模式，訪客表單不變） ===== */
+body.is-edit dialog :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea) {
+  border: 0;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+  color: var(--ink);
+  box-shadow: none;
+}
+body.is-edit dialog :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+body.is-edit dialog :is(h2, h3) {
+  padding-left: 10px;
+  border-left: 3px solid var(--ac);
+  font-family: var(--serif);
+}
+body.is-edit dialog h4 {
+  margin: 20px 0 8px;
+  font-family: var(--serif);
+  color: var(--ac);
+}
+body.is-edit dialog .btn:not(.pri) {
+  border: 0;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+}
+body.is-edit dialog .btn:not(.pri):hover {
+  background: color-mix(in srgb, var(--ac) 20%, transparent);
+}
+body.is-edit dialog .btn.pri {
+  border-radius: var(--r);
+}
+body.is-edit dialog :is(input[type='checkbox'], input[type='radio'], input[type='range']) {
+  accent-color: var(--ac);
+}
+body.is-edit dialog :is(.trow, .blk-row, .mini-row) {
+  border: 0;
+}
