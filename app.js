@@ -2718,7 +2718,7 @@ ${body}
           const box = document.createElement('div'),
             origin = location.origin === 'null' ? '*' : location.origin;
           box.id = 'phone-pv';
-          box.innerHTML = `<div class="pv-bar"><span>手機檢視</span><button type="button" class="btn sm pri">回電腦檢視</button></div><iframe title="手機版預覽" src="${esc(location.pathname)}?phone=1${esc(location.hash)}"></iframe>`;
+          box.innerHTML = `<div class="pv-bar"><span>手機檢視</span><button type="button" class="btn sm pri" aria-label="回電腦檢視" title="回電腦檢視">${DEV_PC}</button></div><iframe title="手機版預覽" src="${esc(location.pathname)}?phone=1${esc(location.hash)}"></iframe>`;
           const frame = $('iframe', box),
             send = (e) => {
               if (e.source === frame.contentWindow && e.data === 'sv-phone-ready') frame.contentWindow.postMessage({ svPhone: S }, origin);
@@ -7920,44 +7920,19 @@ ${inqQuoteHtml()}
 
         /* 手機版：置頂頁首（主題色底 + 標題 + 選單）與底部操作列（上下捲動 + 行動按鈕） */
         /* 系統功能編輯區：電腦＝左側可收合面板；手機＝上方「⚙ 功能」開啟的底部面板 */
+        const svgI = (d) =>
+          `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+        const DEV_PC = svgI('<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'),
+          DEV_PHONE = svgI('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>');
         const SYS_GROUPS = [
-          {
-            id: 'home',
-            title: '首頁內容',
-            tools: [
-              ['blocks', '區塊顯示與排序', '首頁各區顯示、順序、最高高度'],
-              ['nbox', '看板底色／框線', '布告欄底色與框線'],
-              ['tags', '管理標籤', '服務分類與篩選標籤'],
-              ['hero', '行動按鈕', '首頁醒目按鈕、洽詢連結'],
-              ['disc', '折扣方案', '試算單可套用的優惠'],
-              ['tplmgr', '管理區塊範本', '新增服務時可套用的內文範本'],
-            ],
-          },
+          { id: 'home', title: '版面與間距', tools: [['blocks', '區塊顯示與排序'], ['pgspace', '一般分頁間距']] },
+          { id: 'look', title: '外觀', tools: [['theme', '主題配色'], ['nbox', '布告欄底色'], ['fx', '按鈕與特效']] },
           {
             id: 'log',
-            title: '專欄與文章',
-            tools: [
-              ['artdlg', '專欄文章編輯', '新增文章、草稿、版面與底色'],
-              ['atags', '分類與標籤管理', '文章分類、標籤的新增與刪除'],
-              ['pgspace', '一般分頁間距', '標題與內文、區塊之間的距離'],
-            ],
+            title: '內容管理',
+            tools: [['artdlg', '文章版面與草稿'], ['atags', '分類與標籤'], ['tags', '服務標籤'], ['tplmgr', '區塊範本'], ['hero', '行動按鈕'], ['disc', '折扣方案']],
           },
-          {
-            id: 'look',
-            title: '全站外觀',
-            tools: [
-              ['theme', '主題配色管理', '新增、調整與預覽配色'],
-              ['fx', '按鈕與特效', '分類按鈕、卡片、進站與捲動動畫'],
-              ['phone', '手機／電腦檢視', '用手機寬度預覽目前頁面'],
-            ],
-          },
-          {
-            id: 'sys',
-            title: '系統與表單',
-            tools: [
-              ['site', '網站設定', '字體、表單、試算表、統計'],
-                  ],
-          },
+          { id: 'sys', title: '系統', tools: [['site', '網站設定']] },
         ];
         const SYS_TOOLS = SYS_GROUPS.flatMap((g) => g.tools);
         function activeSysGroup() {
@@ -7999,29 +7974,28 @@ ${inqQuoteHtml()}
               it && it.status === 'hidden' ? '隱藏中' : it && it.status === 'soon' ? '尚未開始' : '正常',
             ctxHtml = it
               ? `<div class="sb-sec sb-ctx" style="margin-top:0">目前服務</div><div class="sb-list sb-ctx-list">` +
-                `<button type="button" class="sb-i" data-act="gohome"><b>← 返回服務列表</b><small>${esc(it.title || '未命名')}</small></button>` +
-                `<button type="button" class="sb-i" data-act="istatus" data-id="${esc(it.id)}"><b>顯示狀態：${stLabel}</b><small>正常 → 尚未開始 → 隱藏</small></button>` +
-                `<button type="button" class="sb-i" data-act="cover"><b>${it.cover ? '更換封面' : '上傳封面'}</b><small>卡片與服務頁主圖</small></button>` +
+                `<button type="button" class="sb-i" data-act="gohome"><b>← 返回服務列表</b></button>` +
+                `<button type="button" class="sb-i" data-act="istatus" data-id="${esc(it.id)}"><b>顯示狀態：${stLabel}</b></button>` +
+                `<button type="button" class="sb-i" data-act="cover"><b>${it.cover ? '更換封面' : '上傳封面'}</b></button>` +
                 (it.cover
-                  ? `<button type="button" class="sb-i" data-act="nocover"><b>移除封面</b><small>改回色塊標題</small></button>`
+                  ? `<button type="button" class="sb-i" data-act="nocover"><b>移除封面</b></button>`
                   : '') +
-                `<button type="button" class="sb-i" data-act="icon" data-t="item"><b>${it.icon ? '更換圖示' : '選擇圖示'}</b><small>卡片色塊與標題前</small></button>` +
+                `<button type="button" class="sb-i" data-act="icon" data-t="item"><b>${it.icon ? '更換圖示' : '選擇圖示'}</b></button>` +
                 `</div>`
               : '',
             pgHtml =
-              `<div class="sb-sec${actG === 'page' || actG === 'log' ? ' sb-sec-on' : ''}" style="margin-top:0">分頁編輯${actG === 'page' || actG === 'log' ? ' · 目前相關' : ''}</div><div class="sb-list">` +
+              `<div class="sb-sec${actG === 'page' || actG === 'log' ? ' sb-sec-on' : ''}" style="margin-top:0">分頁${actG === 'page' || actG === 'log' ? ' · 目前相關' : ''}</div><div class="sb-list">` +
               (isSub(location.hash)
-                ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b><small>離開目前頁面</small></button>'
+                ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b></button>'
                 : '') +
               pgs
                 .map(
                   (p) =>
-                    `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : '📄 '}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`,
+                    `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : '📄 '}${esc(p.title || '未命名分頁')}</b>${linked(p.id) ? '' : '<small>尚未連到按鈕</small>'}</button>`,
                 )
                 .join('') +
-              `<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式：可分類、可搜尋</small></button>` +
-              `<button type="button" class="sb-i" data-act="pgnew"><b>＋ 新增一般分頁</b><small>布告欄按鈕可連到此分頁</small></button></div>` +
-          `<div class="sb-list" style="margin-top:12px"><button type="button" class="sb-i" data-act="notes"><b>開發筆記</b><small>待辦與紀錄（僅編輯器可見）</small></button></div>`,
+              `<details class="sb-add"><summary class="sb-i"><b>＋ 新增分頁</b></summary><div class="sb-list"><button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>📓 專欄／日誌頁</b></button><button type="button" class="sb-i" data-act="pgnew"><b>📄 一般分頁</b></button></div></details></div>` +
+          `<div class="sb-list" style="margin-top:12px"><button type="button" class="sb-i" data-act="notes"><b>開發筆記</b></button></div>`,
             top = $('.sb-p', sb) ? $('.sb-p', sb).scrollTop : 0,
             toolHtml = SYS_GROUPS.map((g, gi) => {
               const on = g.id === actG;
@@ -8030,8 +8004,8 @@ ${inqQuoteHtml()}
                 `<div class="sb-sec">${g.title}${on ? ' · 目前相關' : ''}</div>` +
                 `<div class="sb-list">${g.tools
                   .map(
-                    ([a, t, d]) =>
-                      `<button type="button" class="sb-i" data-act="${a}" data-grp="${g.id}"><b>${t}</b><small>${d}</small></button>`,
+                    ([a, t]) =>
+                      `<button type="button" class="sb-i" data-act="${a}" data-grp="${g.id}"><b>${t}</b></button>`,
                   )
                   .join('')}</div></div>`
               );
@@ -8039,8 +8013,8 @@ ${inqQuoteHtml()}
           sb.innerHTML =
             `<button type="button" class="sb-tab" data-act="sbtoggle" aria-label="展開系統功能編輯區">⚙ 系統功能</button>` +
             `<div class="sb-bg" data-act="sbtoggle"></div>` +
-            `<div class="sb-p"><div class="sb-h"><b>系統功能</b><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div>` +
-            `${pgHtml}${ctxHtml}` +
+            `<div class="sb-p"><div class="sb-h"><b>系統功能</b><span class="sb-dev"><button type="button" class="sb-di on" aria-pressed="true" aria-label="電腦檢視" title="電腦檢視">${DEV_PC}</button><button type="button" class="sb-di" data-act="phone" aria-label="手機檢視" title="手機檢視">${DEV_PHONE}</button></span><button type="button" class="sb-x" data-act="sbtoggle" aria-label="收合"><span class="sb-xd">收合 ‹</span><span class="sb-xm">關閉 ✕</span></button></div>` +
+            `${ctxHtml}${pgHtml}` +
               '' +
               `${toolHtml}</div>`;
           const panel = $('.sb-p', sb);
