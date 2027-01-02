@@ -4137,7 +4137,8 @@ ${body}
             ['! ', '標註框線', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10"/>'],
           ]
             .concat([
-            ['link', '超連結', '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'],
+            ['split', '從游標處拆成兩個框（中間加圖片框）', '<path d="M4 4v3h16V4M4 20v-3h16v3M3 12h4M10 12h4M17 12h4"/>'],
+        ['link', '超連結', '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'],
         ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
             ['## ', '大標題', '<path d="M4 4v16M14 4v16M4 12h10M19 11v9"/>'],
               ['### ', '小標題', '<path d="M5 8v10M12 8v10M5 13h7M17 14h4M17 18h4"/>'],
@@ -4147,6 +4148,38 @@ ${body}
         /* 目前反白範圍（以純文字的字元位置表示） */
         const selRange = (el) => [el.selectionStart, el.selectionEnd];
     /* 反白文字後加連結；游標在既有連結上則修改，網址清空就移除連結 */
+    function canSplit(el) {
+      return el.dataset.bk !== undefined || el.dataset.ed === 'leb' || el.dataset.f === 'body';
+    }
+    /* 前半留在原框，後面插入空圖片框和放後半段的新文字框 */
+    function splitBox(el) {
+      const full = el.value,
+        pos = el.selectionStart,
+        start = full.lastIndexOf('\n', pos - 1) + 1,
+        head = full.slice(start, pos),
+        [, q = '', li = '', h = ''] = LINE_RE.exec(full.slice(start).split('\n')[0]),
+        prefix = q + li + h,
+        midLine = head.length > prefix.length && pos < full.length && full[pos] !== '\n';
+      /* 游標在行首符號裡時，整行移到後半段 */
+      const at = head.length <= prefix.length ? start : pos;
+      const before = full.slice(0, at).replace(/\s+$/, ''),
+        rest = full.slice(at).replace(/^\n+/, '');
+      if (!before.trim() || !rest.trim()) return toast('請把游標點在要拆開的位置（前後都要有文字）');
+      const inLink = [...full.matchAll(LINK_RE)].some((m) => at > m.index && at < m.index + m[0].length);
+      if (inLink || (midLine && (head.split('**').length - 1) % 2)) return toast('這裡在連結或粗體中間，請把游標移到它外面');
+      const en = entryAt(el);
+      if (!en) return;
+      const n = el.dataset.bk !== undefined ? +el.dataset.bk : -1,
+        after = midLine ? prefix + rest : rest;
+      en.blocks = en.blocks || [];
+      if (n < 0) en.body = before;
+      else en.blocks[n].text = before;
+      en.blocks.splice(n + 1, 0, { t: 'media', imgs: [], vids: [], cap: '' }, { t: 'text', text: after });
+      el.blur();
+      bar.hidden = true;
+      afterEntryEdit();
+      toast('已拆成兩個文字框，中間加了圖片框');
+    }
     function addLink(el) {
       const full = el.value;
       let [from, to] = selRange(el);
@@ -4182,6 +4215,8 @@ ${body}
       box = el;
       line = n;
       if (bar.parentNode !== document.body) document.body.appendChild(bar);
+      const cut = bar.querySelector('[data-mark="split"]');
+      if (cut) cut.hidden = !canSplit(el);
       bar.hidden = false;
       const r = el.getBoundingClientRect(),
         h = bar.offsetHeight,
@@ -4223,6 +4258,7 @@ ${body}
             const b = e.target.closest('button[data-mark]');
             if (!b || !box || !box.isConnected) return;
             if (b.dataset.mark === 'link') return addLink(box);
+      if (b.dataset.mark === 'split') return splitBox(box);
       const rows = box.value.split('\n'),
         old = rows[line] || '',
         mark = b.dataset.mark;
