@@ -6088,3 +6088,19 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
 .lkrow.drag-over { outline: 2px dashed var(--ac); outline-offset: 2px; }
 .lkrow .gh { flex: none; }
 .lkrow input { min-width: 0; }
+
+/* 首頁精選文章的編輯清單 */
+.feat-row { align-items: center; gap: 8px; margin-top: 6px; }
+.feat-row > span:nth-child(2) { flex: 1; min-width: 0; }
+#app .feat select { margin-top: 8px; max-width: 100%; }
+
+/* 手機版服務資訊：標籤欄收窄（四個字剛好放得下），內文往左 */
+@media (max-width: 600px) {
+  #app .props > div {
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  #app .props > div > span:first-child {
+    white-space: nowrap;
+  }
+}
