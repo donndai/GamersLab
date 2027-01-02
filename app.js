@@ -2673,24 +2673,20 @@ ${body}
           const d = modal(
             '專欄文章編輯',
             `<div class="fl"><b>目前頁面</b><div class="row" style="flex-wrap:wrap">${acts || goto || '尚未建立分頁'}</div><p class="hint">按這些按鈕會直接執行，下方尚未儲存的設定不會保留。</p></div>
-            ${fl('內文字級', sel('artSize', [['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])], s.artSize || ''))}
             ${fl('專欄分頁文字框寬度', sel('artWLog', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWLog || s.artW || ''))}
             ${fl('一般分頁文字框寬度', sel('artWPage', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWPage || s.artW || ''))}
             ${fl('白色底色', sel('artBg', yn, s.artBg === false ? '' : '1'))}
-            <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與邊距也套用到一般分頁</label>
             ${fl('上一篇／下一篇', sel('showPn', yn, s.showPn === false ? '' : '1'))}
             ${fl('延伸閱讀', sel('showRel', yn, s.showRel === false ? '' : '1'))}
             ${fl('延伸閱讀篇數', sel('relCount', [[3, 3], [5, 5], [8, 8]], s.relCount || 5))}`,
             '儲存',
             (d) => {
               const v = (n) => $(`[name=${n}]`, d).value;
-              s.artSize = +v('artSize') || 0;
               s.artBg = !!v('artBg');
               s.artWLog = +v('artWLog') || 0;
               s.artWPage = +v('artWPage') || 0;
               /* 兩項相同時寫回 artW 以相容舊版；否則清空共用值 */
               s.artW = s.artWLog && s.artWLog === s.artWPage ? s.artWLog : 0;
-              s.artPages = $('[name=artPages]', d).checked;
               s.showPn = !!v('showPn');
               s.showRel = !!v('showRel');
               s.relCount = +v('relCount') || 5;
@@ -8329,7 +8325,7 @@ function siteDlg(part = 'rest') {
           const d = modal(
             part === 'font' ? '字型' : '網站設定',
             `<div data-part="font">${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
-<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p></div><div data-part="rest">
+<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>${fl('內文字級', `<select name="artSize">${[['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])].map(([v, l]) => `<option value="${v}" ${String(s.artSize || '') === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}<label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與邊距也套用到一般分頁</label></div><div data-part="rest">
 ${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
 ${fl('Google 試算表接收網址（Apps Script 網頁應用程式網址）', inp('sheetUrl', s.sheetUrl, 'https://script.google.com/macros/s/…/exec'))}
 <p class="hint" style="margin:-4px 0 8px">客戶送出的洽詢／留言會寫入你的試算表（可與 Email 同時啟用）。請先依下方步驟部署腳本，再把網址貼在這裡。</p>
@@ -8341,6 +8337,8 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
               const v = (n) => $(`[name=${n}]`, d).value.trim();
               s.fontBody = v('fontBody');
               s.fontHead = v('fontHead');
+              s.artSize = +v('artSize') || 0;
+              s.artPages = $('[name=artPages]', d).checked;
               S.customFonts = (S.customFonts || []).slice();
             s.titleSize = +v('titleSize') || 24;
               s.seoTitle = v('seoTitle');
