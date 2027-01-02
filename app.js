@@ -2372,6 +2372,7 @@ ${body}
           ['intro', '基本資訊（標題、說明、行動按鈕）'],
           ['board', '布告欄'],
           ['latest', '最新文章'],
+          ['featured', '精選文章'],
           ['flow', '合作流程'],
           ['list', '服務項目'],
           ['games', '合作單位／遊戲'],
@@ -2381,9 +2382,10 @@ ${body}
         ];
         function blockList() {
           const saved = (Array.isArray(S.site.blocks) ? S.site.blocks : []).filter((b) => b && BLOCKS.some(([k]) => k === b.k));
-          const all = saved.concat(BLOCKS.filter(([k]) => k !== 'flow' && !saved.some((b) => b.k === k)).map(([k]) => ({ k })));
+          const all = saved.concat(BLOCKS.filter(([k]) => k !== 'flow' && k !== 'featured' && !saved.some((b) => b.k === k)).map(([k]) => ({ k })));
         /* 舊設定沒有合作流程時，預設排在最新文章後面 */
-        if (!all.some((b) => b.k === 'flow')) all.splice(all.findIndex((b) => b.k === 'latest') + 1, 0, { k: 'flow' });
+        if (!all.some((b) => b.k === 'featured')) all.splice(all.findIndex((b) => b.k === 'latest') + 1, 0, { k: 'featured' });
+        if (!all.some((b) => b.k === 'flow')) all.splice(all.findIndex((b) => b.k === 'featured') + 1, 0, { k: 'flow' });
         return all.map((b) => ({ k: b.k, show: b.k === 'flow' ? !!(S.site.flow && S.site.flow.on) : b.show !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
       }
       function arrangeBlocks() {
@@ -2392,11 +2394,13 @@ ${body}
           if (!top) return;
           const wrap = $('.wrap', top),
             board = [$('#z-board', wrap), $('.board', wrap)],
-            latest = [$('#z-latest', wrap), $('.latest', wrap)],
+            latest = [$('#z-latest', wrap), $('.latest:not(.feat)', wrap)],
+          featured = [$('#z-feat', wrap), $('.feat', wrap)],
             parts = {
               board,
-              latest,
-              intro: [...wrap.children].filter((el) => !board.includes(el) && !latest.includes(el)),
+  latest,
+            featured,
+              intro: [...wrap.children].filter((el) => !board.includes(el) && !latest.includes(el) && !featured.includes(el)),
               flow: [$('#z-flow', app)],
           list: [$('#z-list', app)],
               games: [$('#z-games', app)],
@@ -2427,7 +2431,7 @@ ${body}
             const box = document.createElement('div');
             box.className = 'blk' + (b.show ? '' : ' blk-off') + (b.max ? ' blk-max' : '');
             if (b.max) box.style.maxHeight = b.max + 'px';
-            if (['intro', 'board', 'latest'].includes(b.k)) {
+            if (['intro', 'board', 'latest', 'featured'].includes(b.k)) {
               fmSec = null;
               if (!topSec) out.push((topSec = make('zone', topStyle)));
               if (b.k === 'intro') topSec.id = 'z-top';
@@ -3630,7 +3634,82 @@ ${body}
           });
         });
         /* 首頁最新文章：所有專欄／日誌中最新的 3 篇公開文章 */
-        function latestPosts() {
+        /* ---------- 首頁：精選文章（手動挑選，或依 GoatCounter 瀏覽數） ---------- */
+      const featData = () => S.site.featured || (S.site.featured = { mode: 'manual', ids: [] });
+      const viewCounts = new Map();
+      let viewsAsked = false;
+      const publicPosts = () =>
+        (S.site.pages || [])
+          .filter((p) => p.kind === 'log')
+          .flatMap((p) => (p.entries || []).filter((e) => !e.hidden && (e.title || plainTxt(txtOf(e)).trim() || (e.blocks || []).length)).map((e) => ({ p, e })));
+      function featList() {
+        const f = featData(),
+          all = publicPosts();
+        if (f.mode === 'views') {
+          const top = all
+            .filter(({ e }) => viewCounts.get(e.id) > 0)
+            .sort((a, b) => viewCounts.get(b.e.id) - viewCounts.get(a.e.id) || (b.e.date || '').localeCompare(a.e.date || ''))
+            .slice(0, 3);
+          if (top.length) return top;
+        }
+        /* 手動清單；瀏覽數還讀不到時也用它當備案 */
+        return f.ids.map((id) => all.find(({ e }) => e.id === id)).filter(Boolean);
+      }
+      const featCards = (list) =>
+        list.map(({ p, e }) => `<a href="#/p/${esc(p.id)}/${esc(e.id)}"><small>${esc(fmtDay(e.date))}　${esc(p.title || '')}${catName(p, e.cat) ? `<span class="le-t">${esc(catName(p, e.cat))}</span>` : ''}</small><b>${esc(e.title || '（未命名）')}</b><span>${esc(plainTxt(e.body).slice(0, 80))}</span></a>`).join('');
+      function loadViews() {
+        const code = gcCode();
+        if (viewsAsked || !code || featData().mode !== 'views') return;
+        viewsAsked = true;
+        Promise.all(
+          publicPosts().map(({ p, e }) =>
+            fetch(`https://${code}.goatcounter.com/counter/${encodeURIComponent(`/p/${p.id}/${e.id}`)}.json`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((d) => d && viewCounts.set(e.id, Number(String(d.count).replace(/\D/g, '')) || 0))
+              .catch(() => {}),
+          ),
+        ).then(() => {
+          const box = document.querySelector('.latest.feat'),
+            list = featList();
+          if (!box || !list.length) return;
+          box.innerHTML = featCards(list);
+          box.style.display = '';
+          const h = document.getElementById('z-feat');
+          if (h) h.style.display = '';
+        });
+      }
+      function featView() {
+        const f = featData();
+        if (!EDIT) {
+          const list = featList(),
+            off = list.length ? '' : ' style="display:none"';
+          if (f.mode === 'views') setTimeout(loadViews);
+          else if (!list.length) return '';
+          return `<h2 class="rvh" id="z-feat"${off}>精選文章</h2><div class="latest feat"${off}>${featCards(list)}</div>`;
+        }
+        const all = publicPosts(),
+          name = (id) => (all.find(({ e }) => e.id === id) || { e: {} }).e.title || '（未命名或已隱藏的文章）';
+        const rows = f.ids
+          .map((id, m) => `<div class="row lkrow feat-row"><span class="gh" draggable="true" data-drag="feat" data-sec="0" data-k="${m}" title="拖曳調整順序">⠿</span><span>${esc(name(id))}</span><button type="button" class="btn sm dg" data-act="featdel" data-k="${m}" aria-label="移除">×</button></div>`)
+          .join('');
+        const opts = all
+          .filter(({ e }) => !f.ids.includes(e.id))
+          .map(({ e }) => `<option value="${esc(e.id)}">${esc(e.title || '（未命名）')}</option>`)
+          .join('');
+        const note =
+          f.mode === 'views'
+            ? `<p class="hint">自動顯示瀏覽數最高的 3 篇${gcCode() ? '；讀不到數據時改用下面的清單。' : '。目前沒有設定 GoatCounter，會使用下面的清單。'}</p>`
+            : '';
+        return `<h2 class="rvh" id="z-feat">精選文章</h2><div class="feat"><div class="row flow-ctl"><button type="button" class="btn sm" data-act="featmode">排序方式：${f.mode === 'views' ? '瀏覽數' : '自己挑選'}（點擊切換）</button></div>${note}${rows}<select data-feat-add aria-label="加入精選文章"><option value="">＋ 加入文章…</option>${opts}</select></div>`;
+      }
+      document.addEventListener('change', (e) => {
+        if (!EDIT || !e.target.matches || !e.target.matches('[data-feat-add]') || !e.target.value) return;
+        featData().ids.push(e.target.value);
+        touch();
+        R();
+      });
+
+      function latestPosts() {
           if (EDIT) return '';
           const list = (S.site.pages || [])
             .filter((p) => p.kind === 'log')
@@ -4618,6 +4697,7 @@ function doGet() {
  ${boardOn ? `<h2 class="rvh" id="z-board"><span ${E('boardTitle', '布告欄標題')}>${esc(s.boardTitle || (EDIT ? '' : '布告欄'))}</span></h2>` : ''}
  ${boardOn ? `${EDIT ? `<div class="row flow-ctl"><button type="button" class="btn sm" data-act="bdstyle">布告欄樣式：${s.boardStyle === 'stack' ? '色塊疊頁' : '原本樣式'}（點擊切換）</button></div>` : ''}<div class="board ${s.boardStyle === 'stack' ? 'stk stk' + (at % 5) : ''} ${EDIT ? '' : bdOpen ? 'bd-open' : 'bd-col'}" style="${nb.bg ? zs(nb.bg) + ';' : ''}${nb.bd ? 'border:1px solid ' + esc(nb.bd) : ''}"><div class="ntabs" role="tablist">${ns.map((x, k) => `<button role="tab" aria-selected="${k === at}" class="c${k % 5} ${k === at ? 'on' : ''}" data-act="ntab" data-k="${k}" ${EDIT ? 'draggable="true"' : ''}>${ic(x.icon)}<span>${esc(x.tab || '分頁')}</span></button>`).join('')}${EDIT ? '<button data-act="nadd">＋ 新增分頁</button>' : ''}</div><div class="bp" ${EDIT ? '' : 'data-act="bdopen" aria-expanded="false" aria-label="展開布告欄"'}>${boardContent}</div>${EDIT ? '' : '<div class="bd-hint" data-act="bdopen" aria-expanded="false" aria-label="展開布告欄">點擊展開全文 ▾</div><button type="button" class="bd-fold" data-act="bdfold" aria-expanded="true" aria-label="收合布告欄">收合 ▴</button>'}${links ? `<div class="bl ${EDIT ? 'ed' : ''}"><div class="links ${EDIT ? 'ed' : ''}">${links}</div></div>` : ''}${boardStamp()}</div>` : ''}
  ${latestPosts()}
+              ${featView()}
 
  </div></section>${flowView()}<section class="zone" id="z-list" style="${zs(z.list)}"><div class="wrap">
  <h2 class="rvh"><span ${E('listTitle', '服務區標題')}>${esc(s.listTitle || (EDIT ? '' : '服務項目'))}</span></h2>
@@ -6642,6 +6722,17 @@ ${inqQuoteHtml()}
           ntab = +b.dataset.k;
           R();
         },
+        featmode: () => {
+          featData().mode = featData().mode === 'views' ? 'manual' : 'views';
+          viewsAsked = false;
+          touch();
+          R();
+        },
+        featdel: (b) => {
+          featData().ids.splice(+b.dataset.k, 1);
+          touch();
+          R();
+        },
         bdstyle: () => {
           S.site.boardStyle = S.site.boardStyle === 'stack' ? '' : 'stack';
           touch();
@@ -7577,7 +7668,7 @@ ${inqQuoteHtml()}
           const h = e.target.closest('[data-drag]');
           if (!h) return;
           const kind = h.dataset.drag;
-          if (!['sec', 'psec', 'opt', 'hero', 'slink', 'plink'].includes(kind)) return;
+          if (!['sec', 'psec', 'opt', 'hero', 'slink', 'plink', 'feat'].includes(kind)) return;
           xDrag = {
             kind,
             k: +h.dataset.k,
@@ -7614,7 +7705,9 @@ ${inqQuoteHtml()}
           $$('.drag, .drag-over').forEach((x) => x.classList.remove('drag', 'drag-over'));
           if (f === t) return;
           let arr = null;
-          if (kind === 'slink') {
+          if (kind === 'feat') {
+            arr = featData().ids;
+          } else if (kind === 'slink') {
             const it = I();
             arr = it && it.sections[sec] && it.sections[sec].links;
           } else if (kind === 'plink') {
