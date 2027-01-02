@@ -6125,3 +6125,11 @@ body.is-edit #app .sec.c textarea.tx { color: var(--sc); }
 
 /* 區塊排序視窗：快捷欄位勾選 */
 .blk-row .blk-nav { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* 左側功能列：裝置圖示與新增分頁 */
+.sb-dev { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 8px; }
+.sb-di { display: inline-flex; padding: 6px; border: 0; border-radius: var(--r); background: transparent; color: var(--mut); cursor: pointer; }
+.sb-di.on { color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, transparent); }
+.sb-add > summary { display: block; list-style: none; cursor: pointer; }
+.sb-add > summary::-webkit-details-marker { display: none; }
+.sb-add > .sb-list { margin-top: 8px; padding-left: 12px; }
