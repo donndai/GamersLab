@@ -6108,3 +6108,17 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
 #linebar button[hidden] {
   display: none !important;
 }
+
+/* 主題對比色（加一點內文色，淺色底也看得清楚） */
+:root { --cta-text: color-mix(in srgb, var(--cta) 82%, var(--ink)); }
+/* 編輯中的文字顏色與訪客畫面一致 */
+body.is-edit #app .sec.c textarea.tx { color: var(--sc); }
+.sc-ctl { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.sc-ctl .hint { margin: 0; line-height: 1; }
+.sc-ctl input[type='color'] { margin: 0; }
+#app .sc-cta { color: var(--cta-text); }
+#app .sc-cta[aria-pressed='true'] { outline: 2px solid var(--cta); }
+/* 標題前的圖示按鈕 */
+#app h1 .h1-ic { border: 0; background: transparent; padding: 0; margin-right: 8px; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r); }
+#app h1 .h1-ic.none { color: var(--mut); min-width: 1.4em; background: var(--soft); }
+#app h1 .h1-ic:hover { background: color-mix(in srgb, var(--ac) 14%, transparent); }
