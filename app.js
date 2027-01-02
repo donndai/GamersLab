@@ -1280,7 +1280,9 @@ ${body}
           };
 
         function nav() {
-          const it = navItems();
+          /* 快捷視窗只列出有勾選的欄位 */
+    const picked = blockList(),
+      it = navItems().filter(([k]) => (picked.find((b) => b.k === (k === 'top' ? 'intro' : k === 'feat' ? 'featured' : k)) || {}).nav !== false);
           return `<nav class="fnav" aria-label="頁面導覽">${it.map(([k, l]) => `<button data-act="go" data-t="z-${k}">${esc(l)}</button>`).join('')}<button data-act="go" data-t="">↑ TOP</button></nav>`;
         }
 
@@ -2391,7 +2393,7 @@ ${body}
         /* 舊設定沒有合作流程時，預設排在最新文章後面 */
         if (!all.some((b) => b.k === 'featured')) all.splice(all.findIndex((b) => b.k === 'latest') + 1, 0, { k: 'featured' });
         if (!all.some((b) => b.k === 'flow')) all.splice(all.findIndex((b) => b.k === 'featured') + 1, 0, { k: 'flow' });
-        return all.map((b) => ({ k: b.k, show: b.k === 'flow' ? !!(S.site.flow && S.site.flow.on) : b.show !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
+        return all.map((b) => ({ k: b.k, show: b.k === 'flow' ? !!(S.site.flow && S.site.flow.on) : b.show !== false, nav: b.nav !== false, max: Math.max(0, parseInt(b.max, 10) || 0) }));
       }
       function arrangeBlocks() {
           const app = $('#app'),
@@ -2474,17 +2476,18 @@ ${body}
           const rows = blockList()
             .map(
               (b) =>
-                `<div class="blk-row" data-blk="${b.k}"><label class="blk-name"><input type="checkbox" ${b.show ? 'checked' : ''}> ${BLOCKS.find(([k]) => k === b.k)[1]}</label><span class="gh" draggable="true" data-drag="blk" data-k="${b.k}" title="拖曳調整順序">⠿</span><label class="blk-h">最高高度 <input type="number" min="0" step="10" value="${b.max || ''}" placeholder="不限"> px</label></div>`,
+                `<div class="blk-row" data-blk="${b.k}"><label class="blk-name"><input type="checkbox" ${b.show ? 'checked' : ''}> ${BLOCKS.find(([k]) => k === b.k)[1]}</label>${b.k === 'board' ? '' : `<label class="blk-nav"><input type="checkbox" data-nav ${b.nav ? 'checked' : ''}> 快捷</label>`}<span class="gh" draggable="true" data-drag="blk" data-k="${b.k}" title="拖曳調整順序">⠿</span><label class="blk-h">最高高度 <input type="number" min="0" step="10" value="${b.max || ''}" placeholder="不限"> px</label></div>`,
             )
             .join('');
           const d = modal(
             '區塊顯示與排序',
-            `<p class="hint">勾選＝顯示。拖曳 ⠿ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div><div class="fl"><b>手機版上下移動按鈕</b><label><input type="checkbox" name="padShow" ${S.site.padShow ? 'checked' : ''}> 顯示按鈕</label>${fl('按一次移動', `<select name="padMode"><option value="block">下一個區塊</option><option value="px" ${S.site.padMode === 'px' ? 'selected' : ''}>固定距離</option></select>`)}${fl('固定距離（px）', `<input type="number" name="padPx" min="50" step="50" value="${S.site.padPx || 500}">`)}</div>`,
+            `<p class="hint">勾選名稱＝顯示在首頁；勾選「快捷」＝列入右下角快速移動視窗。拖曳 ⠿ 調整順序。高度留空＝不限制，超過時區塊內可捲動。</p><div id="blk-rows">${rows}</div><div class="fl"><b>手機版上下移動按鈕</b><label><input type="checkbox" name="padShow" ${S.site.padShow ? 'checked' : ''}> 顯示按鈕</label>${fl('按一次移動', `<select name="padMode"><option value="block">下一個區塊</option><option value="px" ${S.site.padMode === 'px' ? 'selected' : ''}>固定距離</option></select>`)}${fl('固定距離（px）', `<input type="number" name="padPx" min="50" step="50" value="${S.site.padPx || 500}">`)}</div>`,
             '儲存',
             (d) => {
               S.site.blocks = $$('.blk-row', d).map((row) => ({
                 k: row.dataset.blk,
                 show: $('[type=checkbox]', row).checked,
+              nav: !$('[data-nav]', row) || $('[data-nav]', row).checked,
                 max: Math.max(0, parseInt($('[type=number]', row).value, 10) || 0),
               }));
               const flowRow = S.site.blocks.find((b) => b.k === 'flow');
@@ -2753,7 +2756,7 @@ ${body}
               ? dhead(it) + detail(it) + pnav(it) + footer()
               : pg
                 ? dhead(pg, 'page') + pageDetail(pg) + footer()
-                : home() + nav()) + `<div class="dock" hidden></div>`;
+                : home() + (EDIT ? '' : nav())) + `<div class="dock" hidden></div>`;
           document.body.classList.toggle('has-pn', !!it && !EDIT);
           document.body.classList.toggle('is-edit', !!EDIT);
           if (!it && !pg) arrangeBlocks();
