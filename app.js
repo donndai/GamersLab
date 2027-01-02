@@ -598,7 +598,9 @@
         function imgSlots(st) {
           const out = [],
             arr = (a) => Array.isArray(a) && a.forEach((_, k) => out.push([a, k])),
-            secs = (list) => (list || []).forEach((sc) => arr(sc.imgs));
+            bl = (o) => (o.blocks || []).forEach((b) => arr(b.imgs)),
+          secs = (list) => (list || []).forEach((sc) => (arr(sc.imgs), bl(sc)));
+        ((st.site && st.site.noticeSecs) || []).forEach(bl);
           (st.items || []).forEach((i) => {
             out.push([i, 'cover']);
             secs(i.sections);
@@ -792,7 +794,7 @@ ${bodyHtml}
                   .filter(usable)
                   .map((u) => `<img src="${q(rel(u))}" alt="${q(s.h || head)}" loading="lazy">`)
                   .join('\n');
-                return `<section><h2>${q(s.h || '')}</h2>${rich(s.body || '')}${imgs}</section>`;
+                return `<section><h2>${q(s.h || '')}</h2>${rich(s.body || '')}${imgs}${(s.blocks || []).map((b) => (b.t === 'text' ? rich(b.text) : b.t === 'hr' ? '<hr>' : '')).join('')}</section>`;
               })
               .join('\n'),
             ld = JSON.stringify({
@@ -1260,6 +1262,9 @@ ${body}
           const s = S.site,
             it = [
               ['top', '基本資訊'],
+          ...(!EDIT && publicPosts().length ? [['latest', '最新文章']] : []),
+          ...(!EDIT && featList().length ? [['feat', '精選文章']] : []),
+          ...(!EDIT && flowData().on && flowData().steps.length ? [['flow', flowData().title || '合作流程']] : []),
               ['list', s.listTitle || '服務項目'],
             ];
           if (EDIT || (s.games || []).some((x) => x.title.trim()))
@@ -1270,7 +1275,7 @@ ${body}
           if (EDIT || hasFormEndpoint()) it.push(['msg', s.msgTitle || '留言']);
             /* 導覽列跟著區塊的顯示與順序 */
             const order = blockList(),
-              pos = (k) => order.findIndex((b) => b.k === (k === 'top' ? 'intro' : k));
+              pos = (k) => order.findIndex((b) => b.k === (k === 'top' ? 'intro' : k === 'feat' ? 'featured' : k));
             return it.filter(([k]) => EDIT || order[pos(k)].show).sort((a, b) => pos(a[0]) - pos(b[0]));
           };
 
@@ -3964,11 +3969,26 @@ ${body}
           if (!box) e.blocks.unshift((box = { t: 'media', imgs: [], vids: [] }));
           return box;
         };
+        const secColor = (x) => (x.color === 'cta' ? 'var(--cta-text)' : esc(x.color));
+        const colorCtl = (x, key) =>
+          `<span class="sc-ctl"><span class="hint">文字顏色</span><input type="color" data-sccolor="${key}" value="${esc(x.color && x.color !== 'cta' ? x.color : '#232C33')}" aria-label="區塊文字顏色"><button type="button" class="btn sm sc-cta" data-act="sccta" data-key="${key}" aria-pressed="${x.color === 'cta'}">對比色</button><button type="button" class="btn sm" data-act="scdef" data-key="${key}">預設</button></span>`;
+        document.addEventListener('change', (ev) => {
+          const t = ev.target;
+          if (!EDIT || !t.dataset || !t.dataset.sccolor) return;
+          secAt(t.dataset.sccolor).color = t.value;
+          touch();
+          R();
+        });
+        const titleIcon = (p, at) =>
+          EDIT
+            ? `<button type="button" class="h1-ic ${p.icon ? '' : 'none'}" data-act="icon" data-t="page" data-k="${at}" title="更換標題圖示" aria-label="更換標題圖示">${p.icon ? ic(p.icon) : '＋'}</button>`
+            : ic(p.icon);
         function blocksEdit(e, at, k) {
           /* at === 'd' 時 k 為草稿 id，其餘為分頁索引 + 文章索引 */
           const isDr = at === 'd',
-            at2 = isDr ? `data-dr="${esc(k)}"` : `data-pk="${at}" data-k="${k}"`,
-            mown = isDr ? `bd${k}` : `b${at}.${k}`,
+            isSec = at === 's',
+            at2 = isSec ? `data-sect="${esc(k)}"` : isDr ? `data-dr="${esc(k)}"` : `data-pk="${at}" data-k="${k}"`,
+            mown = isSec ? `x${k}` : isDr ? `bd${k}` : `b${at}.${k}`,
             lab = (b) => (b.t === 'media' ? '圖片框' : b.t === 'hr' ? '分隔線' : '文字框'),
             ph = '輸入段落文字…',
             rows = (e.blocks || [])
@@ -3990,9 +4010,17 @@ ${body}
           return `<div class="bks">${rows}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-act="bktext" ${at2}>＋ 文字框</button><button type="button" class="btn sm" data-act="bkimg" ${at2}>＋ 圖片框</button><button type="button" class="btn sm" data-act="bkhr" ${at2}>＋ 分隔線</button></div></div>`;
         }
         let DRAFT_CTX = null; /* entryAt 若指向草稿，afterEntryEdit 用來存回同一份列表 */
+        /* 區塊代號：p.分頁.區塊、i.區塊（目前服務）、n.布告欄分頁 */
+        const secAt = (key) => {
+          const [t, a, b] = String(key).split('.');
+          if (t === 'p') return S.site.pages[+a] && S.site.pages[+a].sections[+b];
+          if (t === 'i') return I() && I().sections[+a];
+          return S.site.noticeSecs[+a];
+        };
         const entryAt = (el) => {
           if (!el || !el.dataset) return null;
           DRAFT_CTX = null;
+          if (el.dataset.sect) return secAt(el.dataset.sect) || null;
           if (el.dataset.dr) {
             const list = draftsAll(),
               d = list.find((x) => x.id === el.dataset.dr);
@@ -4094,7 +4122,7 @@ ${body}
           if (!to || !bkFrom) return null;
           if (bkFrom.dataset.dr || to.dataset.dr)
             return to.dataset.dr && to.dataset.dr === bkFrom.dataset.dr ? to : null;
-          return to.dataset.pk === bkFrom.dataset.pk && to.dataset.k === bkFrom.dataset.k ? to : null;
+          return to.dataset.sect === bkFrom.dataset.sect && to.dataset.pk === bkFrom.dataset.pk && to.dataset.k === bkFrom.dataset.k ? to : null;
         };
         ['dragover', 'drop'].forEach((type) =>
           document.addEventListener(
@@ -4164,7 +4192,7 @@ ${body}
         const selRange = (el) => [el.selectionStart, el.selectionEnd];
     /* 反白文字後加連結；游標在既有連結上則修改，網址清空就移除連結 */
     function canSplit(el) {
-      return el.dataset.bk !== undefined || el.dataset.ed === 'leb' || el.dataset.f === 'body';
+      return el.dataset.bk !== undefined || el.dataset.sect !== undefined || el.dataset.ed === 'leb' || el.dataset.f === 'body';
     }
     /* 前半留在原框，後面插入空圖片框和放後半段的新文字框 */
     function splitBox(el) {
@@ -4197,14 +4225,19 @@ ${body}
     }
     /* 上面緊鄰的是文字框時才能合併（最上面那格也算） */
     function canMerge(el) {
-      const row = el.dataset.bk !== undefined && el.closest('.bk');
-      if (!row) return false;
-      const prev = row.previousElementSibling;
-      return !prev || !prev.classList.contains('bk') || !!prev.querySelector('textarea.tx');
+      return el.dataset.bk !== undefined;
     }
+    /* 中間只隔著空的圖片框時，順手拿掉再合併 */
     function mergeUp(el) {
       const en = entryAt(el);
-      if (!en || !mergeText(en, +el.dataset.bk)) return;
+      if (!en) return;
+      let n = +el.dataset.bk,
+        j = n - 1;
+      const empty = (b) => b.t === 'media' && !(b.imgs || []).length && !(b.vids || []).length && !b.cap;
+      while (j >= 0 && empty(en.blocks[j])) j--;
+      if (j >= 0 && en.blocks[j].t !== 'text') return toast('中間還有內容，請先刪掉圖片框或分隔線');
+      en.blocks.splice(j + 1, n - j - 1);
+      if (!mergeText(en, j + 1)) return;
       el.blur();
       bar.hidden = true;
       afterEntryEdit();
@@ -4558,9 +4591,9 @@ function doGet() {
           const st = LOGS[p.id] || (LOGS[p.id] = { cat: '', q: '' }),
             r = logParts(p, at),
             tools = EDIT
-              ? `<div class="row ed-tools"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div>`
+              ? `<div class="row ed-tools"><button class="btn sm pri" data-act="leadd" data-pk="${at}">＋ 新增文章</button><button class="btn sm" data-act="dradd" data-pk="${at}">＋ 新增草稿</button><button class="btn sm" data-act="drsync">同步草稿</button><button class="btn sm" data-act="icon" data-t="lgs" data-k="${at}">搜尋圖示</button><button class="btn sm" data-act="author">撰稿者名稱</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button></div>`
               : '';
-          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1>${EDIT ? '' : `<span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span>`}<button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? `<div id="logdrafts">${draftBox(p)}</div>` : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
+          return `<div class="detail"><a class="back" href="#/">← 返回首頁</a>${!EDIT && deepId() ? `<a class="back back-list" href="#/p/${esc(p.id)}">← 返回文章列表</a>` : ''}<div class="lg-head ${st.so || st.q ? 'open' : ''}"><h1>${titleIcon(p, at)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '專欄'))}</span></h1>${EDIT ? '' : `<span class="lg-view"><button type="button" class="le-ic ${logView() === 'list' ? 'on' : ''}" data-act="logview" data-v="list" data-id="${esc(p.id)}" aria-label="縮圖清單" title="縮圖清單"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M13 7h8M13 17h8"/></svg></button><button type="button" class="le-ic ${logView() === 'full' ? 'on' : ''}" data-act="logview" data-v="full" data-id="${esc(p.id)}" aria-label="完整文章" title="完整文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button></span>`}<button type="button" class="lg-btn" data-act="logqopen" aria-label="搜尋文章" title="搜尋文章">${p.sicon ? ic(p.sicon) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'}</button><div class="lg-s"><input id="logq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋文章" aria-label="搜尋文章" value="${esc(st.q)}"><button type="button" class="lg-x" data-act="logqclr" aria-label="清除或收起搜尋">×</button></div></div>${tools}${EDIT ? `<div id="logdrafts">${draftBox(p)}</div>` : ''}<div class="lg-bar"><span id="logcnt" class="lg-cnt" aria-live="polite">${r.cnt}</span></div><div id="logtabs" class="lg-tabs" role="tablist">${r.tabs}</div><div id="logl">${r.list}</div></div>`;
         }
         function pageDetail(p) {
           const at = S.site.pages.indexOf(p);
@@ -4569,21 +4602,21 @@ function doGet() {
           const visSecs = EDIT
             ? secs
             : secs.filter(
-                (x) => x.h || x.body.replace(/[-\s]/g, '') || (x.imgs && x.imgs.length) || (x.vids && x.vids.length) || (x.links && x.links.length),
+                (x) => x.h || x.body.replace(/[-\s]/g, '') || (x.blocks || []).length || (x.imgs && x.imgs.length) || (x.vids && x.vids.length) || (x.links && x.links.length),
               );
           const secHtml = EDIT
             ? secs
                 .map((x, k) => {
                   const key = 'p:' + at + ':' + k,
                     open = secOpenKey === key || (secOpenKey === '' && secs.length === 1),
-                    snip = plainTxt(x.body).replace(/\s+/g, ' ').slice(0, 48);
-                  return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-mown="p${at}" data-mk="${k}">` +
-                    `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
+                    snip = plainTxt(txtOf(x)).replace(/\s+/g, ' ').slice(0, 48);
+                  return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}" data-mown="p${at}" data-mk="${k}">` +
+                    `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
                     (open
-                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="psb" data-pk="${at}" data-k="${k}"`, x.body, '區塊內文')}
-  ${mediaEdit(x, 'p' + at, k, x.h)}
+                      ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3>${textBox(`data-sect="p.${at}.${k}" data-ed="psb" data-pk="${at}" data-k="${k}"`, x.body, '區塊內文')}
+  ${mediaEdit(x, 'p' + at, k, x.h)}${blocksEdit(x, 's', `p.${at}.${k}`)}
   ${(x.links || []).map((l, m) => `<div class="row lkrow" style="margin-top:6px"><span class="gh" draggable="true" data-drag="plink" data-pk="${at}" data-sec="${k}" data-k="${m}" title="拖曳調整順序">⠿</span><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-ps="${at}" data-sk="${k}" data-pl="${m}" data-plk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="pldel" data-pk="${at}" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button><button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
+  <div class="stool"><span class="gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('p' + at, k)}<button class="btn sm" data-act="pladd" data-pk="${at}" data-k="${k}">＋ 連結</button>${colorCtl(x, `p.${at}.${k}`)}<button class="btn sm dg" data-act="psdel" data-pk="${at}" data-k="${k}">刪除</button></div></div>`
                       : '') +
                     `</section>`;
                 })
@@ -4591,7 +4624,7 @@ function doGet() {
             : visSecs
                 .map(
                   (x) =>
-                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${
+                    `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${blocksView({ blocks: x.blocks, title: x.h })}${
                       (x.links || []).some((l) => l.u)
                         ? `<ul class="slk">${x.links
                             .filter((l) => l.u)
@@ -4605,9 +4638,9 @@ function doGet() {
                 )
                 .join('');
           const tools = EDIT
-            ? `<div class="row ed-tools"><button class="btn sm" data-act="icon" data-t="page" data-k="${at}" title="分頁圖示">${p.icon ? ic(p.icon) : '圖示'}</button><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
+            ? `<div class="row ed-tools"><button class="btn sm dg" data-act="pgdel" data-k="${at}">刪除此分頁</button><span class="hint" style="margin:0">頁面最下方可以新增區塊；每個區塊可放標題、文字、圖片與連結</span></div>`
             : '';
-          return `<div class="detail pg-detail" style="${S.site.pgGap >= 0 ? `--pg-gap:${+S.site.pgGap}px;` : ''}${S.site.pgSec >= 0 ? `--pg-sec:${+S.site.pgSec}px` : ''}"><a class="back" href="#/">← 返回首頁</a><h1>${ic(p.icon)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
+          return `<div class="detail pg-detail" style="${S.site.pgGap >= 0 ? `--pg-gap:${+S.site.pgGap}px;` : ''}${S.site.pgSec >= 0 ? `--pg-sec:${+S.site.pgSec}px` : ''}"><a class="back" href="#/">← 返回首頁</a><h1>${titleIcon(p, at)}<span ${E('pgt', '分頁標題')} data-k="${at}">${esc(p.title || (EDIT ? '' : '分頁'))}</span></h1>${tools}
             ${
               secHtml || EDIT
                 ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secHtml}${EDIT ? `<div style="padding:14px 0"><button class="btn" data-act="psadd" data-pk="${at}">＋ 新增內容區塊</button></div>` : ''}</div>`
@@ -4753,8 +4786,8 @@ function doGet() {
           const boardContent = !cur
             ? ''
             : EDIT
-                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div>${textBox(`data-ed="nb" data-k="${at}"`, cur.body, '內文')}${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
-                : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}${mediaView(cur, cur.h || cur.tab)}</div>`;
+                ? `<div class="ns" data-mown="n${at}" data-mk="0"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" data-act="icon" data-t="ntab" data-k="${at}" title="分頁圖示">${cur.icon ? ic(cur.icon) : '圖示'}</button><div contenteditable="true" spellcheck="false" class="ed" data-ed="nt" data-k="${at}" data-ph="分頁名稱" style="flex:1;min-width:140px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:4px 10px">${esc(cur.tab)}</div><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="-1" title="往左移">◀</button><button class="btn sm" data-act="ntmv" data-k="${at}" data-d="1" title="往右移">▶</button><button class="btn sm dg" data-act="ndel" data-k="${at}">刪除分頁</button></div><div contenteditable="true" spellcheck="false" class="ed nh" data-ed="nh" data-k="${at}" data-ph="內文標題">${esc(cur.h)}</div>${textBox(`data-sect="n.${at}" data-ed="nb" data-k="${at}"`, cur.body, '內文')}${mediaEdit(cur, 'n' + at, 0, cur.h || cur.tab)}${blocksEdit(cur, 's', `n.${at}`)}<div class="stool">${mediaBtns('n' + at, 0)}</div></div>`
+                : `<div class="ns">${cur.h ? `<h4>${esc(cur.h)}</h4>` : ''}${rich(cur.body)}${mediaView(cur, cur.h || cur.tab)}${blocksView({ blocks: cur.blocks, title: cur.h })}</div>`;
 
           const body =
             view === 'card'
@@ -4877,6 +4910,10 @@ function doGet() {
             const it = I();
             return it && it.sections[k];
           }
+          if (own[0] === 'x') {
+            const sc = secAt(own.slice(1));
+            return sc && (sc.blocks || [])[k];
+          }
           if (own[0] === 'b') {
             if (own[1] === 'd') {
               /* bd{draftId}：草稿的圖片框（沿用 DRAFT_CTX，避免 async 選圖後改到過期物件） */
@@ -4936,7 +4973,7 @@ function doGet() {
         function detail(i) {
           if (!EDIT) {
             const secs = i.sections.filter(
-              (x) => x.h || x.body.replace(/[-\s]/g, '') || x.imgs.length || (x.vids || []).length || x.links.length,
+              (x) => x.h || x.body.replace(/[-\s]/g, '') || (x.blocks || []).length || x.imgs.length || (x.vids || []).length || x.links.length,
             );
             return `<div class="detail"><a class="back" href="#/">← 返回全部服務</a><h1>${ic(i.icon)}<span>${esc(i.title)}</span></h1>
   <div class="props">${i.tags.length ? `<div><span>標籤</span><span>${tagHTML(i.tags)}</span></div>` : ''}${i.sub ? `<div><span>服務類型</span><span>${esc(i.sub)}</span></div>` : ''}${i.intro ? `<div><span>方案介紹</span><div>${rich(i.intro)}</div></div>` : ''}${i.time ? `<div><span>預計工時</span><span>${esc(i.time)}</span></div>` : ''}${priceText(i) ? `<div><span>價格</span><span>${esc(priceText(i))}</span></div>` : ''}</div>
@@ -4946,7 +4983,7 @@ function doGet() {
       ? `<div class="boxes" style="${zs(S.site.bodyBg)}">${secs
           .map(
             (x) =>
-              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${
+              `<section class="sec ${x.color ? 'c' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}"><h3>${esc(x.h)}</h3>${rich(x.body)}${mediaView(x, x.h)}${blocksView({ blocks: x.blocks, title: x.h })}${
                 x.links.some((l) => l.u)
                   ? `<ul class="slk">${x.links
                       .filter((l) => l.u)
@@ -4966,14 +5003,14 @@ function doGet() {
           const secEdit = (x, k) => {
             const key = 'i:' + k,
               open = secOpenKey === key || (secOpenKey === '' && i.sections.length === 1),
-              snip = plainTxt(x.body).replace(/\s+/g, ' ').slice(0, 48);
-            return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + esc(x.color) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
-              `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(x.body).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
+              snip = plainTxt(txtOf(x)).replace(/\s+/g, ' ').slice(0, 48);
+            return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
+              `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
               (open
-                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3>${textBox(`data-ed="sb" data-k="${k}"`, x.body, '區塊內文')}
-  ${mediaEdit(x, 'i', k, x.h)}
+                ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3>${textBox(`data-sect="i.${k}" data-ed="sb" data-k="${k}"`, x.body, '區塊內文')}
+  ${mediaEdit(x, 'i', k, x.h)}${blocksEdit(x, 's', `i.${k}`)}
   ${x.links.map((l, m) => `<div class="row lkrow" style="margin-top:6px"><span class="gh" draggable="true" data-drag="slink" data-sec="${k}" data-k="${m}" title="拖曳調整順序">⠿</span><input data-s="${k}" data-l="${m}" data-lk="t" value="${esc(l.t)}" placeholder="連結文字" style="flex:1"><input data-s="${k}" data-l="${m}" data-lk="u" value="${esc(l.u)}" placeholder="https://…" style="flex:1"><button class="btn sm dg" data-act="ldel" data-k="${k}" data-m="${m}">×</button></div>`).join('')}
-  <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button><span class="hint" style="margin-left:auto">文字顏色</span><input type="color" data-s="${k}" data-k="color" value="${esc(x.color || '#232C33')}" aria-label="區塊文字顏色"><button class="btn sm" data-act="cclr" data-k="${k}">預設</button><button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
+  <div class="stool"><span class="gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span>${mediaBtns('i', k)}<button class="btn sm" data-act="ladd" data-k="${k}">＋ 連結</button>${colorCtl(x, `i.${k}`)}<button class="btn sm dg" data-act="sdel" data-k="${k}">刪除</button></div></div>`
                 : '') +
               `</section>`;
           };
@@ -5432,7 +5469,7 @@ function doGet() {
           sc.imgs = sc.imgs || [];
           sc.vids = sc.vids || [];
           const done = () => {
-            if (/^[pn]/.test(host.dataset.mown)) stampBoard();
+            if (/^x?[pn]/.test(host.dataset.mown)) stampBoard();
             touch();
             R();
           };
@@ -6802,6 +6839,16 @@ ${inqQuoteHtml()}
           touch();
           R();
         },
+        sccta: (b) => {
+          secAt(b.dataset.key).color = 'cta';
+          touch();
+          R();
+        },
+        scdef: (b) => {
+          secAt(b.dataset.key).color = '';
+          touch();
+          R();
+        },
         bdstyle: () => {
           S.site.boardStyle = S.site.boardStyle === 'stack' ? '' : 'stack';
           touch();
@@ -7264,7 +7311,7 @@ ${inqQuoteHtml()}
             const m = +b.dataset.m,
               own = b.dataset.own || '',
               done = () => {
-                if (/^[pn]/.test(own)) stampBoard();
+                if (/^x?[pn]/.test(own)) stampBoard();
                 if (own.slice(0, 2) === 'bd') {
                   if (DRAFT_CTX && DRAFT_CTX.list) {
                     DRAFT_CTX.d.t = Date.now();
@@ -8052,7 +8099,7 @@ ${inqQuoteHtml()}
               q =
                 route() || routePage()
                   ? '#app .detail h1, #app .detail h3, #app .detail .le'
-                  : '#z-top, #z-board, #z-latest, #z-list, #z-games, #z-rev, #z-faq, #z-msg';
+                  : '#z-top, #z-board, #z-latest, #z-feat, #z-flow, #z-list, #z-games, #z-rev, #z-faq, #z-msg';
             const ys = $$(q)
               .filter((el) => el.offsetParent !== null)
               .map((el) => (el.id === 'z-top' ? 0 : Math.round(Math.min(max, el.getBoundingClientRect().top + scrollY - off))));
