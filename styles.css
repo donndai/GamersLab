@@ -6145,3 +6145,31 @@ body.is-edit #app .sec.sec-ed > .sec-fold { padding-left: 30px; }
 /* 範本列 */
 .tpl-row { gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .tpl-row input { flex: 1; min-width: 120px; }
+
+/* ===== 左側功能列：比照網站風格（無框線、主色直條分組） ===== */
+#sysbar .sb-list { gap: 2px; }
+#sysbar .sb-i,
+#sysbar .sb-ctx-list .sb-i,
+#sysbar .sb-ctx-list .sb-i:first-child {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 8px 12px;
+}
+#sysbar .sb-i b { font-weight: 500; }
+#sysbar .sb-i:hover { background: color-mix(in srgb, var(--ac) 8%, transparent); }
+#sysbar .sb-i.on { background: color-mix(in srgb, var(--ac) 12%, transparent); color: var(--ac); }
+#sysbar .sb-i.on b { font-weight: 700; }
+#sysbar .sb-sec,
+#sysbar .sb-grp.on > .sb-sec,
+#sysbar .sb-sec-on {
+  margin: 20px 0 6px;
+  padding-left: 8px;
+  border-left: 3px solid var(--ac);
+  color: var(--ink);
+  font: 700 var(--fs-md, 1rem) / 1.3 var(--serif);
+}
+#sysbar .sb-grp.on { margin: 0; padding: 0; background: transparent; outline: 0; }
+#sysbar .sb-h > b { font-family: var(--serif); }
+#sysbar .sb-i:focus-visible,
+#sysbar .sb-di:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
