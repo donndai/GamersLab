@@ -6104,3 +6104,7 @@ body.is-edit #app article.le.open .le-sum > .le-fold::after {
     white-space: nowrap;
   }
 }
+
+#linebar button[hidden] {
+  display: none !important;
+}
