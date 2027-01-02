@@ -6122,3 +6122,6 @@ body.is-edit #app .sec.c textarea.tx { color: var(--sc); }
 #app h1 .h1-ic { border: 0; background: transparent; padding: 0; margin-right: 8px; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r); }
 #app h1 .h1-ic.none { color: var(--mut); min-width: 1.4em; background: var(--soft); }
 #app h1 .h1-ic:hover { background: color-mix(in srgb, var(--ac) 14%, transparent); }
+
+/* 區塊排序視窗：快捷欄位勾選 */
+.blk-row .blk-nav { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
