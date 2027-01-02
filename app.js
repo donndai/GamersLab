@@ -4027,6 +4027,20 @@ ${body}
             dock();
           }
         }
+        /* 第 n 個框和它上面都是文字時接成一框，順序不變 */
+        function mergeText(en, n) {
+          const cur = (en.blocks || [])[n],
+            prev = n > 0 ? en.blocks[n - 1] : null;
+          if (!cur || cur.t !== 'text' || (prev && prev.t !== 'text')) return false;
+          const text = [prev ? prev.text : en.body, cur.text]
+            .map((t) => String(t || '').replace(/^\n+|\s+$/g, ''))
+            .filter(Boolean)
+            .join('\n\n');
+          if (prev) prev.text = text;
+          else en.body = text;
+          en.blocks.splice(n, 1);
+          return true;
+        }
         function blockShift(en, from, to) {
           if (!en || from === to || to < 0 || to >= en.blocks.length) return;
           en.blocks.splice(to, 0, ...en.blocks.splice(from, 1));
@@ -4138,6 +4152,7 @@ ${body}
           ]
             .concat([
             ['split', '從游標處拆成兩個框（中間加圖片框）', '<path d="M4 4v3h16V4M4 20v-3h16v3M3 12h4M10 12h4M17 12h4"/>'],
+        ['merge', '併入上一個文字框', '<path d="M4 4h16M4 20h16M12 8v8M8 12l4-4 4 4"/>'],
         ['link', '超連結', '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'],
         ['**', '字體變粗', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'],
             ['## ', '大標題', '<path d="M4 4v16M14 4v16M4 12h10M19 11v9"/>'],
@@ -4180,6 +4195,21 @@ ${body}
       afterEntryEdit();
       toast('已拆成兩個文字框，中間加了圖片框');
     }
+    /* 上面緊鄰的是文字框時才能合併（最上面那格也算） */
+    function canMerge(el) {
+      const row = el.dataset.bk !== undefined && el.closest('.bk');
+      if (!row) return false;
+      const prev = row.previousElementSibling;
+      return !prev || !prev.classList.contains('bk') || !!prev.querySelector('textarea.tx');
+    }
+    function mergeUp(el) {
+      const en = entryAt(el);
+      if (!en || !mergeText(en, +el.dataset.bk)) return;
+      el.blur();
+      bar.hidden = true;
+      afterEntryEdit();
+      toast('已併入上一個文字框');
+    }
     function addLink(el) {
       const full = el.value;
       let [from, to] = selRange(el);
@@ -4217,6 +4247,8 @@ ${body}
       if (bar.parentNode !== document.body) document.body.appendChild(bar);
       const cut = bar.querySelector('[data-mark="split"]');
       if (cut) cut.hidden = !canSplit(el);
+      const join = bar.querySelector('[data-mark="merge"]');
+      if (join) join.hidden = !canMerge(el);
       bar.hidden = false;
       const r = el.getBoundingClientRect(),
         h = bar.offsetHeight,
@@ -4259,6 +4291,7 @@ ${body}
             if (!b || !box || !box.isConnected) return;
             if (b.dataset.mark === 'link') return addLink(box);
       if (b.dataset.mark === 'split') return splitBox(box);
+      if (b.dataset.mark === 'merge') return mergeUp(box);
       const rows = box.value.split('\n'),
         old = rows[line] || '',
         mark = b.dataset.mark;
@@ -7306,7 +7339,8 @@ ${inqQuoteHtml()}
             if (a === 'bkup' || a === 'bkdown') blockShift(en, n, n + (a === 'bkup' ? -1 : 1));
             else if (a === 'bkdel') {
               if (confirm('確定刪除這個段落？')) {
-                list.splice(n, 1);
+                const gone = list.splice(n, 1)[0];
+                if (gone && gone.t !== 'text') mergeText(en, n);
                 done();
               }
             } else if (a === 'bktext') {
