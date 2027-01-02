@@ -6133,3 +6133,15 @@ body.is-edit #app .sec.c textarea.tx { color: var(--sc); }
 .sb-add > summary { display: block; list-style: none; cursor: pointer; }
 .sb-add > summary::-webkit-details-marker { display: none; }
 .sb-add > .sb-list { margin-top: 8px; padding-left: 12px; }
+
+/* 功能列標題不換行 */
+.sb-h > b { white-space: nowrap; }
+.sb-h .sb-x { white-space: nowrap; }
+.sb-h .sb-dev { margin-right: 4px; }
+/* 收合列的拖曳把手 */
+body.is-edit #app .sec.sec-ed { position: relative; }
+body.is-edit #app .sec.sec-ed > .sec-gh { position: absolute; left: 0; top: 14px; z-index: 1; }
+body.is-edit #app .sec.sec-ed > .sec-fold { padding-left: 30px; }
+/* 範本列 */
+.tpl-row { gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.tpl-row input { flex: 1; min-width: 120px; }
