@@ -8016,7 +8016,7 @@ ${inqQuoteHtml()}
               pgs
                 .map(
                   (p) =>
-                    `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : ''}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`,
+                    `<button type="button" class="sb-i ${curP === p.id ? 'on' : ''}" data-act="gopage" data-id="${esc(p.id)}"><b>${p.kind === 'log' ? '📓 ' : '📄 '}${esc(p.title || '未命名分頁')}</b><small>${linked(p.id) ? '已連到按鈕' : '尚未連到任何按鈕'}</small></button>`,
                 )
                 .join('') +
               `<button type="button" class="sb-i" data-act="pgnew" data-kind="log"><b>＋ 新增專欄／日誌頁</b><small>文章式：可分類、可搜尋</small></button>` +
