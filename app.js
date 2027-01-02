@@ -2642,10 +2642,10 @@ ${body}
         );
       }
       function spaceDlg() {
-      const row = (k, label, def) => `<label class="mini-row"><span>${label}（<output>${S.site[k] ?? def}</output> px）</span><input type="range" min="0" max="80" data-k="${k}" value="${S.site[k] ?? def}"></label>`;
+      const row = (k, label, def) => `<label class="mini-row"><span>${label}（<output>${S.site[k] || (k.startsWith('art') ? def : S.site[k] ?? def)}</output> px）</span><input type="range" min="${k === 'artPad' || k === 'artMetaGap' ? 4 : 0}" max="80" data-k="${k}" value="${S.site[k] ?? def}"></label>`;
       miniDlg(
-        '一般分頁間距',
-        () => row('pgGap', '標題與內文', 12) + row('pgSec', '區塊之間', 24),
+        '間距',
+        () => row('pgGap', '一般分頁：標題與內文', 12) + row('pgSec', '一般分頁：區塊之間', 24) + row('artPad', '文字距離底色邊緣', 44) + row('artMetaGap', '作者／日期與正文', 20),
         (d) =>
           d.querySelectorAll('input').forEach((i) => {
             i.oninput = () => {
@@ -2676,8 +2676,6 @@ ${body}
             ${fl('內文字級', sel('artSize', [['', '預設'], ...[14, 15, 16, 17, 18, 20, 22].map((n) => [n, n + ' px'])], s.artSize || ''))}
             ${fl('專欄分頁文字框寬度', sel('artWLog', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWLog || s.artW || ''))}
             ${fl('一般分頁文字框寬度', sel('artWPage', [['', '預設（760 px）'], ...[560, 640, 720, 800, 960, 1100, 1200].map((n) => [n, n + ' px'])], s.artWPage || s.artW || ''))}
-            ${fl('文字距離底色邊緣', sel('artPad', [['', '預設（44 px）'], ...[12, 20, 28, 36, 56, 72].map((n) => [n, n + ' px'])], s.artPad || ''))}
-            ${fl('作者／日期與正文的間距', sel('artMetaGap', [['', '預設（20 px）'], ...[8, 12, 16, 20, 24, 32, 40, 48].map((n) => [n, n + ' px'])], s.artMetaGap || ''))}
             ${fl('白色底色', sel('artBg', yn, s.artBg === false ? '' : '1'))}
             <label><input type="checkbox" name="artPages" ${s.artPages !== false ? 'checked' : ''}> 字級、底色與邊距也套用到一般分頁</label>
             ${fl('上一篇／下一篇', sel('showPn', yn, s.showPn === false ? '' : '1'))}
@@ -2692,8 +2690,6 @@ ${body}
               s.artWPage = +v('artWPage') || 0;
               /* 兩項相同時寫回 artW 以相容舊版；否則清空共用值 */
               s.artW = s.artWLog && s.artWLog === s.artWPage ? s.artWLog : 0;
-              s.artPad = +v('artPad') || 0;
-              s.artMetaGap = +v('artMetaGap') || 0;
               s.artPages = $('[name=artPages]', d).checked;
               s.showPn = !!v('showPn');
               s.showRel = !!v('showRel');
@@ -4618,7 +4614,7 @@ function doGet() {
                     open = secOpenKey === key || (secOpenKey === '' && secs.length === 1),
                     snip = plainTxt(txtOf(x)).replace(/\s+/g, ' ').slice(0, 48);
                   return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}" data-mown="p${at}" data-mk="${k}">` +
-                    `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
+                    `<span class="gh sec-gh" draggable="true" data-drag="psec" data-pk="${at}" data-k="${k}" title="拖曳調整順序">⠿</span><button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}</small></button>` +
                     (open
                       ? `<div class="sec-body"><h3 ${E('psh', '區塊標題')} data-pk="${at}" data-k="${k}">${esc(x.h)}</h3>${textBox(`data-sect="p.${at}.${k}" data-ed="psb" data-pk="${at}" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'p' + at, k, x.h)}${blocksEdit(x, 's', `p.${at}.${k}`)}
@@ -5012,7 +5008,7 @@ function doGet() {
               open = secOpenKey === key || (secOpenKey === '' && i.sections.length === 1),
               snip = plainTxt(txtOf(x)).replace(/\s+/g, ' ').slice(0, 48);
             return `<section class="sec sec-ed ${x.color ? 'c' : ''} ${open ? 'open' : ''}" style="${x.color ? '--sc:' + secColor(x) : ''}" data-sk="${k}" data-mown="i" data-mk="${k}">` +
-              `<button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
+              `<span class="gh sec-gh" draggable="true" data-drag="sec" data-k="${k}" title="拖曳調整順序">⠿</span><button type="button" class="sec-fold" data-act="secfold" data-key="${key}" aria-expanded="${open}"><b>${esc(x.h || '（未命名區塊）')}</b><small>${snip ? esc(snip) + (plainTxt(txtOf(x)).length > 48 ? '…' : '') : '尚無內文'}${x.imgs && x.imgs.length ? ' · ' + x.imgs.length + ' 圖' : ''}${(x.vids || []).length ? ' · ' + x.vids.length + ' 影' : ''}</small></button>` +
               (open
                 ? `<div class="sec-body"><h3 ${E('sh', '區塊標題')} data-k="${k}">${esc(x.h)}</h3>${textBox(`data-sect="i.${k}" data-ed="sb" data-k="${k}"`, x.body, '區塊內文')}
   ${mediaEdit(x, 'i', k, x.h)}${blocksEdit(x, 's', `i.${k}`)}
@@ -5027,9 +5023,9 @@ function doGet() {
  <div class="fl">封面圖片（不上傳則顯示色塊與標題）<div class="row"><button class="btn sm" data-act="cover">上傳圖片</button>${i.cover ? `<button class="btn sm" data-act="nocover">移除圖片</button>` : ''}<span>色塊顏色</span><input type="color" data-f="color" value="${esc(i.color || '#40739E')}"></div></div>
  
  <div class="fl">內文框底色（所有服務共用）<div class="row"><input type="color" data-sb="1" value="${esc(S.site.bodyBg || '#FFFFFF')}"><button class="btn sm" data-act="bbclr">恢復預設</button></div></div>
- <div class="fl">區塊範本<div class="row"><select id="tplsel" style="flex:1;min-width:140px"><option value="">選擇範本…</option>${S.templates.map((t) => `<option value="${t.id}">${esc(t.name)}${S.defTpl === t.id ? '（新服務預設）' : ''}</option>`).join('')}</select><button class="btn sm" data-act="tplapply">套用範本</button><button class="btn sm" data-act="tplsave">存成範本</button><button class="btn sm" data-act="tplmgr">管理範本</button></div></div></div></details>
+ <div class="fl">區塊範本<div class="row"><select id="tplsel" style="flex:1;min-width:140px"><option value="">選擇範本…</option>${S.templates.map((t) => `<option value="${t.id}">${esc(t.name)}${S.defTpl === t.id ? '（新服務預設）' : ''}</option>`).join('')}</select><button class="btn sm" data-act="tplapply">套用範本</button><button class="btn sm" data-act="tplsave">存成範本</button><button class="btn sm" data-act="tplmgr">修改範本</button></div></div></div></details>
  <p class="hint">直接點文字就能修改；點內文會顯示原始文字（「- 」開頭為項目符號），點到外面就會看到排版結果。</p>
- <div class="props"><div><span>標籤</span><div>${S.tags.length ? `<div class="pick" style="margin-bottom:6px">${S.tags.map((t) => `<label><input type="checkbox" data-tag="${t.id}" ${i.tags.includes(t.id) ? 'checked' : ''}><span class="tag" style="margin:0">${esc(t.name)}</span></label>`).join('')}</div>` : ''}<button class="btn sm" data-act="tags">管理標籤</button></div></div>
+ <div class="props"><div><span>標籤</span><div>${S.tags.length ? `<div class="pick" style="margin-bottom:6px">${S.tags.map((t) => `<label><input type="checkbox" data-tag="${t.id}" ${i.tags.includes(t.id) ? 'checked' : ''}><span class="tag" style="margin:0">${esc(t.name)}</span></label>`).join('')}</div>` : ''}<button class="btn sm" data-act="tags">服務項目設定</button></div></div>
  <div><span>服務類型</span><span ${E('is', '例如：語音諮詢')}>${esc(i.sub)}</span></div>
  <div><span>方案介紹</span>${EDIT ? textBox('data-ed="ii"', i.intro, '點這裡輸入方案介紹') : `<div>${rich(i.intro)}</div>`}</div>
  <div><span>預計工時</span><span ${E('ie', '例如：1-2 週')}>${esc(i.time)}</span></div>
@@ -6479,7 +6475,7 @@ ${inqQuoteHtml()}
             toast('已儲存範本「' + name + '」');
           },
           tplmgr: (b, e, i) => {
-            tplDlg();
+            tagsDlg();
           },
           banner: (b, e, i) => {
             pick(1800, (u) => {
@@ -7783,7 +7779,8 @@ ${inqQuoteHtml()}
           if (!e.target.closest) return null;
           const link = xDrag.sec !== null,
             row = link && e.target.closest('.lkrow'),
-            h = row ? row.querySelector('[data-drag]') : e.target.closest('[data-drag="' + xDrag.kind + '"]');
+            sec = /^p?sec$/.test(xDrag.kind) && e.target.closest('.sec'),
+            h = row ? row.querySelector('[data-drag]') : sec ? sec.querySelector('[data-drag="' + xDrag.kind + '"]') : e.target.closest('[data-drag="' + xDrag.kind + '"]');
           if (!h || h.dataset.drag !== xDrag.kind) return null;
           if (link && (+h.dataset.sec !== xDrag.sec || (h.dataset.pk !== undefined && +h.dataset.pk !== xDrag.pk))) return null;
           return h;
@@ -7925,12 +7922,12 @@ ${inqQuoteHtml()}
         const DEV_PC = svgI('<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'),
           DEV_PHONE = svgI('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>');
         const SYS_GROUPS = [
-          { id: 'home', title: '版面與間距', tools: [['blocks', '區塊顯示與排序'], ['pgspace', '一般分頁間距']] },
+          { id: 'home', title: '版面與間距', tools: [['blocks', '區塊顯示與排序'], ['pgspace', '間距']] },
           { id: 'look', title: '外觀', tools: [['theme', '主題配色'], ['nbox', '布告欄底色'], ['fx', '按鈕與特效']] },
           {
             id: 'log',
             title: '內容管理',
-            tools: [['artdlg', '文章版面與草稿'], ['atags', '分類與標籤'], ['tags', '服務標籤'], ['tplmgr', '區塊範本'], ['hero', '行動按鈕'], ['disc', '折扣方案']],
+            tools: [['artdlg', '文章版面與草稿'], ['atags', '分類與標籤'], ['tags', '服務項目設定'], ['hero', '行動按鈕'], ['disc', '折扣方案']],
           },
           { id: 'sys', title: '系統', tools: [['site', '網站設定']] },
         ];
@@ -7985,9 +7982,7 @@ ${inqQuoteHtml()}
               : '',
             pgHtml =
               `<div class="sb-sec${actG === 'page' || actG === 'log' ? ' sb-sec-on' : ''}" style="margin-top:0">分頁${actG === 'page' || actG === 'log' ? ' · 目前相關' : ''}</div><div class="sb-list">` +
-              (isSub(location.hash)
-                ? '<button type="button" class="sb-i" data-act="gohome"><b>← 回到首頁</b></button>'
-                : '') +
+              
               pgs
                 .map(
                   (p) =>
@@ -8146,8 +8141,8 @@ ${inqQuoteHtml()}
                 .join('');
             },
             d = modal(
-              '管理標籤',
-              '<p class="hint">改名或刪除會同步套用到所有服務。</p><div id="tl"></div><button type="button" class="btn sm" data-add>＋ 新增標籤</button>',
+              '服務項目設定',
+              '<h4>服務標籤</h4><p class="hint">改名或刪除會同步套用到所有服務。</p><div id="tl"></div><button type="button" class="btn sm" data-add>＋ 新增標籤</button><h4>內文範本</h4><div id="tpll"></div>',
               '儲存',
               () => {
                 S.tags = w.filter((t) => t.name.trim());
@@ -8159,6 +8154,7 @@ ${inqQuoteHtml()}
               },
             );
           draw(d);
+          tplPanel(d);
           d.addEventListener('input', (e) => {
             if (e.target.dataset.k !== undefined) w[+e.target.dataset.k].name = e.target.value;
           });
@@ -8174,38 +8170,45 @@ ${inqQuoteHtml()}
             }
           });
         }
-        function tplDlg() {
-          const draw = (d) => {
-              $('#tpll', d).innerHTML = S.templates.length
-                ? S.templates
-                    .map(
-                      (t) =>
-                        `<div class="row" style="margin-bottom:8px"><span style="flex:1"><b>${esc(t.name)}</b>（${t.sections.length} 個區塊）</span><button class="btn sm ${S.defTpl === t.id ? 'pri' : ''}" data-def="${t.id}">${S.defTpl === t.id ? '新服務預設' : '設為預設'}</button><button class="btn sm dg" data-rm="${t.id}">刪除</button></div>`,
-                    )
-                    .join('')
-                : '<p class="hint">還沒有存任何範本。在服務內文區按「存成範本」就能把目前的區塊存起來。</p>';
-            },
-            d = modal(
-              '管理區塊範本',
-              '<div id="tpll"></div><p class="hint" style="margin-top:10px">設為「新服務預設」後，之後每次「＋ 新增服務」都會自動帶入這個範本的區塊。</p>',
-              '完成',
-              () => R(),
-            );
-          draw(d);
-          d.addEventListener('click', (e) => {
-            if (e.target.dataset.def) {
-              S.defTpl = S.defTpl === e.target.dataset.def ? '' : e.target.dataset.def;
+        /* 範本：在服務頁裡打開時，可以新增或用目前內容更新 */
+        function tplPanel(d) {
+          const box = $('#tpll', d),
+            draw = () => {
+              const it = I();
+              box.innerHTML =
+                (S.templates
+                  .map(
+                    (t) =>
+                      `<div class="row tpl-row"><input data-tn="${t.id}" value="${esc(t.name)}" aria-label="範本名稱"><span class="hint">${t.sections.length} 區塊</span><button type="button" class="btn sm ${S.defTpl === t.id ? 'pri' : ''}" data-def="${t.id}">${S.defTpl === t.id ? '新服務預設' : '設為預設'}</button>${it ? `<button type="button" class="btn sm" data-tup="${t.id}">用目前服務更新</button>` : ''}<button type="button" class="btn sm dg" data-trm="${t.id}">刪除</button></div>`,
+                  )
+                  .join('') || '<p class="hint">還沒有範本。</p>') +
+                (it ? '<button type="button" class="btn sm" data-tnew>＋ 把目前服務存成範本</button>' : '<p class="hint">要新增或修改範本內容，請先打開一個服務頁。</p>');
+            };
+          draw();
+          box.addEventListener('input', (e) => {
+            const t = S.templates.find((x) => x.id === e.target.dataset.tn);
+            if (t) {
+              t.name = e.target.value;
               touch();
-              draw(d);
-            } else if (e.target.dataset.rm) {
-              S.templates = S.templates.filter((t) => t.id !== e.target.dataset.rm);
-              if (S.defTpl === e.target.dataset.rm) S.defTpl = '';
-              touch();
-              draw(d);
             }
           });
+          box.addEventListener('click', (e) => {
+            const k = e.target.dataset,
+              find = (id) => S.templates.find((x) => x.id === id);
+            if (k.def) S.defTpl = S.defTpl === k.def ? '' : k.def;
+            else if (k.tup) {
+              if (!confirm(`用目前服務的內容覆蓋範本「${find(k.tup).name}」？`)) return;
+              find(k.tup).sections = clone(I().sections);
+            } else if (k.trm) {
+              if (!confirm(`刪除範本「${find(k.trm).name}」？`)) return;
+              S.templates = S.templates.filter((t) => t.id !== k.trm);
+              if (S.defTpl === k.trm) S.defTpl = '';
+            } else if (k.tnew !== undefined) S.templates.push({ id: uid(), name: I().title || '新範本', sections: clone(I().sections) });
+            else return;
+            touch();
+            draw();
+          });
         }
-        
         function heroManageDlg() {
           const draw = (d) => {
             const hb = S.site.heroBtns || (S.site.heroBtns = []);
