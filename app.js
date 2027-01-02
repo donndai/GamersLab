@@ -7237,6 +7237,7 @@ ${inqQuoteHtml()}
             );
           },
           blocks: () => blocksDlg(),
+          fonts: () => siteDlg('font'),
           phone: () => phonePreview(),
           artdlg: () => artDlg(),
       atags: () => tagDlg(),
@@ -7922,14 +7923,14 @@ ${inqQuoteHtml()}
         const DEV_PC = svgI('<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'),
           DEV_PHONE = svgI('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>');
         const SYS_GROUPS = [
-          { id: 'home', title: '版面與間距', tools: [['blocks', '區塊顯示與排序'], ['pgspace', '間距']] },
-          { id: 'look', title: '外觀', tools: [['theme', '主題配色'], ['nbox', '布告欄底色'], ['fx', '按鈕與特效']] },
+          { id: 'log', title: '專欄編輯', tools: [['artdlg', '文章版面與草稿'], ['atags', '分類與標籤']] },
           {
-            id: 'log',
-            title: '內容管理',
-            tools: [['artdlg', '文章版面與草稿'], ['atags', '分類與標籤'], ['tags', '服務項目設定'], ['hero', '行動按鈕'], ['disc', '折扣方案']],
+            id: 'look',
+            title: '網站主題',
+            tools: [['site', '網站設定'], ['theme', '主題配色'], ['nbox', '布告欄底色'], ['fx', '按鈕與特效'], ['hero', '行動按鈕'], ['blocks', '區塊顯示與排序']],
           },
-          { id: 'sys', title: '系統', tools: [['site', '網站設定']] },
+          { id: 'text', title: '文字編輯', tools: [['fonts', '字型'], ['pgspace', '間距']] },
+          { id: 'svc', title: '服務項目', tools: [['tags', '服務項目設定'], ['disc', '折扣方案']] },
         ];
         const SYS_TOOLS = SYS_GROUPS.flatMap((g) => g.tools);
         function activeSysGroup() {
@@ -8313,7 +8314,7 @@ ${fl('進入網站特效', `<div class="row"><select name="introFx" style="flex:
             applyReveal();
           });
         }
-function siteDlg() {
+function siteDlg(part = 'rest') {
           const s = S.site,
             fx = s.btnFx || [],
             an = s.analytics || {};
@@ -8326,15 +8327,15 @@ function siteDlg() {
               ),
             ].join('');
           const d = modal(
-            '網站設定',
-            `${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
-<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p>
+            part === 'font' ? '字型' : '網站設定',
+            `<div data-part="font">${fl('內文字體', `<select name="fontBody">${fopt(s.fontBody)}</select>`)}${fl('標題字體', `<select name="fontHead">${fopt(s.fontHead)}</select>`)}${fl('文章與區塊標題大小', `<select name="titleSize">${[20, 24, 28, 32, 36].map((n) => `<option value="${n}" ${(s.titleSize || 24) === n ? 'selected' : ''}>${n} px</option>`).join('')}</select>`)}<div class="fl">自訂字型<p class="hint" style="margin:4px 0 8px">可加 Google Fonts 名稱，或字型檔／CSS 網址（.woff2 或 stylesheet）。加入後會出現在上方的字體選單。</p><div id="cf-list"></div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input name="cfName" placeholder="字型名稱（例如：MyFont）" style="flex:1;min-width:120px"><select name="cfSource"><option value="google">Google Fonts 名稱</option><option value="url">字型檔或 CSS 網址</option></select><input name="cfUrl" placeholder="網址（僅「字型檔／CSS」需要）" style="flex:1;min-width:160px"><button type="button" class="btn sm" data-cf-add>＋ 加入</button></div></div>
+<p class="hint" style="margin:-4px 0 8px">選擇字體時，頁面會立刻預覽；按「儲存」才會正式套用，按「取消」則恢復原本的字體。</p></div><div data-part="rest">
 ${fl('Email 接收網址（Formspree 或 Web3Forms；可與試算表並用）', inp('formUrl', s.formUrl, 'https://formspree.io/f/…'))}${fl('Web3Forms Access Key（用 Formspree 可留空）', inp('formKey', s.formKey))}
 ${fl('Google 試算表接收網址（Apps Script 網頁應用程式網址）', inp('sheetUrl', s.sheetUrl, 'https://script.google.com/macros/s/…/exec'))}
 <p class="hint" style="margin:-4px 0 8px">客戶送出的洽詢／留言會寫入你的試算表（可與 Email 同時啟用）。請先依下方步驟部署腳本，再把網址貼在這裡。</p>
 <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button type="button" class="btn sm" data-act="sheetcopy">複製 Apps Script 範本</button><button type="button" class="btn sm" data-act="sheethelp">設定步驟</button></div>
 ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出，謝謝你！'))}${fl('洽詢表單：遊戲類型選項（一行一個）', `<textarea name="inqTypes" rows="5">${esc((s.inqTypes || []).join('\n'))}</textarea>`)}${fl('洽詢表單：目前開發階段選項（一行一個）', `<textarea name="inqStages" rows="5">${esc((s.inqStages || []).join('\n'))}</textarea>`)}
- ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}`,
+ ${fl('流量統計服務', `<select name="antype"><option value="">不使用</option><option value="goatcounter" ${an.type === 'goatcounter' ? 'selected' : ''}>GoatCounter（免費、免 cookie、有後台圖表）</option><option value="cloudflare" ${an.type === 'cloudflare' ? 'selected' : ''}>Cloudflare Web Analytics</option></select>`)}${fl('統計代號（GoatCounter 填你的網址前綴；Cloudflare 填 Beacon Token）', inp('anid', an.id || '', '例如：my-studio'))}</div>`,
             '儲存',
             (d) => {
               const v = (n) => $(`[name=${n}]`, d).value.trim();
@@ -8362,6 +8363,7 @@ ${fl('留言送出成功的訊息', inp('msgOk', s.msgOk || '', '留言已送出
               R();
             },
           );
+          d.querySelectorAll('[data-part]').forEach((el) => (el.hidden = el.dataset.part !== part));
           const fb = $('[name=fontBody]', d),
             fh = $('[name=fontHead]', d),
             pv = () => applyFonts(fb.value || '', fh.value || ''),
